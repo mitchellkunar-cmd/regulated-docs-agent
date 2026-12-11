@@ -29,7 +29,7 @@ jobs:
       - name: Run each system and the regression gate
         run: |
           for system in bm25-baseline structured; do
-            python -m rdagent.evals run --system "$system" --gate               --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
+            python -m rdagent.evals run --system "$system" --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
       - name: Keep the run records
         if: always()
