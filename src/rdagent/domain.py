@@ -28,6 +28,8 @@ class Domain(BaseModel):
     document_types: list[DocumentType]
     citation_format: str = "{doc_id} {section}"
     abstain_message: str
+    # How people refer to documents by name ("the flood policy"), for retrieval routing.
+    document_aliases: dict[str, list[str]] = {}
 
     def document_type(self, type_id: str) -> DocumentType:
         for dt in self.document_types:

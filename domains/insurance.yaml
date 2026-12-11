@@ -24,3 +24,12 @@ document_types:
 citation_format: "{doc_id} {section}"
 abstain_message: >
   The policy documents don't answer that, so I can't confirm coverage.
+document_aliases:
+  sfip-general-property: ["flood policy", "federal flood", "NFIP policy", "flood insurer", "General Property Form"]
+  sfip-dwelling: ["Dwelling Form"]
+  sfip-rcbap: ["Residential Condominium"]
+  44-cfr-59: ["flood regulations", "44 CFR Part 59"]
+  44-cfr-61: ["flood regulations", "44 CFR Part 61"]
+  ny-fire-policy: ["New York"]
+  ca-fire-policy: ["California"]
+  synthetic-package-policy: ["package policy"]

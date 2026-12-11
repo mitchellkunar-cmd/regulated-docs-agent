@@ -56,14 +56,18 @@ The eval set came first, so every later change is measured against it. The full 
 
 ## Results
 
-These are the floor every retrieval strategy has to beat: BM25 keyword search with an extractive answer, no model.
+Questions are split in half by a fixed hash: **dev** for tuning, **test** held out and only reported. The test column is the honest number. Recall@5 is the share of questions where the right section was in the top five search results.
 
-| System | Domain | Cases | Answer accuracy | Recall@5 | Citation precision | Abstention accuracy | Cost per query |
-|---|---|---|---|---|---|---|---|
-| BM25 baseline | FDA manufacturing | 69 | 42.0% | 73.7% | 29.0% | 73.9% | $0 |
-| BM25 baseline | Insurance | 44 | 36.4% | 65.3% | 25.0% | 59.1% | $0 |
+| System | Domain | Recall@5, test | Recall@5, all | Answer accuracy, all | Abstention accuracy, all | Cost per query |
+|---|---|---|---|---|---|---|
+| BM25 baseline | FDA manufacturing | 68.3% | 73.7% | 42.0% | 73.9% | $0 |
+| Structured search | FDA manufacturing | **81.7%** | 82.2% | 58.0% | 79.7% | $0 |
+| BM25 baseline | Insurance | 74.6% | 65.3% | 36.4% | 59.1% | $0 |
+| Structured search | Insurance | **88.6%** | 78.8% | 29.5% | 56.8% | $0 |
 
-Vector, vectorless and hybrid rows will be added as each strategy is built.
+**Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to that document, weights headings above body text, and keeps one document from crowding out the others. Neither system uses a model. Their answers just quote the top passages, so answer accuracy here measures retrieval more than answering.
+
+**The target is 93% recall@5 on test.** The remaining misses are mostly vocabulary: "visual and smell check" vs "organoleptic", "certificate of analysis" vs "report of analysis". Keyword methods can't bridge that, and the next step is semantic search. Version history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Planned architecture
 

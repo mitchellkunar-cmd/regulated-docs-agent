@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from rdagent.ingest import load_passages
+import json
+from pathlib import Path
+
+from rdagent.domain import load_domain
+from rdagent.ingest import CORPUS, load_passages
+
+ROOT = Path(__file__).resolve().parents[3]
+SYSTEMS = ["bm25-baseline", "structured"]
 
 
 def build_system(name: str, domain: str):
@@ -10,4 +17,10 @@ def build_system(name: str, domain: str):
         from rdagent.systems.bm25 import BM25Baseline
 
         return BM25Baseline(load_passages(domain))
-    raise KeyError(f"unknown system {name!r}")
+    if name == "structured":
+        from rdagent.systems.structured import StructuredRetrieval
+
+        manifest = json.loads((CORPUS / f"manifest_{domain}.json").read_text(encoding="utf-8"))
+        titles = {d["doc_id"]: d["title"] for d in manifest["documents"]}
+        return StructuredRetrieval(load_passages(domain), load_domain(ROOT / "domains" / f"{domain}.yaml"), titles)
+    raise KeyError(f"unknown system {name!r}; known: {SYSTEMS}")

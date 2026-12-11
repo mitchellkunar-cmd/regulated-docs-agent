@@ -20,3 +20,6 @@ document_types:
 citation_format: "{doc_id} {section}"
 abstain_message: >
   The documents in this collection don't answer that. I won't guess on a regulatory question.
+document_aliases:
+  21-cfr-210: ["Part 210"]
+  21-cfr-211: ["Part 211"]
