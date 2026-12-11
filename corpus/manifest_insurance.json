@@ -1,0 +1,45 @@
+{
+  "domain": "insurance",
+  "documents": [
+    {
+      "doc_id": "44-cfr-59",
+      "doc_type": "regulation",
+      "title": "44 CFR Part 59: NFIP general provisions and definitions (2025 annual edition)",
+      "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
+      "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
+      "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    },
+    {
+      "doc_id": "44-cfr-61",
+      "doc_type": "regulation",
+      "title": "44 CFR Part 61: Insurance coverage and rates (2025 annual edition)",
+      "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
+      "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
+      "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    },
+    {
+      "doc_id": "sfip-dwelling",
+      "doc_type": "policy",
+      "title": "Standard Flood Insurance Policy, Dwelling Form (44 CFR Part 61, App. A(1)) (2025 annual edition)",
+      "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
+      "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
+      "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    },
+    {
+      "doc_id": "sfip-general-property",
+      "doc_type": "policy",
+      "title": "Standard Flood Insurance Policy, General Property Form (44 CFR Part 61, App. A(2)) (2025 annual edition)",
+      "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
+      "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
+      "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    },
+    {
+      "doc_id": "sfip-rcbap",
+      "doc_type": "policy",
+      "title": "Standard Flood Insurance Policy, Residential Condominium Form (44 CFR Part 61, App. A(3)) (2025 annual edition)",
+      "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
+      "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
+      "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    }
+  ]
+}

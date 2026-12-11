@@ -1,13 +1,20 @@
 # Portability check: a second, small domain run through the same pipeline with only this file changed.
+# Source: the National Flood Insurance Program's Standard Flood Insurance Policy, published by FEMA
+# as regulation at 44 CFR Part 61, Appendix A, plus the program definitions (Part 59) and coverage
+# rules (Part 61). Public domain.
 id: insurance
-name: Commercial insurance policy review
+name: Flood insurance coverage review
 engagement: >
-  Simulated engagement. A broker wants source-cited answers about coverage, exclusions and limits
-  across a set of sample commercial policies.
+  Same client, different team. After a flood at the plant, finance and risk need source-cited answers
+  on what the commercial flood policy covers: the building, equipment, raw materials and finished
+  goods, what is excluded, and what the policy requires them to do to file a claim.
 document_types:
   - id: policy
-    description: Sample commercial insurance policy forms (public specimen forms)
-    section_pattern: '^\s*SECTION\s+[IVX]+|^\s*[A-Z]\.\s|^\s*\d+\.\s'
+    description: Standard Flood Insurance Policy forms (Dwelling, General Property, Residential Condominium)
+    section_pattern: '^\s*[IVX]+\.\s+[A-Z]|^\s*[A-Z]\.\s|^\s*\d+\.\s'
+  - id: regulation
+    description: NFIP regulations, 44 CFR Parts 59 and 61 (definitions, coverage and rates)
+    section_pattern: '\b(59|61)\.\d+[a-z]?(\([a-z0-9]+\))*'
 citation_format: "{doc_id} {section}"
 abstain_message: >
-  These policy documents don't answer that, so I can't confirm coverage.
+  The policy documents don't answer that, so I can't confirm coverage.

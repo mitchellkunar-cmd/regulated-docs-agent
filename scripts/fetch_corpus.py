@@ -1,14 +1,20 @@
-"""Fetch the public source documents for the fda_manufacturing domain.
+"""Fetch the public source documents for both domains.
 
-Sources (all public U.S. government records):
+fda_manufacturing (all public U.S. government records):
 - 21 CFR Parts 211 and 820: the annual CFR edition from govinfo.gov (Government Publishing Office).
   eCFR is the more current source, but its API was unavailable when this was written; the
   annual edition is the official text as of April 1.
 - FDA warning letters: the most recent drug cGMP letters citing 21 CFR 211.192 and device letters
   citing 21 CFR 820.100, from fda.gov.
 
-Raw files go to corpus/raw/ (not committed). A manifest with source URLs and SHA-256 hashes is
-written to corpus/manifest_fda_manufacturing.json (committed), so the exact corpus is reproducible.
+insurance:
+- The National Flood Insurance Program's Standard Flood Insurance Policy (Dwelling, General
+  Property and Residential Condominium Building Association forms), plus the program definitions
+  and coverage rules. FEMA publishes the policy text as regulation at 44 CFR Part 61, Appendix A,
+  so it comes from the same govinfo.gov annual CFR edition. Public domain.
+
+Raw files go to corpus/raw/ (not committed). A manifest per domain with source URLs and SHA-256
+hashes is written to corpus/manifest_<domain>.json (committed), so the exact corpus is reproducible.
 
 Usage: python scripts/fetch_corpus.py [--drug-letters 25] [--device-letters 15]
 """
@@ -28,12 +34,21 @@ from typing import ClassVar
 import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "corpus" / "raw" / "fda_manufacturing"
-MANIFEST = ROOT / "corpus" / "manifest_fda_manufacturing.json"
+CORPUS = ROOT / "corpus"
+RAW = CORPUS / "raw" / "fda_manufacturing"
 UA = "Mozilla/5.0 (compatible; regulated-docs-agent/0.1; public-records research)"
 
 CFR_EDITION = 2025
 CFR_VOLUMES = {"211": 4, "820": 8}
+GOVINFO_CFR = "https://www.govinfo.gov/bulkdata/CFR/{edition}/title-{title}/CFR-{edition}-title{title}-vol{vol}.xml"
+# 44 CFR volume 1 holds the NFIP rules; each entry is one citable document within that volume.
+FLOOD_DOCS = [
+    ("44-cfr-59", "44 CFR Part 59: NFIP general provisions and definitions"),
+    ("44-cfr-61", "44 CFR Part 61: Insurance coverage and rates"),
+    ("sfip-dwelling", "Standard Flood Insurance Policy, Dwelling Form (44 CFR Part 61, App. A(1))"),
+    ("sfip-general-property", "Standard Flood Insurance Policy, General Property Form (44 CFR Part 61, App. A(2))"),
+    ("sfip-rcbap", "Standard Flood Insurance Policy, Residential Condominium Form (44 CFR Part 61, App. A(3))"),
+]
 FDA = "https://www.fda.gov"
 LETTER_INDEX = (
     FDA + "/datatables/views/ajax?view_name=warning_letter_solr_index"
@@ -100,7 +115,7 @@ def fetch_cfr(client: httpx.Client) -> list[dict]:
     out_dir.mkdir(parents=True, exist_ok=True)
     entries = []
     for part, vol in CFR_VOLUMES.items():
-        url = f"https://www.govinfo.gov/bulkdata/CFR/{CFR_EDITION}/title-21/CFR-{CFR_EDITION}-title21-vol{vol}.xml"
+        url = GOVINFO_CFR.format(edition=CFR_EDITION, title=21, vol=vol)
         path = out_dir / f"CFR-{CFR_EDITION}-title21-vol{vol}.xml"
         if not path.exists():
             path.write_bytes(get(client, url).content)
@@ -113,6 +128,26 @@ def fetch_cfr(client: httpx.Client) -> list[dict]:
             "sha256": sha256(path.read_bytes()),
         })
     return entries
+
+
+def fetch_flood(client: httpx.Client) -> list[dict]:
+    out_dir = CORPUS / "raw" / "insurance" / "cfr"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    url = GOVINFO_CFR.format(edition=CFR_EDITION, title=44, vol=1)
+    path = out_dir / f"CFR-{CFR_EDITION}-title44-vol1.xml"
+    if not path.exists():
+        path.write_bytes(get(client, url).content)
+    digest = sha256(path.read_bytes())
+    rel = str(path.relative_to(ROOT)).replace("\\", "/")
+    return [{"doc_id": doc_id, "doc_type": "policy" if doc_id.startswith("sfip") else "regulation",
+             "title": f"{title} ({CFR_EDITION} annual edition)", "url": url, "file": rel, "sha256": digest}
+            for doc_id, title in FLOOD_DOCS]
+
+
+def write_manifest(domain: str, docs: list[dict]) -> None:
+    path = CORPUS / f"manifest_{domain}.json"
+    path.write_text(json.dumps({"domain": domain, "documents": docs}, indent=2) + "\n", encoding="utf-8")
+    print(f"{domain}: {len(docs)} documents -> {path.relative_to(ROOT)}")
 
 
 def fetch_letters(client: httpx.Client, tag: str, query: str, subject: str, limit: int) -> list[dict]:
@@ -168,10 +203,8 @@ def main(argv: list[str] | None = None) -> int:
             got = fetch_letters(client, tag, query, subject, limits[tag])
             print(f"{tag} letters: {len(got)}")
             docs.extend(got)
-
-    MANIFEST.write_text(json.dumps({"domain": "fda_manufacturing", "documents": docs}, indent=2) + "\n",
-                        encoding="utf-8")
-    print(f"{len(docs)} documents -> {MANIFEST.relative_to(ROOT)}")
+        write_manifest("fda_manufacturing", docs)
+        write_manifest("insurance", fetch_flood(client))
     return 0
 
 

@@ -3,9 +3,10 @@
 id: fda_manufacturing
 name: FDA-regulated manufacturing quality and compliance
 engagement: >
-  Simulated engagement. A quality and regulatory team at a contract manufacturer wants to ask
+  The quality and regulatory team at an FDA-regulated (GMP) manufacturer wants to ask
   source-cited questions across FDA regulations, guidance and enforcement history before an
-  inspection, without anyone reading hundreds of documents by hand.
+  inspection, without anyone reading hundreds of documents by hand. No client documents or data
+  are used; every source is public.
 document_types:
   - id: cfr
     description: Code of Federal Regulations, 21 CFR Parts 211 (drug cGMP) and 820 (device quality system)

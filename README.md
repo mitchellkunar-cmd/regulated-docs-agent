@@ -4,17 +4,37 @@ Source-cited answers over regulated documents, with vector, vectorless and hybri
 
 > **Status: in progress.** The eval harness and project structure are in place. Retrieval, the agent and the results table come next. The plan is below, and the results table will go here once there are real numbers.
 
-## The engagement (simulated)
+## Where the requirement came from
 
-A quality and regulatory team at a contract manufacturer is preparing for an FDA inspection. Their answers are spread across the cGMP regulations (21 CFR Part 211), the device quality system regulation (Part 820), FDA guidance documents and years of warning letters sent to other manufacturers. They want to ask questions like these and get answers that cite the exact section:
+This project started from a requirement raised by a client in FDA-regulated (GMP) manufacturing. Their quality team spends hours tracing answers back to the regulation before an inspection, and a tool that answers without a citation is no use to them: an inspector asks "where does it say that?" The client isn't named, and none of their documents or data are used here. Everything is built on public records, so anyone can rerun it and check the numbers.
+
+## The scenario
+
+**The quality team** is preparing for an FDA inspection. Their answers are spread across the drug cGMP regulations (21 CFR Part 211), the device quality system regulation (Part 820) and years of warning letters FDA sent to other manufacturers. They want to ask questions like these and get answers that cite the exact section:
 
 - What does Part 211 require when a batch fails its specifications?
 - Which warning letters cited inadequate investigations under 211.192, and what did FDA say was missing?
-- What does Part 820 require for supplier controls, and how does the guidance interpret it?
+- Part 820 changed on February 2, 2026. Which version applies to a corrective action opened in 2025?
 
-This is a **simulated engagement**. Every document is public, and there's no client or client data. A second, smaller domain (sample commercial insurance policies) runs through the same pipeline with only its domain file changed, to show the approach carries over to new documents.
+**The finance and risk team** has a different problem. A flood has reached the plant's warehouse, and they need to know what the federal flood policy covers before they file a claim:
 
-**Success means** a correct answer with a citation to the right section, or a clear "the documents don't say" when they don't. A confident wrong answer about a regulation is worse than no answer.
+- Are raw materials and finished goods stored in the basement covered?
+- What does the policy require us to do, and by when, to file a proof of loss?
+- Is the loss of product we can't ship until it's released covered?
+
+The second set of questions runs through the same pipeline with only its domain file changed, which shows the approach carries over to a different kind of document. The two teams also meet in the middle: whether flood-exposed product can still be released is a cGMP question, and whether its loss is covered is an insurance one.
+
+**Success means** a correct answer with a citation to the right section, or a clear "the documents don't say" when they don't. A confident wrong answer about a regulation or a policy is worse than no answer.
+
+## The documents
+
+All public U.S. government records. `scripts/fetch_corpus.py` downloads them, and the committed manifests in `corpus/` list each source URL with a SHA-256 hash, so the exact set can be rebuilt.
+
+| Domain | Documents | Source |
+|---|---|---|
+| FDA manufacturing | 21 CFR Part 211 and Part 820 (2025 annual edition, which holds both the old Quality System Regulation and the Quality Management System Regulation that replaced it) | govinfo.gov |
+| FDA manufacturing | 25 drug warning letters citing 211.192 and 15 device warning letters citing 820.100 | fda.gov |
+| Insurance | Standard Flood Insurance Policy: General Property, Dwelling and Residential Condominium forms (44 CFR Part 61, App. A), plus the program definitions and coverage rules (Parts 59 and 61) | govinfo.gov |
 
 ## How it will be measured
 
