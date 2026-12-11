@@ -46,7 +46,9 @@ def _git() -> dict[str, Any]:
         except (OSError, subprocess.CalledProcessError):
             return ""
 
-    return {"commit": run("rev-parse", "HEAD") or None, "dirty": bool(run("status", "--porcelain"))}
+    # The ledger and baselines are written by the harness itself, so they don't make a run "dirty".
+    status = run("status", "--porcelain", "--", ".", ":!evals/audit/ledger.jsonl", ":!evals/baselines")
+    return {"commit": run("rev-parse", "HEAD") or None, "dirty": bool(status)}
 
 
 def _hash_obj(obj: Any) -> str:
