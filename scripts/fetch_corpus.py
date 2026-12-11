@@ -23,6 +23,7 @@ import sys
 import time
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import ClassVar
 
 import httpx
 
@@ -48,7 +49,7 @@ LETTER_SETS = [
 class _MainText(HTMLParser):
     """Collect text inside <div role="main">, keeping paragraph breaks."""
 
-    BLOCK = {"p", "div", "li", "br", "h1", "h2", "h3", "h4", "tr"}
+    BLOCK: ClassVar[frozenset[str]] = frozenset({"p", "div", "li", "br", "h1", "h2", "h3", "h4", "tr"})
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -121,7 +122,7 @@ def fetch_letters(client: httpx.Client, tag: str, query: str, subject: str, limi
                **{"X-Requested-With": "XMLHttpRequest"}).json()["data"]
     entries = []
     for row in rows:
-        posted, issued, company_html, office, subject_html = row[:5]
+        _posted, issued, company_html, office, subject_html = row[:5]
         if not re.sub(r"<[^>]+>", "", subject_html).strip().startswith(subject):
             continue
         link = re.search(r'href="([^"]+)"', company_html)
