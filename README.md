@@ -6,23 +6,23 @@ Source-cited answers over regulated documents, with vector, vectorless and hybri
 
 ## Where the requirement came from
 
-This project started from a requirement raised by a client in FDA-regulated (GMP) manufacturing. Their quality team spends hours tracing answers back to the regulation before an inspection, and a tool that answers without a citation is no use to them: an inspector asks "where does it say that?" The client isn't named, and none of their documents or data are used here. Everything is built on public records, so anyone can rerun it and check the numbers.
+This project started from a requirement raised by a client in FDA-regulated (GMP) drug manufacturing. The client isn't named, and none of their documents or data are used here. Everything is built on public records, so anyone can rerun it and check the numbers.
 
 ## The scenario
 
-**The quality team** is preparing for an FDA inspection. Their answers are spread across the drug cGMP regulations (21 CFR Part 211), the device quality system regulation (Part 820) and years of warning letters FDA sent to other manufacturers. They want to ask questions like these and get answers that cite the exact section:
+**The quality team** is preparing for an FDA inspection. Their answers are spread across the drug cGMP regulations (21 CFR Parts 210 and 211) and years of warning letters FDA sent to other drug manufacturers. They want to ask questions like these and get answers that cite the exact section:
 
 - What does Part 211 require when a batch fails its specifications?
 - Which warning letters cited inadequate investigations under 211.192, and what did FDA say was missing?
-- Part 820 changed on February 2, 2026. Which version applies to a corrective action opened in 2025?
+- What records does Part 211 require for a batch, and how long must they be kept?
 
-**The finance and risk team** has a different problem. A flood has reached the plant's warehouse, and they need to know what the federal flood policy covers before they file a claim:
+**The finance and risk team** has a different problem. A flood has reached the plant's warehouse. The warehouse sits in a flood zone, so the plant's lender requires a federal flood policy as the first layer of coverage, with a private policy above it. The federal policy is the one in this collection, and the team needs to know what it covers before filing a claim:
 
 - Are raw materials and finished goods stored in the basement covered?
 - What does the policy require us to do, and by when, to file a proof of loss?
 - Is the loss of product we can't ship until it's released covered?
 
-The second set of questions runs through the same pipeline with only its domain file changed, which shows the approach carries over to a different kind of document. The two teams also meet in the middle: whether flood-exposed product can still be released is a cGMP question, and whether its loss is covered is an insurance one.
+The second set of questions runs through the same pipeline with only its domain file changed, which shows the approach carries over to a different kind of document. The two teams also meet in the middle. Whether flood-exposed product can be salvaged and released is a cGMP question with its own section (21 CFR 211.208, drug product salvaging), and whether its loss is covered is an insurance question.
 
 **Success means** a correct answer with a citation to the right section, or a clear "the documents don't say" when they don't. A confident wrong answer about a regulation or a policy is worse than no answer.
 
@@ -32,8 +32,8 @@ All public U.S. government records. `scripts/fetch_corpus.py` downloads them, an
 
 | Domain | Documents | Source |
 |---|---|---|
-| FDA manufacturing | 21 CFR Part 211 and Part 820 (2025 annual edition, which holds both the old Quality System Regulation and the Quality Management System Regulation that replaced it) | govinfo.gov |
-| FDA manufacturing | 25 drug warning letters citing 211.192 and 15 device warning letters citing 820.100 | fda.gov |
+| FDA manufacturing | 21 CFR Parts 210 and 211, drug cGMP (2025 annual edition) | govinfo.gov |
+| FDA manufacturing | 40 drug warning letters citing 211.192, investigations | fda.gov |
 | Insurance | Standard Flood Insurance Policy: General Property, Dwelling and Residential Condominium forms (44 CFR Part 61, App. A), plus the program definitions and coverage rules (Parts 59 and 61) | govinfo.gov |
 
 ## How it will be measured

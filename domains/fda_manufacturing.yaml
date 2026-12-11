@@ -1,21 +1,21 @@
 # Primary domain: FDA-regulated manufacturing quality and compliance.
 # All sources are public U.S. government documents. Raw files are not committed; scripts fetch them.
 id: fda_manufacturing
-name: FDA-regulated manufacturing quality and compliance
+name: FDA-regulated drug manufacturing quality and compliance
 engagement: >
-  The quality and regulatory team at an FDA-regulated (GMP) manufacturer wants to ask
+  The quality and regulatory team at an FDA-regulated (GMP) drug manufacturer wants to ask
   source-cited questions across FDA regulations, guidance and enforcement history before an
   inspection, without anyone reading hundreds of documents by hand. No client documents or data
   are used; every source is public.
 document_types:
   - id: cfr
-    description: Code of Federal Regulations, 21 CFR Parts 211 (drug cGMP) and 820 (device quality system)
-    section_pattern: '\b(211|820)\.\d+[a-z]?(\([a-z0-9]+\))*'
+    description: Code of Federal Regulations, 21 CFR Parts 210 and 211 (drug cGMP)
+    section_pattern: '\b(210|211)\.\d+[a-z]?(\([a-z0-9]+\))*'
   - id: warning_letter
-    description: FDA warning letters to drug and device manufacturers
+    description: FDA warning letters to drug manufacturers
     section_pattern: '\bObservation\s+\d+|\b\d+\.\s'
   - id: guidance
-    description: FDA guidance documents on CGMP, CAPA, data integrity and supplier controls
+    description: FDA guidance documents on CGMP, investigations, data integrity and supplier controls
     section_pattern: '^\s*[IVX]+\.\s|^\s*[A-Z]\.\s'
 citation_format: "{doc_id} {section}"
 abstain_message: >

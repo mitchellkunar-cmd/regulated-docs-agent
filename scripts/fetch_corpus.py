@@ -1,11 +1,11 @@
 """Fetch the public source documents for both domains.
 
 fda_manufacturing (all public U.S. government records):
-- 21 CFR Parts 211 and 820: the annual CFR edition from govinfo.gov (Government Publishing Office).
+- 21 CFR Parts 210 and 211 (drug cGMP): the annual CFR edition from govinfo.gov (Government Publishing Office).
   eCFR is the more current source, but its API was unavailable when this was written; the
   annual edition is the official text as of April 1.
-- FDA warning letters: the most recent drug cGMP letters citing 21 CFR 211.192 and device letters
-  citing 21 CFR 820.100, from fda.gov.
+- FDA warning letters: the most recent drug cGMP letters citing 21 CFR 211.192 (investigations),
+  from fda.gov.
 
 insurance:
 - The National Flood Insurance Program's Standard Flood Insurance Policy (Dwelling, General
@@ -16,7 +16,7 @@ insurance:
 Raw files go to corpus/raw/ (not committed). A manifest per domain with source URLs and SHA-256
 hashes is written to corpus/manifest_<domain>.json (committed), so the exact corpus is reproducible.
 
-Usage: python scripts/fetch_corpus.py [--drug-letters 25] [--device-letters 15]
+Usage: python scripts/fetch_corpus.py [--drug-letters 40]
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ RAW = CORPUS / "raw" / "fda_manufacturing"
 UA = "Mozilla/5.0 (compatible; regulated-docs-agent/0.1; public-records research)"
 
 CFR_EDITION = 2025
-CFR_VOLUMES = {"211": 4, "820": 8}
+CFR_PARTS = [("210", 4), ("211", 4)]  # (part, volume); both parts are in volume 4
 GOVINFO_CFR = "https://www.govinfo.gov/bulkdata/CFR/{edition}/title-{title}/CFR-{edition}-title{title}-vol{vol}.xml"
 # 44 CFR volume 1 holds the NFIP rules; each entry is one citable document within that volume.
 FLOOD_DOCS = [
@@ -57,7 +57,6 @@ LETTER_INDEX = (
 LETTER_SETS = [
     # (doc type tag, full-text query, required subject prefix)
     ("drug", "211.192", "CGMP/Finished Pharmaceuticals"),
-    ("device", "820.100", "CGMP/QSR/Medical Devices"),
 ]
 
 
@@ -114,7 +113,7 @@ def fetch_cfr(client: httpx.Client) -> list[dict]:
     out_dir = RAW / "cfr"
     out_dir.mkdir(parents=True, exist_ok=True)
     entries = []
-    for part, vol in CFR_VOLUMES.items():
+    for part, vol in CFR_PARTS:
         url = GOVINFO_CFR.format(edition=CFR_EDITION, title=21, vol=vol)
         path = out_dir / f"CFR-{CFR_EDITION}-title21-vol{vol}.xml"
         if not path.exists():
@@ -192,10 +191,9 @@ def fetch_letters(client: httpx.Client, tag: str, query: str, subject: str, limi
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--drug-letters", type=int, default=25)
-    ap.add_argument("--device-letters", type=int, default=15)
+    ap.add_argument("--drug-letters", type=int, default=40)
     args = ap.parse_args(argv)
-    limits = {"drug": args.drug_letters, "device": args.device_letters}
+    limits = {"drug": args.drug_letters}
 
     with httpx.Client(headers={"User-Agent": UA}, timeout=120, follow_redirects=True) as client:
         docs = fetch_cfr(client)

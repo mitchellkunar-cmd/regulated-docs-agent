@@ -20,8 +20,8 @@ def test_cfr_section_pattern_matches_citations():
 
     cfr = load_domain(DOMAINS / "fda_manufacturing.yaml").document_type("cfr")
     pattern = re.compile(cfr.section_pattern)
-    assert pattern.search("as required by 211.192 and 820.50(a)")
-    assert not pattern.search("see section 101.9")
+    assert pattern.search("as required by 211.192 and 210.3(b)(4)")
+    assert not pattern.search("see 820.100 and section 101.9")
 
 
 def test_unknown_document_type_raises():
