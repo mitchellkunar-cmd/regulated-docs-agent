@@ -1,0 +1,13 @@
+# Portability check: a second, small domain run through the same pipeline with only this file changed.
+id: insurance
+name: Commercial insurance policy review
+engagement: >
+  Simulated engagement. A broker wants source-cited answers about coverage, exclusions and limits
+  across a set of sample commercial policies.
+document_types:
+  - id: policy
+    description: Sample commercial insurance policy forms (public specimen forms)
+    section_pattern: '^\s*SECTION\s+[IVX]+|^\s*[A-Z]\.\s|^\s*\d+\.\s'
+citation_format: "{doc_id} {section}"
+abstain_message: >
+  These policy documents don't answer that, so I can't confirm coverage.
