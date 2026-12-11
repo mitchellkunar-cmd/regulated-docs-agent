@@ -12,3 +12,5 @@ build/
 # Fetched source documents are reproducible from scripts; don't commit them.
 corpus/raw/
 results/runs/
+# Passage embeddings, rebuilt from the committed passages.
+.cache/

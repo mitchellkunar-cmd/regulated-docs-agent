@@ -22,6 +22,11 @@ dev = [
     "pytest>=8,<9",
     "ruff>=0.6,<1",
 ]
+# Local embedding and reranking models for the vector, hybrid and hybrid-rerank systems.
+semantic = [
+    "fastembed>=0.9,<1",
+    "numpy>=2,<3",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rdagent"]

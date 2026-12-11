@@ -70,6 +70,7 @@ class StructuredRetrieval:
                  min_overlap: float = 0.5) -> None:
         self.passages = list(passages.values())
         self.by_id = passages
+        self.index = {p.passage_id: i for i, p in enumerate(self.passages)}
         self.k, self.cite, self.k1, self.b = k, cite, k1, b
         self.title_weight, self.heading_weight = title_weight, heading_weight
         self.route_bonus, self.max_per_doc, self.min_overlap = route_bonus, max_per_doc, min_overlap
@@ -148,47 +149,57 @@ class StructuredRetrieval:
                 "max_per_doc": self.max_per_doc, "min_overlap": self.min_overlap, "model": "none",
                 "passages": len(self.passages), "aliases": len(self.aliases)}
 
-    def retrieve(self, question: str, tracer: Tracer) -> list[tuple[PassageRecord, float]]:
+    def keyword_ranking(self, question: str) -> tuple[list[str], set[str], list[int], list[float]]:
+        """Section lookup, routing and fielded BM25, before diversity: (cited passage ids, routed
+        document ids, all passage indices best first, BM25 scores). Other systems reuse this."""
         cited, routed, phrases = self.route(question)
         # Words that only name a document match every passage in it, so they don't rank within it.
         named = {t for ph in phrases for t in terms(ph)}
         q = [t for t in terms(question) if t not in named] or terms(question)
-        with tracer.span("retrieve", strategy="structured", query_terms=q) as span:
-            scores = [self._bm25(q, i) for i in range(len(self.passages))]
-            top = max(scores) or 1.0
-            ranked = sorted(
-                range(len(self.passages)),
-                key=lambda i: (-(scores[i] + (self.route_bonus * top if self.passages[i].doc_id in routed else 0.0)),
-                               self.passages[i].passage_id),
-            )
-            out: list[tuple[PassageRecord, float]] = [(self.by_id[pid], float("inf")) for pid in cited]
-            per_doc: Counter = Counter(p.doc_id for p, _ in out)
-            cap = self.k if len(routed) == 1 and not cited else self.max_per_doc
-            # Every routed document gets its best passage into the results before the rest compete.
-            for doc in sorted(routed):
-                best = next((i for i in ranked if self.passages[i].doc_id == doc), None)
-                if best is not None and all(p.passage_id != self.passages[best].passage_id for p, _ in out):
-                    out.append((self.passages[best], scores[best]))
-                    per_doc[doc] += 1
-            for i in ranked:
-                if len(out) >= self.k:
-                    break
-                p = self.passages[i]
-                if any(p.passage_id == o.passage_id for o, _ in out) or per_doc[p.doc_id] >= cap:
-                    continue
-                out.append((p, scores[i]))
-                per_doc[p.doc_id] += 1
-            out = out[: self.k]
-            span.set(cited_sections=cited, routed_documents=sorted(routed),
-                     results=[{"passage_id": p.passage_id, "score": round(s, 4) if s != float("inf") else "cited"}
-                              for p, s in out])
+        scores = [self._bm25(q, i) for i in range(len(self.passages))]
+        top = max(scores) or 1.0
+        ranked = sorted(
+            range(len(self.passages)),
+            key=lambda i: (-(scores[i] + (self.route_bonus * top if self.passages[i].doc_id in routed else 0.0)),
+                           self.passages[i].passage_id),
+        )
+        return cited, routed, ranked, scores
+
+    def select(self, ranked: list[int], scores: list[float], cited: list[str],
+               routed: set[str]) -> list[tuple[PassageRecord, float]]:
+        """Pick the top k: cited sections first, then each routed document's best passage, then the
+        rest in order, with no document taking more than max_per_doc places."""
+        out: list[tuple[PassageRecord, float]] = [(self.by_id[pid], float("inf")) for pid in cited]
+        per_doc: Counter = Counter(p.doc_id for p, _ in out)
+        cap = self.k if len(routed) == 1 and not cited else self.max_per_doc
+        for doc in sorted(routed):
+            best = next((i for i in ranked if self.passages[i].doc_id == doc), None)
+            if best is not None and all(p.passage_id != self.passages[best].passage_id for p, _ in out):
+                out.append((self.passages[best], scores[best]))
+                per_doc[doc] += 1
+        for i in ranked:
+            if len(out) >= self.k:
+                break
+            p = self.passages[i]
+            if any(p.passage_id == o.passage_id for o, _ in out) or per_doc[p.doc_id] >= cap:
+                continue
+            out.append((p, scores[i]))
+            per_doc[p.doc_id] += 1
+        return out[: self.k]
+
+    def retrieve(self, question: str, tracer: Tracer) -> list[tuple[PassageRecord, float]]:
+        with tracer.span("retrieve", strategy="structured") as span:
+            cited, routed, ranked, scores = self.keyword_ranking(question)
+            out = self.select(ranked, scores, cited, routed)
+            span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
         return out
 
-    def answer(self, question: str, tracer: Tracer) -> Answer:
-        results = self.retrieve(question, tracer)
+    def extractive_answer(self, question: str, results: list[tuple[PassageRecord, float]],
+                          tracer: Tracer) -> Answer:
+        """Quote the top passages, or abstain when the best one shares too few of the question's words."""
         with tracer.span("generate", strategy="extractive", model="none") as span:
             q = set(terms(question))
-            top_terms = set(self.docs[self.passages.index(results[0][0])]) if results else set()
+            top_terms = set(self.docs[self.index[results[0][0].passage_id]]) if results else set()
             overlap = len(q & top_terms) / len(q) if q else 0.0
             cited_directly = bool(results) and results[0][1] == float("inf")
             abstained = not cited_directly and overlap < self.min_overlap
@@ -199,3 +210,10 @@ class StructuredRetrieval:
             return Answer("The documents in this collection don't answer that.", [], True, retrieved)
         top = [p for p, _ in results[: self.cite]]
         return Answer("\n\n".join(p.text for p in top), retrieved[: self.cite], False, retrieved)
+
+    def answer(self, question: str, tracer: Tracer) -> Answer:
+        return self.extractive_answer(question, self.retrieve(question, tracer), tracer)
+
+
+def _results(out: list[tuple[PassageRecord, float]]) -> list[dict[str, Any]]:
+    return [{"passage_id": p.passage_id, "score": "cited" if s == float("inf") else round(s, 4)} for p, s in out]
