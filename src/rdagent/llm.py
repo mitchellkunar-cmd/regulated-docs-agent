@@ -29,11 +29,11 @@ def model_config_from_env() -> ModelConfig:
         key = os.environ.get("RDA_GATEWAY_API_KEY", "")
         if not key:
             raise RuntimeError("RDA_GATEWAY_URL is set but RDA_GATEWAY_API_KEY is missing")
-        return ModelConfig(os.environ.get("RDA_MODEL", "claude-sonnet-5"), gateway, key, True)
+        return ModelConfig(os.environ.get("RDA_MODEL", "claude-opus-5-5"), gateway, key, True)
     key = os.environ.get("ANTHROPIC_API_KEY", "")
     if not key:
         raise RuntimeError("set ANTHROPIC_API_KEY, or RDA_GATEWAY_URL and RDA_GATEWAY_API_KEY")
-    return ModelConfig(os.environ.get("RDA_MODEL", "claude-sonnet-5"), None, key, False)
+    return ModelConfig(os.environ.get("RDA_MODEL", "claude-opus-5-5"), None, key, False)
 
 
 def make_client(cfg: ModelConfig) -> anthropic.Anthropic:

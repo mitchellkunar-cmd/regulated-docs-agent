@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Lint and test
+    name: Lint, test and eval
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,3 +22,18 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q
+      - name: Verify the eval sets against the corpus
+        run: python -m rdagent.evals verify
+      - name: Verify the audit ledger
+        run: python -m rdagent.evals audit
+      - name: Run the baseline over both eval sets
+        run: >
+          python -m rdagent.evals run --system bm25-baseline
+          --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
+      - name: Keep the run records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-runs
+          path: ${{ runner.temp }}/runs
+          if-no-files-found: ignore

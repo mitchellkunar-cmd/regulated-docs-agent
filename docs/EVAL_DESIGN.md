@@ -1,0 +1,129 @@
+# Evaluation design
+
+This document explains how answers are measured, how results are traced and audited, and what each safeguard protects against. The code is in `src/rdagent/evals/`; the eval sets are in `evals/`.
+
+## What we're trying to prevent
+
+A regulated-documents assistant fails in ways an ordinary benchmark doesn't catch. Each safeguard below exists for one of these failures.
+
+| Failure | Safeguard |
+|---|---|
+| A confident answer to a question the documents don't answer | Unanswerable questions are at least 12% of each set, and abstention is scored and gated |
+| A right-sounding answer with no checkable source | An answer counts as correct only if it cites at least one gold passage |
+| An answer key that drifts from the source text | Every required fact must appear word for word in a gold passage, checked in CI |
+| A source document changes and old answers silently become wrong | Every cited passage is pinned by SHA-256; a changed passage fails verification until someone re-reads it and relocks |
+| A wrong answer blamed on the wrong component | Retrieval (recall@5) and answering (facts, citations) are scored separately |
+| A failed call quietly dropped from the results | A case that raises is recorded as an error and scored as wrong |
+| An LLM judge that passes everything | The judge is trusted only after its agreement with human labels is measured as TPR and TNR, both at least 90% |
+| A result nobody can reproduce | Every run records code commit, eval-set hash, corpus hash, system config hash and prices |
+| Results edited after the fact, or the bar lowered quietly | A hash-chained audit ledger records each run, lock and baseline promotion |
+| A change that makes things worse ships anyway | CI runs the baseline system and fails the build on any regression |
+
+## The eval sets
+
+Two domains, 113 questions:
+
+| Domain | Questions | Single-doc | Multi-doc | Cross-reference | Table | Not in corpus |
+|---|---|---|---|---|---|---|
+| FDA drug manufacturing | 69 | 36 | 8 | 10 | 5 | 10 |
+| Insurance | 44 | 20 | 6 | 6 | 5 | 7 |
+
+Each case records:
+
+- **The question,** written the way the client's quality, finance or risk team would ask it.
+- **Category and difficulty.**
+- **Gold citations:** passage ids such as `21-cfr-211#211.192`.
+- **Required facts:** short phrases a correct answer must state. Each one appears word for word in a gold passage.
+- **A gold answer,** for the LLM judge and for people reading the results.
+- **Tags and notes,** for example where an answer naming extra correct examples shouldn't be penalized.
+
+Categories:
+
+- **single_doc:** one passage answers it.
+- **multi_doc:** needs passages from two or more documents that don't cite each other, such as comparing two warning letters.
+- **cross_reference:** one passage points to another by citation, and the answer needs both. For example, a warning letter cites 211.34 and the question asks what 211.34 requires.
+- **table:** answered from structured content: schedules, limit tables, enumerated lists and definitions.
+- **not_in_corpus:** the documents don't answer it. Several of these are traps: Lexia's expiry period is discussed in its letter but redacted, and "15 working days" appears in the corpus as a letter-response deadline, not as a Field Alert deadline.
+
+## Scoring
+
+All scores below are deterministic. They need no model, so a run on the same inputs gives the same numbers.
+
+| Metric | Definition |
+|---|---|
+| Recall@5 | Share of gold passages in the top 5 retrieved. Exact passage match; a doc-level variant is also reported |
+| Facts covered | Share of required facts in the answer, after normalizing case, whitespace, quotes and dashes |
+| Citation precision and recall | Cited passages against gold passages |
+| Abstention accuracy | Answered when answerable, declined when not |
+| Answer accuracy | Answerable: not abstained, all facts covered, at least one gold passage cited. Unanswerable: abstained |
+| p50 and p95 latency, cost per query | From the traces; cost uses the price table recorded in the run manifest |
+
+Fact matching is strict. An answer that paraphrases a number ("two months" for "60 days") fails the fact check, which is why the semantic judge exists. Deterministic scores are the floor and the gate; the judge adds a semantic verdict on top once it is calibrated.
+
+## The LLM judge
+
+`judge.py` holds the calibration logic. The judge gives a binary pass or fail per answer against the gold answer and gold passages. It is used only after the calibration step:
+
+1. Take answers from a real run, including some known-bad ones.
+2. A person labels each one pass or fail.
+3. The judge labels the same answers.
+4. TPR (it passes what the person passed) and TNR (it fails what the person failed) must both reach 90%. A judge that passes everything has a TNR of 0 and is rejected, however high its accuracy looks.
+
+**Status:** the calibration code and tests are in place. The labeled calibration set needs answers from the first model-backed run, so it doesn't exist yet. Until it does, the judge's verdicts are reported as uncalibrated and are not gated.
+
+## Traces
+
+Every question produces one trace: a tree of spans (`case`, then `retrieve` and `generate`, plus `judge` when used). Each span carries timings, inputs and outputs (query terms, retrieved passage ids and scores, the model, tokens and cost) and any exception. Field names follow the OpenTelemetry span model, so traces can be sent to an OTel backend without reshaping. Durations use a monotonic high-resolution timer.
+
+## Run records
+
+`python -m rdagent.evals run` writes `results/runs/<run_id>/`:
+
+| File | Contents |
+|---|---|
+| `run.json` | Run id and times, git commit and whether the tree had uncommitted changes, Python version, system name with its full config and config hash, eval-set hash, corpus passages hash, lock hash, the price table, and SHA-256 of every other file in the run |
+| `cases.jsonl` | One line per case: question, answer, citations, retrieved passages, scores, totals, trace id, and any error |
+| `traces.jsonl` | One trace per case |
+| `summary.json` | Overall scores, plus breakdowns by category and by difficulty |
+| `report.md` | The same as tables, plus every failed case with its gold and retrieved passages |
+
+## Audit ledger
+
+`evals/audit/ledger.jsonl` is append-only. Each entry stores the SHA-256 of the entry before it, so editing, deleting or reordering any entry breaks the chain, and `python -m rdagent.evals audit` reports where. The harness refuses to append to a broken ledger.
+
+Events recorded:
+
+- `eval_set_locked`: an eval set's cited passages were pinned. Records which passages are new or changed.
+- `eval_run`: a run finished. Records the run, system config, eval set, corpus and commit hashes, plus the headline scores.
+- `baseline_promoted`: a run became the baseline the gate compares against. Records the reason and the run it replaces.
+
+The ledger is tamper-evident, not tamper-proof: someone with write access could rewrite the whole chain. Committing it to git adds the second layer, because rewriting history is visible.
+
+## The regression gate
+
+CI on every push:
+
+1. Lints and runs the unit tests.
+2. Verifies both eval sets against the committed corpus passages and locks.
+3. Runs the BM25 baseline over both sets.
+4. Checks each run against the floors in `evals/gates.yaml` and the promoted baseline in `evals/baselines/`.
+
+The baseline system is deterministic, so its tolerance is zero. A change in its scores means code, corpus or eval set changed, and a person has to review the run and promote it. Latency and cost are reported but not gated, because they depend on the machine.
+
+## Commands
+
+```bash
+python -m rdagent.ingest                          # rebuild passages from the fetched corpus
+python -m rdagent.evals verify                    # check both eval sets
+python -m rdagent.evals lock --domain insurance   # re-pin passages after re-reading changed ones
+python -m rdagent.evals run --system bm25-baseline --gate
+python -m rdagent.evals promote --run results/runs/<run_id> --reason "why"
+python -m rdagent.evals audit                     # verify the ledger
+```
+
+## Known limits
+
+- **Required facts are strict string matches.** They prove grounding but miss paraphrases. The calibrated judge covers that.
+- **One author wrote the eval set.** A second reviewer's agreement on a sample would show how reliable the answer key is, and that is planned.
+- **Multi-doc "which letters" questions can't be exhaustive.** Where other letters would also be correct, the case notes say so and the judge is told not to penalize extra correct examples.
+- **Insurance includes one synthetic policy.** It covers losses the public documents don't, and every question about it is tagged `synthetic`, so results can be reported with and without it.

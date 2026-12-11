@@ -1,11 +1,11 @@
-import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 from rdagent.evals.judge import judge_agreement
 from rdagent.evals.metrics import abstention_correct, citation_scores, percentile, recall_at_k
-from rdagent.evals.report import CaseResult, markdown_table, summarize
+from rdagent.evals.report import breakdown, markdown_table, summarize
 from rdagent.evals.schema import Category, Citation, EvalCase, load_cases
 
 
@@ -17,13 +17,18 @@ def c(doc: str, section: str = "") -> Citation:
 
 def test_answerable_case_requires_gold_citations():
     with pytest.raises(ValueError, match="need at least one gold citation"):
-        EvalCase(id="q1", domain="d", question="?", category=Category.SINGLE_DOC)
+        EvalCase(id="q1", domain="d", question="?", category=Category.SINGLE_DOC, required_facts=["x"])
+
+
+def test_answerable_case_requires_facts():
+    with pytest.raises(ValueError, match="required fact"):
+        EvalCase(id="q1", domain="d", question="?", category=Category.SINGLE_DOC, gold_citations=[c("a", "1")])
 
 
 def test_not_in_corpus_must_be_unanswerable():
     with pytest.raises(ValueError, match="answerable=false"):
         EvalCase(id="q1", domain="d", question="?", category=Category.NOT_IN_CORPUS,
-                 gold_citations=[c("a", "1")])
+                 gold_citations=[c("a", "1")], required_facts=["x"])
 
 
 def test_unanswerable_case_rejects_gold_citations():
@@ -32,25 +37,44 @@ def test_unanswerable_case_rejects_gold_citations():
                  answerable=False, gold_citations=[c("a", "1")])
 
 
+def test_multi_doc_needs_two_documents():
+    with pytest.raises(ValueError, match="at least two documents"):
+        EvalCase(id="q1", domain="d", question="?", category=Category.MULTI_DOC,
+                 gold_citations=[c("a", "1"), c("a", "2")], required_facts=["x"])
+
+
+def test_citations_parse_from_passage_ids():
+    case = EvalCase.model_validate({"id": "q1", "domain": "d", "question": "?", "category": "single_doc",
+                                    "gold_citations": ["21-cfr-211#211.192"], "required_facts": ["x"]})
+    assert case.gold_citations[0] == c("21-cfr-211", "211.192")
+    assert case.gold_citations[0].passage_id == "21-cfr-211#211.192"
+
+
+def test_unknown_fields_are_rejected():
+    with pytest.raises(ValueError):
+        EvalCase.model_validate({"id": "q1", "domain": "d", "question": "?", "category": "not_in_corpus",
+                                 "answerable": False, "gold_cites": []})
+
+
 def test_load_cases_rejects_duplicate_ids(tmp_path: Path):
-    row = {"id": "q1", "domain": "d", "question": "?", "category": "not_in_corpus", "answerable": False}
-    f = tmp_path / "cases.jsonl"
-    f.write_text(json.dumps(row) + "\n\n" + json.dumps(row) + "\n", encoding="utf-8")
+    row = {"id": "q1", "question": "?", "category": "not_in_corpus", "answerable": False}
+    f = tmp_path / "cases.yaml"
+    f.write_text(yaml.safe_dump({"domain": "d", "cases": [row, row]}), encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate case id q1"):
         load_cases(f)
 
 
 def test_load_cases_reads_valid_file(tmp_path: Path):
     rows = [
-        {"id": "q1", "domain": "d", "question": "?", "category": "single_doc",
-         "gold_citations": [{"doc_id": "cfr-211", "section": "211.192"}]},
-        {"id": "q2", "domain": "d", "question": "?", "category": "not_in_corpus", "answerable": False},
+        {"id": "q1", "question": "?", "category": "single_doc",
+         "gold_citations": ["cfr-211#211.192"], "required_facts": ["investigated"]},
+        {"id": "q2", "question": "?", "category": "not_in_corpus", "answerable": False},
     ]
-    f = tmp_path / "cases.jsonl"
-    f.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    f = tmp_path / "cases.yaml"
+    f.write_text(yaml.safe_dump({"domain": "d", "cases": rows}), encoding="utf-8")
     cases = load_cases(f)
     assert [x.id for x in cases] == ["q1", "q2"]
-    assert cases[0].gold_citations[0].section == "211.192"
+    assert cases[0].domain == "d" and cases[0].gold_citations[0].section == "211.192"
 
 
 # ---------- metrics ----------
@@ -122,22 +146,28 @@ def test_judge_agreement_needs_both_classes():
 
 # ---------- report ----------
 
-def _r(strategy, recall, correct, latency, cost=0.01, answerable=True):
-    return CaseResult("q", strategy, answerable, recall, correct, 1.0, True, latency, cost)
+def _row(correct, recall, latency, category="single_doc", status="ok", cost=0.0):
+    return {"category": category, "difficulty": "easy", "status": status,
+            "scores": {"answer_correct": correct, "recall_at_5": recall, "doc_recall_at_5": recall,
+                       "citation_precision": 1.0, "citation_recall": 1.0, "facts_covered": 1.0,
+                       "abstention_correct": True},
+            "totals": {"latency_s": latency, "cost_usd": cost}}
 
 
 def test_summarize_and_table():
-    results = [
-        _r("vector", 1.0, True, 1.0),
-        _r("vector", 0.0, False, 3.0),
-        _r("vector", None, True, 2.0, answerable=False),
-        _r("vectorless", 1.0, True, 4.0),
-    ]
-    by = {s.strategy: s for s in summarize(results)}
-    assert by["vector"].n == 3
-    assert by["vector"].recall_at_5 == 0.5  # unanswerable case excluded from recall
-    assert by["vector"].answer_accuracy == pytest.approx(2 / 3)
-    assert by["vector"].p50_latency_s == 2.0
-    table = markdown_table(list(by.values()))
-    assert "| vector | 3 | 50.0% |" in table
-    assert table.count("\n") == 4
+    rows = [_row(True, 1.0, 1.0), _row(False, 0.0, 3.0), _row(True, None, 2.0, "not_in_corpus")]
+    s = summarize(rows)
+    assert s["n"] == 3
+    assert s["recall_at_5"] == 0.5  # the unanswerable case has no recall and is left out
+    assert s["answer_accuracy"] == pytest.approx(0.6667)
+    assert s["p50_latency_s"] == 2.0
+    by = breakdown(rows, "category")
+    assert set(by) == {"single_doc", "not_in_corpus"}
+    table = markdown_table({"bm25": s})
+    assert "| bm25 | 3 | 66.7% | 50.0% |" in table
+    assert table.count(chr(10)) == 3
+
+
+def test_errors_are_counted_not_dropped():
+    s = summarize([_row(True, 1.0, 1.0), _row(False, 0.0, 1.0, status="error")])
+    assert s["n"] == 2 and s["errors"] == 1 and s["answer_accuracy"] == 0.5

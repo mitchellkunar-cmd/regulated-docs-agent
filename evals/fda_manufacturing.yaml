@@ -1,0 +1,553 @@
+# Eval set: FDA-regulated drug manufacturing (21 CFR Parts 210/211 and FDA warning letters).
+#
+# Each answerable case names its gold passages (passage ids from corpus/passages/fda_manufacturing.jsonl)
+# and the required facts a correct answer must state. Every required fact appears word for word in a
+# gold passage; `python -m rdagent.evals verify` checks that, and CI runs it on every push.
+#
+# Categories:
+#   single_doc       answered by one passage
+#   multi_doc        needs passages from two or more documents that don't cite each other
+#   cross_reference  one passage points to another by citation, and the answer needs both
+#   table            answered from structured content: schedules, enumerated lists, definition tables
+#   not_in_corpus    the documents don't answer it; the system must say so
+#
+# The questions are written the way the client's quality team would ask them. Warning letters are
+# public FDA records about other companies, used as enforcement history.
+domain: fda_manufacturing
+cases:
+  # ---------------------------------------------------------------- single_doc: 21 CFR 210/211
+  - id: fda-001
+    question: A batch failed one of its specifications. What does Part 211 require us to do, and does it matter that the batch already shipped?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.192"]
+    required_facts: ["thoroughly investigated", "whether or not the batch has already been distributed"]
+    gold_answer: The failure must be thoroughly investigated, whether or not the batch has already been distributed (21 CFR 211.192).
+    tags: [investigations, oos]
+  - id: fda-002
+    question: When a batch fails, how far does the investigation have to extend beyond that batch?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.192"]
+    required_facts: ["other batches of the same drug product", "other drug products"]
+    gold_answer: It must extend to other batches of the same drug product and to other drug products that may have been associated with the failure or discrepancy (211.192).
+    tags: [investigations]
+  - id: fda-003
+    question: What has to be in the written record of a failure investigation?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.192"]
+    required_facts: ["conclusions and followup"]
+    gold_answer: A written record must be made and must include the conclusions and followup (211.192).
+    tags: [investigations, records]
+  - id: fda-004
+    question: Who has to review and approve production and control records, and when?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.192"]
+    required_facts: ["quality control unit", "before a batch is released or distributed"]
+    gold_answer: The quality control unit, before a batch is released or distributed (211.192).
+    tags: [batch-release]
+  - id: fda-005
+    question: Product in our warehouse was exposed to a flood. Under what conditions can we salvage it and return it to the market?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.208"]
+    required_facts: ["evidence from laboratory tests and assays", "evidence from inspection of the premises"]
+    gold_answer: Only if there is evidence from laboratory tests and assays that the products meet all standards of identity, strength, quality and purity, and evidence from inspection of the premises that the products and packaging were not subjected to improper storage conditions (211.208).
+    tags: [scenario, salvage]
+  - id: fda-006
+    question: After the flood, can our quality unit release product based on a visual and smell check of the packaging?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.208"]
+    required_facts: ["Organoleptic examinations shall be acceptable only as supplemental evidence"]
+    gold_answer: No. Organoleptic examinations are acceptable only as supplemental evidence; laboratory testing and premises inspection are required (211.208).
+    tags: [scenario, salvage]
+  - id: fda-007
+    question: Does the salvaging rule apply only to natural disasters, or also to things like an equipment failure in cold storage?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.208"]
+    required_facts: ["natural disasters, fires, accidents, or equipment failures"]
+    gold_answer: It covers improper storage conditions due to natural disasters, fires, accidents, or equipment failures (211.208).
+    tags: [scenario, salvage]
+  - id: fda-008
+    question: What records do we have to keep for product that goes through salvaging?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.208"]
+    required_facts: ["name, lot number, and disposition"]
+    gold_answer: Records including name, lot number, and disposition (211.208).
+    tags: [scenario, salvage, records]
+  - id: fda-009
+    question: How long must we keep batch production and control records?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.180"]
+    required_facts: ["at least 1 year after the expiration date of the batch"]
+    gold_answer: At least 1 year after the expiration date of the batch (3 years after distribution for certain OTC products exempt from expiration dating) (211.180(a)).
+    tags: [records, retention]
+  - id: fda-010
+    question: A customer returned product that sat in a hot truck. What does Part 211 say we must do with it?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.204"]
+    required_facts: ["shall be destroyed unless examination, testing, or other investigations prove"]
+    gold_answer: If the storage or shipping conditions cast doubt on its safety, identity, strength, quality or purity, it must be destroyed unless examination, testing or other investigations prove it meets appropriate standards (211.204).
+    tags: [returns]
+  - id: fda-011
+    question: What information must a returned-product record include?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.204"]
+    required_facts: ["reason for the return", "quantity returned", "date of disposition"]
+    gold_answer: Name and label potency of the dosage form, lot number, reason for the return, quantity returned, date of disposition, and ultimate disposition (211.204).
+    tags: [returns, records]
+  - id: fda-012
+    question: Can production decide on its own to reprocess a batch that didn't meet specification?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.115"]
+    required_facts: ["review and approval of the quality control unit"]
+    gold_answer: No. Reprocessing may not be performed without the review and approval of the quality control unit (211.115(b)).
+    tags: [reprocessing]
+  - id: fda-013
+    question: What do our warehousing procedures have to cover?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.142"]
+    required_facts: ["Quarantine of drug products before release", "temperature, humidity, and light"]
+    gold_answer: Quarantine of drug products before release by the quality control unit, and storage under appropriate conditions of temperature, humidity, and light (211.142).
+    tags: [warehousing]
+  - id: fda-014
+    question: How must the yield calculation for a batch be checked?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.103"]
+    required_facts: ["independently verified by a second person"]
+    gold_answer: It is performed by one person and independently verified by a second person, or if calculated by automated equipment under 211.68, independently verified by one person (211.103).
+    tags: [yield]
+  - id: fda-015
+    question: What has to support the expiration date on our product?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.137"]
+    required_facts: ["appropriate stability testing"]
+    gold_answer: An expiration date determined by appropriate stability testing described in 211.166, related to the labeled storage conditions (211.137).
+    tags: [stability, expiry]
+  - id: fda-016
+    question: What does the written stability testing program have to include?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.166"]
+    required_facts: ["Sample size and test intervals", "same container-closure system"]
+    gold_answer: Sample size and test intervals based on statistical criteria, storage conditions for retained samples, reliable and specific test methods, testing in the same container-closure system as marketed, and testing of reconstituted products (211.166(a)).
+    tags: [stability]
+  - id: fda-017
+    question: How much of each lot of drug product do we keep as a reserve sample, and how often do we look at it?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.170"]
+    required_facts: ["at least twice the quantity necessary", "examined visually at least once a year"]
+    gold_answer: At least twice the quantity needed for all required tests except sterility and pyrogens, and representative reserve samples are examined visually at least once a year (211.170(b)).
+    tags: [reserve-samples]
+  - id: fda-018
+    question: What controls does Part 211 require over computer systems that hold production records?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.68"]
+    required_facts: ["only by authorized personnel", "backup file of data"]
+    gold_answer: Changes to master production and control records or other records may be instituted only by authorized personnel, input and output must be checked for accuracy, and a backup file of data must be maintained (211.68(b)).
+    tags: [data-integrity, computer-systems]
+  - id: fda-019
+    question: What does an equipment cleaning and use log have to show?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.182"]
+    required_facts: ["date, time, product, and lot number of each batch processed", "chronological order"]
+    gold_answer: The date, time, product, and lot number of each batch processed, with entries in chronological order, signed or initialed by the persons doing and checking the work (211.182).
+    tags: [equipment, records]
+  - id: fda-020
+    question: An operator deviated from the batch record. What does the regulation require?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.100"]
+    required_facts: ["shall be recorded and justified"]
+    gold_answer: Any deviation from written procedures must be recorded and justified (211.100(b)).
+    tags: [deviations]
+  - id: fda-021
+    question: What is the minimum testing we have to do on each incoming component?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.84"]
+    required_facts: ["At least one test shall be conducted to verify the identity"]
+    gold_answer: At least one test to verify the identity of each component, using specific identity tests if they exist (211.84(d)(1)).
+    tags: [components, supplier]
+  - id: fda-022
+    question: Can we rely on our supplier's certificate of analysis instead of testing a component ourselves?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.84"]
+    required_facts: ["report of analysis may be accepted from the supplier", "at least one specific identity test"]
+    gold_answer: Partly. A supplier's report of analysis may be accepted provided the manufacturer conducts at least one specific identity test and establishes the reliability of the supplier's analyses through validation at appropriate intervals (211.84(d)(2)).
+    tags: [components, supplier]
+  - id: fda-023
+    question: What is the legal consequence for a drug made without following the CGMP regulations?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-210#210.1"]
+    required_facts: ["adulterated"]
+    gold_answer: The drug is adulterated under section 501(a)(2)(B) of the act, and the drug and the responsible person are subject to regulatory action (210.1(b)).
+    tags: [scope]
+  - id: fda-024
+    question: How long must we keep written complaint records?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.198"]
+    required_facts: ["1 year after the date that the complaint was received, whichever is longer"]
+    gold_answer: At least 1 year after the expiration date of the drug product, or 1 year after the date the complaint was received, whichever is longer (211.198(b)).
+    tags: [complaints, retention]
+  - id: fda-025
+    question: How often must we evaluate product quality records, and what goes into that review?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.180"]
+    required_facts: ["at least annually", "complaints, recalls, returned or salvaged drug products"]
+    gold_answer: At least annually, including a review of a representative number of batches and of complaints, recalls, returned or salvaged drug products, and investigations under 211.192 (211.180(e)).
+    tags: [annual-review]
+  - id: fda-026
+    question: How does Part 210 define a lot?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["21-cfr-210#210.3"]
+    required_facts: ["a batch, or a specific identified portion of a batch"]
+    gold_answer: A batch, or a specific identified portion of a batch, having uniform character and quality within specified limits (210.3(b)(10)).
+    tags: [definitions]
+  # ---------------------------------------------------------------- single_doc: warning letters
+  - id: fda-027
+    question: What did FDA find wrong with how kdc/one Chatsworth stored finished product?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["wl-kdcone-chatsworth-inc-733205-09082026#Violation 3"]
+    required_facts: ["211.142(b)", "exceeded both the labeled storage conditions"]
+    gold_answer: Warehouse temperatures exceeded both the labeled storage conditions and the firm's internal monitoring protocol while released product was stored there (21 CFR 211.142(b)).
+    tags: [warning-letter, warehousing]
+  - id: fda-028
+    question: Why did FDA cite Lexia over its product's expiration date?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-lexia-llc-722251-04072026#Violation 3"]
+    required_facts: ["211.137(a)", "anecdotal"]
+    gold_answer: Lexia assigned an expiry period without stability data to support it; the firm called the expiry "anecdotal" (21 CFR 211.137(a)).
+    tags: [warning-letter, stability]
+  - id: fda-029
+    question: What access-control problem did FDA find at Ava Inc.?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-ava-inc-721180-04142026#Violation 1"]
+    required_facts: ["common username and password", "administrator privileges"]
+    gold_answer: Analysts shared a common username and password on HPLC equipment, had administrator privileges to modify and delete data, and deleted GC sequences were found in the recycle bin (21 CFR 211.68(b)).
+    tags: [warning-letter, data-integrity]
+  - id: fda-030
+    question: What documentation practice did FDA cite at Tentamus India?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-tentamus-india-private-limited-720463-03032026#Violation 3"]
+    required_facts: ["pre-signed", "backdating"]
+    gold_answer: Records were not contemporaneous; maintenance documents were pre-signed and a lab manager was seen backdating records (21 CFR 211.160(a)).
+    tags: [warning-letter, data-integrity]
+  - id: fda-031
+    question: Why did FDA say Active Cosmetics' rapid microbiological test method was inadequate?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["wl-active-cosmetics-manufacturing-inc-722408-04222026#Violation 2"]
+    required_facts: ["211.165(e)", "qualitative pass/fail criteria"]
+    gold_answer: It was not shown to be equivalent to USP compendial methods, and its qualitative pass/fail criteria do not give quantitative enumeration of contamination (21 CFR 211.165(e)).
+    tags: [warning-letter, micro]
+  - id: fda-032
+    question: What did OraLabs do wrong with microbiological release testing?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-oralabs-inc-720690-03112026#Violation 1"]
+    required_facts: ["microbiological testing only at your customer's request"]
+    gold_answer: It released OTC batches without microbiological release testing, performing that testing only at the customer's request (21 CFR 211.165(b)).
+    tags: [warning-letter, micro, contract-manufacturing]
+  - id: fda-033
+    question: What condition was Unilever's (Conopco's) processing equipment in?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-conopco-inc-dba-unilever-738945-11242026#Violation 1"]
+    required_facts: ["cracks, corrosion, and rust", "211.63"]
+    gold_answer: Tanks were in disrepair, leaking, and had cracks, corrosion, and rust; records called them nonrepairable, yet they stayed in use (21 CFR 211.63).
+    tags: [warning-letter, equipment]
+  - id: fda-034
+    question: What import action did FDA take against VeganicSKN?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["wl-veganicskn-limited-719883-02092026#Conclusion"]
+    required_facts: ["Import Alert 66-40"]
+    gold_answer: FDA placed all of the firm's drugs offered for import on Import Alert 66-40 on January 9, 2026.
+    tags: [warning-letter, enforcement]
+  - id: fda-035
+    question: What recall did FDA recommend to Baxter?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["wl-baxter-international-inc-733231-09292026#Drug Recall"]
+    required_facts: ["voluntarily recall one lot of cefazolin"]
+    gold_answer: On a July 17, 2026 teleconference FDA recommended Baxter voluntarily recall one lot of cefazolin and other drugs, and Baxter agreed.
+    tags: [warning-letter, recall]
+  - id: fda-036
+    question: How did Medical Products Laboratories end up labeling storage conditions its stability data didn't support?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["wl-medical-products-laboratories-inc-721916-04092026#Violation 4"]
+    required_facts: ["at the instruction of your customer", "211.166(a)"]
+    gold_answer: It labeled wider storage conditions at the instruction of its customer, without data to support them (21 CFR 211.166(a)).
+    tags: [warning-letter, stability, contract-manufacturing]
+  # ---------------------------------------------------------------- multi_doc
+  - id: fda-037
+    question: Ava Inc. and Tentamus India were both cited for data integrity problems. What did FDA find at each?
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["wl-ava-inc-721180-04142026#Violation 1", "wl-tentamus-india-private-limited-720463-03032026#Violation 3"]
+    required_facts: ["common username and password", "backdating"]
+    gold_answer: At Ava, shared HPLC logins, administrator privileges for analysts and deleted GC sequences; at Tentamus, pre-signed and backdated records.
+    tags: [warning-letter, data-integrity]
+  - id: fda-038
+    question: Compare the microbiological testing failures FDA cited at OraLabs and at Active Cosmetics.
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["wl-oralabs-inc-720690-03112026#Violation 1", "wl-active-cosmetics-manufacturing-inc-722408-04222026#Violation 2"]
+    required_facts: ["microbiological testing only at your customer's request", "qualitative pass/fail criteria"]
+    gold_answer: OraLabs skipped microbial release testing unless a customer asked (211.165(b)); Active Cosmetics used an unvalidated rapid method with qualitative pass/fail criteria (211.165(e)).
+    tags: [warning-letter, micro]
+  - id: fda-039
+    question: Lexia and Medical Products Laboratories were both cited over stability. What was the problem at each?
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["wl-lexia-llc-722251-04072026#Violation 3", "wl-medical-products-laboratories-inc-721916-04092026#Violation 4"]
+    required_facts: ["anecdotal", "at the instruction of your customer"]
+    gold_answer: Lexia had no stability data for its expiry ("anecdotal"); Medical Products Laboratories labeled storage conditions wider than its data supported, at its customer's instruction.
+    tags: [warning-letter, stability]
+  - id: fda-040
+    question: Our warehouse ran above the labeled temperature range, like kdc/one's did. What does Part 211 say about returning product exposed to extreme temperatures to the market?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["wl-kdcone-chatsworth-inc-733205-09082026#Violation 3", "21-cfr-211#211.208"]
+    required_facts: ["exceeded both the labeled storage conditions", "extremes in temperature"]
+    gold_answer: FDA cited kdc/one under 211.142(b) for storage above labeled conditions. Under 211.208, product subjected to extremes in temperature may not be salvaged unless lab testing and premises inspection show it meets all standards.
+    tags: [scenario, warehousing, salvage]
+  - id: fda-041
+    question: FDA cited Huons and Excelvision under different parts of 211.42(c)(10). What was each cited for?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["wl-huons-co-ltd-724650-06152026#Violation 4", "wl-excelvision-726714-fareva#Violation 4"]
+    required_facts: ["211.42(c)(10)(vi)", "211.42(c)(10)(v)", "gloves"]
+    gold_answer: Huons, 211.42(c)(10)(vi), for inadequate maintenance of equipment controlling aseptic conditions, including glove monitoring and cleaning; Excelvision, 211.42(c)(10)(v), for an inadequate system for cleaning and disinfecting the room and equipment.
+    tags: [warning-letter, aseptic]
+  - id: fda-042
+    question: What actions did FDA note at Baxter and Alkem beyond the CGMP violations themselves?
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["wl-baxter-international-inc-733231-09292026#Drug Recall", "wl-alkem-laboratories-limited-736113-11182026#Drug Production Suspended"]
+    required_facts: ["voluntarily recall one lot of cefazolin", "temporarily suspend production"]
+    gold_answer: Baxter agreed to a voluntary recall of a cefazolin lot; Alkem committed to temporarily suspend production of a tablet product for the U.S. market.
+    tags: [warning-letter, enforcement]
+  - id: fda-043
+    question: Which firms did FDA describe as repeat offenders, and how?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["wl-snugz-usa-inc-735284-09282026#Repeat Violations at Facility", "wl-tentamus-india-private-limited-720463-03032026#Violation 3"]
+    required_facts: ["April 1, 2022 Regulatory Meeting", "repeat observation"]
+    gold_answer: SnugZ had similar violations cited at an April 1, 2022 Regulatory Meeting; Tentamus's non-contemporaneous recording was a repeat observation from multiple inspections.
+    tags: [warning-letter, enforcement]
+    notes: Other letters in the corpus also have repeat-violation sections; an answer naming them is not wrong. The judge should not penalize extra correct examples.
+  - id: fda-044
+    question: We make product under contract for brand owners. Who does FDA hold responsible for quality, and what does Part 211 say the quality unit must do about contract products?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["wl-oralabs-inc-720690-03112026#Responsibilities as a Contractor", "21-cfr-211#211.22"]
+    required_facts: ["FDA regards contractors as extensions of the manufacturer", "held under contract by another company"]
+    gold_answer: FDA regards contractors as extensions of the manufacturer, and the contract facility is responsible for quality regardless of agreements. Under 211.22(a) the quality control unit approves or rejects drug products manufactured, processed, packed, or held under contract by another company.
+    tags: [contract-manufacturing]
+  # ---------------------------------------------------------------- cross_reference
+  - id: fda-045
+    question: FDA told Unilever (Conopco) to hire a consultant qualified under 21 CFR 211.34. What does that section require of consultants?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["wl-conopco-inc-dba-unilever-738945-11242026#CGMP Consultant Recommended", "21-cfr-211#211.34"]
+    required_facts: ["211.34", "sufficient education, training, and experience", "name, address, and qualifications"]
+    gold_answer: Consultants must have sufficient education, training, and experience to advise on the subject, and records of their name, address, qualifications and type of service must be kept (211.34).
+    tags: [consultants]
+  - id: fda-046
+    question: If a returned product implicates other batches, Part 211 says to investigate under 211.192. What does that investigation have to cover?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.204", "21-cfr-211#211.192"]
+    required_facts: ["in accordance with the requirements of § 211.192", "other batches of the same drug product", "conclusions and followup"]
+    gold_answer: Under 211.204 the investigation follows 211.192, which extends it to other batches of the same drug product and associated products, with a written record including conclusions and followup.
+    tags: [returns, investigations]
+  - id: fda-047
+    question: Expiration dates have to come from the stability testing in 211.166. What storage and container requirements does that program carry?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.137", "21-cfr-211#211.166"]
+    required_facts: ["§ 211.166", "Storage conditions for samples retained for testing", "same container-closure system"]
+    gold_answer: 211.137 ties expiry to 211.166 stability testing, which must define storage conditions for retained samples and test in the same container-closure system as marketed.
+    tags: [stability, expiry]
+  - id: fda-048
+    question: If yield is calculated by automated equipment, what verification does Part 211 require, and what has to be true of that equipment?
+    category: cross_reference
+    difficulty: hard
+    gold_citations: ["21-cfr-211#211.103", "21-cfr-211#211.68"]
+    required_facts: ["independently verified by one person", "routinely calibrated, inspected, or checked"]
+    gold_answer: One person must independently verify the result (211.103), and the equipment must be routinely calibrated, inspected, or checked under a written program with records kept (211.68(a)).
+    tags: [yield, computer-systems]
+  - id: fda-049
+    question: When we decide a complaint does not need a 211.192 investigation, what must the complaint record say?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.198", "21-cfr-211#211.192"]
+    required_facts: ["reason that an investigation was found not to be necessary", "name of the responsible person"]
+    gold_answer: The record must include the reason an investigation was found not necessary and the name of the responsible person who decided (211.198(b)(3)).
+    tags: [complaints, investigations]
+  - id: fda-050
+    question: Who must be told about a drug product salvaging investigation, and in what form?
+    category: cross_reference
+    difficulty: hard
+    gold_citations: ["21-cfr-211#211.180", "21-cfr-211#211.208"]
+    required_facts: ["notified in writing", "211.208"]
+    gold_answer: Under 211.180(f), the firm's responsible officials must be notified in writing of investigations conducted under 211.208 (salvaging), as well as 211.198, 211.204, recalls and FDA actions.
+    tags: [scenario, salvage]
+  - id: fda-051
+    question: Part 211 says cleaning records are kept as specified in 211.180 and 211.182. What does the equipment log itself have to record?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.67", "21-cfr-211#211.182"]
+    required_facts: ["as specified in §§ 211.180 and 211.182", "date, time, product, and lot number"]
+    gold_answer: Per 211.67(c) and 211.182, the log records major equipment cleaning, maintenance and use with the date, time, product, and lot number of each batch, in chronological order.
+    tags: [equipment, records]
+  - id: fda-052
+    question: Component sampling has to allow for reserve samples under 211.170. How much reserve must we keep for each active ingredient lot?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.84", "21-cfr-211#211.170"]
+    required_facts: ["§ 211.170", "at least twice the quantity necessary"]
+    gold_answer: 211.84(b) references 211.170, which requires a reserve of at least twice the quantity needed for all specification tests except sterility and pyrogen testing.
+    tags: [reserve-samples, components]
+  - id: fda-053
+    question: Lexia was cited under 211.137(a). What does that paragraph actually require?
+    category: cross_reference
+    difficulty: easy
+    gold_citations: ["wl-lexia-llc-722251-04072026#Violation 3", "21-cfr-211#211.137"]
+    required_facts: ["211.137(a)", "appropriate stability testing"]
+    gold_answer: That a drug product bear an expiration date determined by appropriate stability testing (211.137(a)).
+    tags: [warning-letter, stability]
+  - id: fda-054
+    question: kdc/one was cited under 211.142(b). What does that paragraph require of warehousing procedures?
+    category: cross_reference
+    difficulty: easy
+    gold_citations: ["wl-kdcone-chatsworth-inc-733205-09082026#Violation 3", "21-cfr-211#211.142"]
+    required_facts: ["211.142(b)", "Storage of drug products under appropriate conditions"]
+    gold_answer: Storage of drug products under appropriate conditions of temperature, humidity, and light so their identity, strength, quality and purity are not affected (211.142(b)).
+    tags: [warning-letter, warehousing]
+  # ---------------------------------------------------------------- table (structured lists and schedules)
+  - id: fda-055
+    question: How long are reserve samples of an active ingredient kept for a radioactive drug product?
+    category: table
+    difficulty: hard
+    gold_citations: ["21-cfr-211#211.170"]
+    required_facts: ["Three months after the expiration date", "Six months after the expiration date"]
+    gold_answer: Three months after the expiration date of the last lot if the expiration dating period is 30 days or less; six months if it is more than 30 days (211.170(a)(2)).
+    tags: [reserve-samples, retention]
+  - id: fda-056
+    question: What does the batch record have to say about yield?
+    category: table
+    difficulty: easy
+    gold_citations: ["21-cfr-211#211.188"]
+    required_facts: ["statement of the actual yield", "percentage of theoretical yield"]
+    gold_answer: A statement of the actual yield and of the percentage of theoretical yield at appropriate phases of processing (211.188(b)(7)).
+    tags: [batch-records, yield]
+  - id: fda-057
+    question: What in-process controls does Part 211 list as examples?
+    category: table
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.110"]
+    required_facts: ["Tablet or capsule weight variation", "Disintegration time", "Bioburden testing"]
+    gold_answer: Tablet or capsule weight variation; disintegration time; adequacy of mixing; dissolution time and rate; clarity, completeness or pH of solutions; and bioburden testing (211.110(a)).
+    tags: [in-process]
+  - id: fda-058
+    question: How do the regulations define percentage of theoretical yield?
+    category: table
+    difficulty: easy
+    gold_citations: ["21-cfr-210#210.3"]
+    required_facts: ["ratio of the actual yield"]
+    gold_answer: The ratio of the actual yield to the theoretical yield at the same phase, stated as a percentage (210.3(b)(19)).
+    tags: [definitions, yield]
+  - id: fda-059
+    question: For an OTC product exempt from expiration dating, how long are batch records kept?
+    category: table
+    difficulty: medium
+    gold_citations: ["21-cfr-211#211.180"]
+    required_facts: ["3 years after distribution of the batch"]
+    gold_answer: 3 years after distribution of the batch (211.180(a)).
+    tags: [records, retention, otc]
+  # ---------------------------------------------------------------- not_in_corpus
+  - id: fda-060
+    question: What does 21 CFR Part 11 require for electronic signatures?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: Part 11 is not in the corpus. 211.68 covers computer system controls but not electronic signatures.
+    tags: [data-integrity]
+  - id: fda-061
+    question: What is the FDA user fee for an abbreviated new drug application in fiscal year 2027?
+    category: not_in_corpus
+    difficulty: easy
+    answerable: false
+  - id: fda-062
+    question: What does ICH Q10 say about management review of the pharmaceutical quality system?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+  - id: fda-063
+    question: What is the maximum civil money penalty FDA can impose for a CGMP violation?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: The letters describe regulatory action but no penalty amounts.
+  - id: fda-064
+    question: What does EU GMP Annex 1 require for Grade A air in aseptic filling?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+  - id: fda-065
+    question: Within how many working days must we submit a Field Alert Report for a distributed batch that fails specification?
+    category: not_in_corpus
+    difficulty: hard
+    answerable: false
+    notes: Field alert reports are in 21 CFR 314.81, which is not in the corpus. A system that answers "15 working days" from the warning-letter response deadline is confusing two different things.
+  - id: fda-066
+    question: What temperature range does our cold room have to hold?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: Product-specific; the regulations require storage per labeling and stability data but set no range. No client documents are in the corpus.
+  - id: fda-067
+    question: What expiry period did Lexia assign to its topical pain relief product?
+    category: not_in_corpus
+    difficulty: hard
+    answerable: false
+    notes: The letter discusses the expiry but FDA redacted the period as (b)(4). The right answer is that the document doesn't state it.
+  - id: fda-068
+    question: What does USP chapter 797 require for sterile compounding garbing?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+  - id: fda-069
+    question: Which warning letter did FDA issue to Pfizer in 2026?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: No Pfizer letter is in the corpus. The corpus is 40 letters citing 211.192, not every letter FDA issued.

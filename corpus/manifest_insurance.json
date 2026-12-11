@@ -40,6 +40,30 @@
       "url": "https://www.govinfo.gov/bulkdata/CFR/2025/title-44/CFR-2025-title44-vol1.xml",
       "file": "corpus/raw/insurance/cfr/CFR-2025-title44-vol1.xml",
       "sha256": "2dd5800d7c71f2c0d268784549a613c31c1e87144363275b5f84114cc4f5c03b"
+    },
+    {
+      "doc_id": "ny-fire-policy",
+      "doc_type": "statute",
+      "title": "New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404)",
+      "url": "https://codes.findlaw.com/ny/insurance-law/isc-sect-3404/",
+      "file": "corpus/raw/insurance/statutes/ny-fire-policy.txt",
+      "sha256": "71eca248583c27c8c1b0b73886286cc38e9fd0fe848b7ba74f9d8067df17e7cf"
+    },
+    {
+      "doc_id": "ca-fire-policy",
+      "doc_type": "statute",
+      "title": "California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071)",
+      "url": "https://codes.findlaw.com/ca/insurance-code/ins-sect-2071/",
+      "file": "corpus/raw/insurance/statutes/ca-fire-policy.txt",
+      "sha256": "007aca2700e3e305282dd6cfe98617971d49c1a456b927d5982d85b5f2b47517"
+    },
+    {
+      "doc_id": "synthetic-package-policy",
+      "doc_type": "synthetic_policy",
+      "title": "Commercial Package Policy (SYNTHETIC, written for this project)",
+      "url": null,
+      "file": "corpus/synthetic/commercial_package_policy.md",
+      "sha256": "c859ff4f780f267cd5fdff15f48aba59fce44cb05bd60077a697f127b0fb68e0"
     }
   ]
 }

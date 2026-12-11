@@ -1,0 +1,23 @@
+# Regression gate. For each system and domain:
+#   min             absolute floors; a run below any of them fails
+#   max_regression  how far a gated metric may fall below the promoted baseline
+#                   (evals/baselines/<system>__<domain>.json) before the run fails
+#
+# Gated metrics: answer_accuracy, recall_at_5, citation_precision, abstention_accuracy.
+# The BM25 baseline is deterministic, so its tolerance is zero: any change in its scores means the
+# code, the corpus or the eval set changed, and a person has to look and promote a new baseline.
+# Systems that call a model get a small tolerance, set from repeated runs once they exist.
+
+bm25-baseline:
+  fda_manufacturing:
+    min:
+      answer_accuracy: 0.35
+      recall_at_5: 0.65
+      abstention_accuracy: 0.65
+    max_regression: 0.0
+  insurance:
+    min:
+      answer_accuracy: 0.30
+      recall_at_5: 0.55
+      abstention_accuracy: 0.50
+    max_regression: 0.0

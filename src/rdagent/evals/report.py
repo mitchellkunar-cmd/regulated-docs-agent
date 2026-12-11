@@ -1,75 +1,65 @@
-"""Aggregate per-case results into the comparison table that goes at the top of the README."""
+"""Aggregate per-case scores into summaries and the README comparison table."""
 
 from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from typing import Any
 
 from rdagent.evals.metrics import percentile
 
-
-@dataclass(frozen=True)
-class CaseResult:
-    case_id: str
-    strategy: str  # "vector", "vectorless" or "hybrid"
-    answerable: bool
-    recall_at_5: float | None  # None for unanswerable cases
-    answer_correct: bool
-    citation_precision: float
-    abstention_correct: bool
-    latency_s: float
-    cost_usd: float
+GATED_METRICS = ["answer_accuracy", "recall_at_5", "citation_precision", "abstention_accuracy"]
 
 
-@dataclass(frozen=True)
-class StrategySummary:
-    strategy: str
-    n: int
-    recall_at_5: float
-    answer_accuracy: float
-    citation_precision: float
-    abstention_accuracy: float
-    p50_latency_s: float
-    p95_latency_s: float
-    cost_per_query_usd: float
+def _mean(values: Iterable[float | None]) -> float | None:
+    vals = [v for v in values if v is not None]
+    return round(sum(vals) / len(vals), 4) if vals else None
 
 
-def summarize(results: Iterable[CaseResult]) -> list[StrategySummary]:
-    by_strategy: dict[str, list[CaseResult]] = defaultdict(list)
-    for r in results:
-        by_strategy[r.strategy].append(r)
-
-    summaries = []
-    for strategy, rows in sorted(by_strategy.items()):
-        recalls = [r.recall_at_5 for r in rows if r.recall_at_5 is not None]
-        latencies = [r.latency_s for r in rows]
-        summaries.append(
-            StrategySummary(
-                strategy=strategy,
-                n=len(rows),
-                recall_at_5=sum(recalls) / len(recalls) if recalls else 0.0,
-                answer_accuracy=sum(r.answer_correct for r in rows) / len(rows),
-                citation_precision=sum(r.citation_precision for r in rows) / len(rows),
-                abstention_accuracy=sum(r.abstention_correct for r in rows) / len(rows),
-                p50_latency_s=percentile(latencies, 50),
-                p95_latency_s=percentile(latencies, 95),
-                cost_per_query_usd=sum(r.cost_usd for r in rows) / len(rows),
-            )
-        )
-    return summaries
+def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """rows: one dict per case with `scores`, `totals`, `category`, `difficulty` and `status`."""
+    if not rows:
+        raise ValueError("no cases to summarize")
+    s = [r["scores"] for r in rows]
+    lat = [r["totals"]["latency_s"] for r in rows]
+    return {
+        "n": len(rows),
+        "errors": sum(r["status"] == "error" for r in rows),
+        "answer_accuracy": _mean(float(x["answer_correct"]) for x in s),
+        "recall_at_5": _mean(x["recall_at_5"] for x in s),
+        "doc_recall_at_5": _mean(x["doc_recall_at_5"] for x in s),
+        "citation_precision": _mean(x["citation_precision"] for x in s),
+        "citation_recall": _mean(x["citation_recall"] for x in s),
+        "facts_covered": _mean(x["facts_covered"] for x in s),
+        "abstention_accuracy": _mean(float(x["abstention_correct"]) for x in s),
+        "p50_latency_s": round(percentile(lat, 50), 4),
+        "p95_latency_s": round(percentile(lat, 95), 4),
+        "cost_per_query_usd": round(sum(r["totals"]["cost_usd"] for r in rows) / len(rows), 6),
+        "total_cost_usd": round(sum(r["totals"]["cost_usd"] for r in rows), 6),
+    }
 
 
-def markdown_table(summaries: Sequence[StrategySummary]) -> str:
-    header = (
-        "| Strategy | Cases | Recall@5 | Answer accuracy | Citation precision | Abstention accuracy "
-        "| p50 latency | p95 latency | Cost per query |\n"
-        "|---|---|---|---|---|---|---|---|---|\n"
-    )
-    rows = [
-        f"| {s.strategy} | {s.n} | {s.recall_at_5:.1%} | {s.answer_accuracy:.1%} | "
-        f"{s.citation_precision:.1%} | {s.abstention_accuracy:.1%} | {s.p50_latency_s:.2f}s | "
-        f"{s.p95_latency_s:.2f}s | ${s.cost_per_query_usd:.4f} |"
-        for s in summaries
+def breakdown(rows: Sequence[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        groups[r[key]].append(r)
+    return {k: summarize(v) for k, v in sorted(groups.items())}
+
+
+def _pct(v: float | None) -> str:
+    return "n/a" if v is None else f"{v:.1%}"
+
+
+def markdown_table(summaries: dict[str, dict[str, Any]], label: str = "System") -> str:
+    lines = [
+        (f"| {label} | Cases | Answer accuracy | Recall@5 | Citation precision | Abstention accuracy "
+         "| p50 latency | p95 latency | Cost per query |"),
+        "|---|---|---|---|---|---|---|---|---|",
     ]
-    return header + "\n".join(rows) + "\n"
+    for name, s in summaries.items():
+        lines.append(
+            f"| {name} | {s['n']} | {_pct(s['answer_accuracy'])} | {_pct(s['recall_at_5'])} | "
+            f"{_pct(s['citation_precision'])} | {_pct(s['abstention_accuracy'])} | {s['p50_latency_s']:.2f}s | "
+            f"{s['p95_latency_s']:.2f}s | ${s['cost_per_query_usd']:.4f} |"
+        )
+    return "\n".join(lines) + "\n"

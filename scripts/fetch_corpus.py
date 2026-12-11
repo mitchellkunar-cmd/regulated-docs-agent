@@ -12,6 +12,13 @@ insurance:
   Property and Residential Condominium Building Association forms), plus the program definitions
   and coverage rules. FEMA publishes the policy text as regulation at 44 CFR Part 61, Appendix A,
   so it comes from the same govinfo.gov annual CFR edition. Public domain.
+- The standard fire insurance policies that state law writes out in full: New York Insurance Law
+  section 3404 and California Insurance Code section 2071. Statutes are public domain. The
+  official state sites refuse automated downloads, so the text comes from FindLaw's copy of each
+  statute; the manifest records the URL and hash of what was used.
+- A synthetic commercial package policy written for this project (corpus/synthetic/), clearly
+  labeled as such, covering what the public documents can't: equipment breakdown, spoilage,
+  business income and product recall. It is committed, not fetched.
 
 Raw files go to corpus/raw/ (not committed). A manifest per domain with source URLs and SHA-256
 hashes is written to corpus/manifest_<domain>.json (committed), so the exact corpus is reproducible.
@@ -23,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import sys
@@ -48,6 +56,16 @@ FLOOD_DOCS = [
     ("sfip-dwelling", "Standard Flood Insurance Policy, Dwelling Form (44 CFR Part 61, App. A(1))"),
     ("sfip-general-property", "Standard Flood Insurance Policy, General Property Form (44 CFR Part 61, App. A(2))"),
     ("sfip-rcbap", "Standard Flood Insurance Policy, Residential Condominium Form (44 CFR Part 61, App. A(3))"),
+]
+STATUTES = [
+    ("ny-fire-policy", "New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404)",
+     "https://codes.findlaw.com/ny/insurance-law/isc-sect-3404/"),
+    ("ca-fire-policy", "California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071)",
+     "https://codes.findlaw.com/ca/insurance-code/ins-sect-2071/"),
+]
+SYNTHETIC = [
+    ("synthetic-package-policy", "Commercial Package Policy (SYNTHETIC, written for this project)",
+     CORPUS / "synthetic" / "commercial_package_policy.md"),
 ]
 FDA = "https://www.fda.gov"
 LETTER_INDEX = (
@@ -143,9 +161,43 @@ def fetch_flood(client: httpx.Client) -> list[dict]:
             for doc_id, title in FLOOD_DOCS]
 
 
+def statute_text(page: str) -> str:
+    """Pull the statute body out of a FindLaw code page."""
+    m = re.search(r'class="codes-content section"(.*?)class="codes-controls', page, re.DOTALL)
+    if not m:
+        raise ValueError("statute body not found; the page layout may have changed")
+    text = html.unescape(re.sub(r"<[^>]+>", "\n", m.group(1)))
+    text = re.sub(r"[\u2002\u2009\xa0]", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n", text).strip().lstrip(">").strip()
+    return re.sub(r"\s*<div\s*$", "", text) + "\n"
+
+
+def fetch_statutes(client: httpx.Client) -> list[dict]:
+    out_dir = CORPUS / "raw" / "insurance" / "statutes"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    entries = []
+    for doc_id, title, url in STATUTES:
+        path = out_dir / f"{doc_id}.txt"
+        page = out_dir / f"{doc_id}.html"  # FindLaw may refuse scripts; a saved copy of the page also works
+        if not page.exists():
+            page.write_bytes(get(client, url).content)
+            time.sleep(1)
+        path.write_text(statute_text(page.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+        entries.append({"doc_id": doc_id, "doc_type": "statute", "title": title, "url": url,
+                        "file": str(path.relative_to(ROOT)).replace("\\", "/"),
+                        "sha256": sha256(path.read_bytes())})
+    return entries
+
+
+def synthetic_docs() -> list[dict]:
+    return [{"doc_id": doc_id, "doc_type": "synthetic_policy", "title": title, "url": None,
+             "file": str(path.relative_to(ROOT)).replace("\\", "/"), "sha256": sha256(path.read_bytes())}
+            for doc_id, title, path in SYNTHETIC]
+
+
 def write_manifest(domain: str, docs: list[dict]) -> None:
     path = CORPUS / f"manifest_{domain}.json"
-    path.write_text(json.dumps({"domain": domain, "documents": docs}, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"domain": domain, "documents": docs}, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{domain}: {len(docs)} documents -> {path.relative_to(ROOT)}")
 
 
@@ -171,14 +223,14 @@ def fetch_letters(client: httpx.Client, tag: str, query: str, subject: str, limi
             text = parser.text()
             if query not in text:
                 continue  # listing matched on metadata only; the letter body must cite the section
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
             time.sleep(1)  # be polite to fda.gov
         entries.append({
             "doc_id": f"wl-{slug}",
             "doc_type": "warning_letter",
             "set": tag,
-            "title": re.sub(r"<[^>]+>", "", company_html).strip(),
-            "issued": issued,
+            "title": html.unescape(re.sub(r"<[^>]+>", "", company_html)).strip(),
+            "issued": re.sub(r"<[^>]+>", "", issued).strip(),
             "office": re.sub(r"<[^>]+>", "", office).strip(),
             "url": url,
             "file": str(path.relative_to(ROOT)).replace("\\", "/"),
@@ -202,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{tag} letters: {len(got)}")
             docs.extend(got)
         write_manifest("fda_manufacturing", docs)
-        write_manifest("insurance", fetch_flood(client))
+        write_manifest("insurance", fetch_flood(client) + fetch_statutes(client) + synthetic_docs())
     return 0
 
 

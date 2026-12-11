@@ -1,0 +1,351 @@
+# Eval set: insurance coverage review (flood, fire and a synthetic commercial package policy).
+#
+# Same rules as the FDA set: gold passages from corpus/passages/insurance.jsonl, required facts that
+# appear word for word in a gold passage, checked by `python -m rdagent.evals verify`.
+#
+# The scenario: the drug manufacturer's finance and risk team after a loss at the plant. Questions
+# about the synthetic policy (doc synthetic-package-policy) are answered from text written for this
+# project and labeled as such; questions about flood and fire are answered from public law.
+domain: insurance
+cases:
+  # ---------------------------------------------------------------- single_doc: federal flood policy
+  - id: ins-001
+    question: The plant was shut down for three weeks by the flood. Does the federal flood policy pay for the lost revenue?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["sfip-general-property#V"]
+    required_facts: ["Loss of revenue or profits", "Loss from interruption of business or production"]
+    gold_answer: No. The policy pays only for direct physical loss by or from flood and excludes loss of revenue or profits and loss from interruption of business or production (General Property Form, V.A).
+    tags: [scenario, business-interruption]
+  - id: ins-002
+    question: How long do we have to send the flood insurer a proof of loss?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["sfip-general-property#VII.G"]
+    required_facts: ["Within 60 days after the loss"]
+    gold_answer: Within 60 days after the loss, signed and sworn (VII.G.4).
+    tags: [claims]
+  - id: ins-003
+    question: What do we have to do right after a flood loss, before the adjuster arrives?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["sfip-general-property#VII.G"]
+    required_facts: ["Give prompt written notice", "separate the damaged and undamaged property"]
+    gold_answer: Give prompt written notice, separate the damaged and undamaged property, and prepare an inventory of damaged property with quantity, description, actual cash value and amount of loss (VII.G).
+    tags: [scenario, claims]
+  - id: ins-004
+    question: We store raw materials and finished goods in the basement. Does the flood policy cover them?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["sfip-general-property#III.B"]
+    required_facts: ["in a basement regardless of the zone", "is limited to the following items"]
+    gold_answer: No. Personal property in a basement, regardless of zone, is limited to a short list (portable air conditioners, washers and dryers, food freezers and food in them), which doesn't include stock (III.B.5).
+    tags: [scenario, contents]
+  - id: ins-005
+    question: Will the flood policy reimburse us for sandbags and pumps we bought to protect the building?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["sfip-general-property#III.C.2"]
+    required_facts: ["We will pay up to $1,000"]
+    gold_answer: Yes, up to $1,000 for sandbags, fill, pumps, plastic sheeting and lumber, and labor at the federal minimum wage, if flood damage is imminent and a qualifying condition occurs (III.C.2.a).
+    tags: [loss-avoidance]
+  - id: ins-006
+    question: If we move inventory to another site to protect it from a coming flood, how long is it covered there?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["sfip-general-property#III.C.2"]
+    required_facts: ["45 consecutive days"]
+    gold_answer: For 45 consecutive days from the date you begin moving it, if it's in a fully enclosed building or otherwise protected (III.C.2.b).
+    tags: [loss-avoidance]
+  - id: ins-007
+    question: If the flood insurer denies part of our claim, how long do we have to sue, and where?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["sfip-general-property#VII.O"]
+    required_facts: ["within one year of the date of the written denial", "United States District Court"]
+    gold_answer: Within one year of the written denial, in the United States District Court for the district where the property was located (VII.O).
+    tags: [claims, litigation]
+  - id: ins-008
+    question: When does the flood insurer actually pay a claim?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["sfip-general-property#VII.J"]
+    required_facts: ["60 days after we receive your proof of loss"]
+    gold_answer: 60 days after the insurer receives the proof of loss (or 90 days after a sworn adjuster's report), once there is agreement, a final judgment, or an appraisal award (VII.J).
+    tags: [claims]
+  - id: ins-009
+    question: The flood knocked out power and our cold storage warmed up. Does the flood policy cover a cooling failure?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["sfip-general-property#V"]
+    required_facts: ["Power, heating, or cooling failure unless the failure results from direct physical loss by or from flood"]
+    gold_answer: Only if the failure results from direct physical loss by or from flood to the power, heating or cooling equipment on the described location (V.D.7).
+    tags: [scenario, cold-chain]
+  - id: ins-010
+    question: Is there one flood deductible for the building and contents together?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["sfip-general-property#VI"]
+    required_facts: ["separate deductibles apply to the building and personal property"]
+    gold_answer: No. In each flood loss, separate deductibles apply to the building and to personal property (VI.B).
+    tags: [deductibles]
+  # ---------------------------------------------------------------- single_doc: standard fire policies
+  - id: ins-011
+    question: What does the New York standard fire policy insure against?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["ny-fire-policy#First page"]
+    required_facts: ["direct loss by fire, lightning and by removal from premises"]
+    gold_answer: All direct loss by fire, lightning and by removal from premises endangered by the perils insured against.
+    tags: [fire]
+  - id: ins-012
+    question: Under the New York standard fire policy, are we paid for production lost while the plant is rebuilt?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["ny-fire-policy#First page"]
+    required_facts: ["interruption of business or manufacture"]
+    gold_answer: No. The policy pays without compensation for loss resulting from interruption of business or manufacture.
+    tags: [fire, business-interruption]
+  - id: ins-013
+    question: How much notice must the insurer give to cancel a New York standard fire policy?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["ny-fire-policy#Cancellation of policy"]
+    required_facts: ["five days' written notice"]
+    gold_answer: Five days' written notice.
+    tags: [fire, cancellation]
+  - id: ins-014
+    question: How long do we have to sue under the California standard fire policy?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["ca-fire-policy#Suit"]
+    required_facts: ["within 12 months next after inception of the loss", "24 months"]
+    gold_answer: Within 12 months after inception of the loss, extended to 24 months if the loss is related to a state of emergency.
+    tags: [fire, litigation]
+  - id: ins-015
+    question: Our second warehouse has been empty since we consolidated. Could that affect fire coverage under the New York policy?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["ny-fire-policy#Conditions suspending or restricting insurance"]
+    required_facts: ["vacant or unoccupied beyond a period of sixty consecutive days"]
+    gold_answer: Yes. Unless otherwise provided in writing, the insurer isn't liable for loss while a described building is vacant or unoccupied beyond sixty consecutive days.
+    tags: [fire, vacancy]
+  # ---------------------------------------------------------------- single_doc: synthetic package policy
+  - id: ins-016
+    question: Product in the warehouse wasn't visibly damaged, but our quality unit won't release it after the flood. Does the package policy treat it as a loss?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["synthetic-package-policy#3.3"]
+    required_facts: ["Quality Unit or a governmental authority determines in writing", "within 60 days of the loss"]
+    gold_answer: Yes, under Regulatory Destruction of Stock, if the stock was exposed to a covered cause of loss and the Quality Unit or a governmental authority determines in writing, within 60 days of the loss, that it may not be released or salvaged; the supporting test and inspection records must be kept.
+    tags: [scenario, synthetic, salvage]
+  - id: ins-017
+    question: The temperature alarm in the cold room hadn't been tested for four months when it failed. How does that affect a spoilage claim?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["synthetic-package-policy#Section 6"]
+    required_facts: ["had not been tested in the 90 days before the loss", "we pay 50% of the loss otherwise payable"]
+    gold_answer: Coverage requires a continuously recording monitoring system with an alarm; if the alarm had not been tested in the 90 days before the loss, the insurer pays 50% of the loss otherwise payable.
+    tags: [scenario, synthetic, cold-chain]
+  - id: ins-018
+    question: How quickly do we have to report a recall to the insurer under the package policy?
+    category: single_doc
+    difficulty: easy
+    gold_citations: ["synthetic-package-policy#Section 7"]
+    required_facts: ["within 14 days"]
+    gold_answer: Within 14 days after first learning of the condition that causes it; expenses incurred more than 365 days after the recall begins aren't paid.
+    tags: [synthetic, recall]
+  - id: ins-019
+    question: Would a recall caused by our failure to follow our own procedures for investigating a failed batch be covered?
+    category: single_doc
+    difficulty: hard
+    gold_citations: ["synthetic-package-policy#Section 7"]
+    required_facts: ["failure to follow your own written procedures for investigating a failed batch"]
+    gold_answer: Not if that known violation existed before the policy period; the recall coverage excludes recalls caused by a known violation of a law or regulation, including failure to follow your own written procedures for investigating a failed batch.
+    tags: [synthetic, recall]
+  - id: ins-020
+    question: Does the package policy's business income coverage account for the time to requalify equipment before we can release product again?
+    category: single_doc
+    difficulty: medium
+    gold_citations: ["synthetic-package-policy#Section 2"]
+    required_facts: ["requalify and revalidate", "120 additional days"]
+    gold_answer: Yes. For drug manufacturing, the Period of Restoration includes time reasonably needed to requalify and revalidate repaired equipment and processes, up to 120 additional days.
+    tags: [synthetic, business-interruption]
+  # ---------------------------------------------------------------- multi_doc
+  - id: ins-021
+    question: Is the proof-of-loss deadline the same under the flood policy and the New York fire policy?
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["sfip-general-property#VII.G", "ny-fire-policy#Requirements in case loss occurs"]
+    required_facts: ["Within 60 days after the loss", "within sixty days after the loss"]
+    gold_answer: Yes, 60 days after the loss under both; the New York policy allows the insurer to extend it in writing.
+    tags: [claims]
+  - id: ins-022
+    question: Compare the deadlines to sue under the flood policy and the New York and California fire policies.
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["sfip-general-property#VII.O", "ny-fire-policy#Suit", "ca-fire-policy#Suit"]
+    required_facts: ["within one year of the date of the written denial", "twenty-four months", "12 months"]
+    gold_answer: Flood, one year from the written denial; New York, twenty-four months after inception of the loss; California, 12 months after inception, or 24 months for a state-of-emergency loss.
+    tags: [litigation]
+  - id: ins-023
+    question: How much cancellation notice must the insurer give under the New York and California fire policies?
+    category: multi_doc
+    difficulty: medium
+    gold_citations: ["ny-fire-policy#Cancellation of policy", "ca-fire-policy#Cancellation of policy"]
+    required_facts: ["five days' written notice", "20 days' written notice"]
+    gold_answer: New York, five days' written notice; California, 20 days' written notice, or 10 days for nonpayment of premium.
+    tags: [fire, cancellation]
+  - id: ins-024
+    question: Between the flood policy and the package policy, is the income we lose while the plant is shut by the flood covered?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["sfip-general-property#V", "synthetic-package-policy#Section 4", "synthetic-package-policy#Section 8"]
+    required_facts: ["Loss from interruption of business or production", "actual loss of business income", "excess of any National Flood Insurance Program policy"]
+    gold_answer: The flood policy excludes it. The package policy's business income coverage can respond because flood is scheduled with its own limit, as excess of any NFIP policy.
+    tags: [scenario, synthetic, business-interruption]
+  - id: ins-025
+    question: A compressor failure spoiled temperature-sensitive product. Which policy responds?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["sfip-general-property#V", "synthetic-package-policy#Section 5"]
+    required_facts: ["Power, heating, or cooling failure", "Loss of Perishable Stock caused by an Accident"]
+    gold_answer: Not the flood policy, which excludes cooling failure unless caused by flood. The package policy's Equipment Breakdown part covers loss of perishable stock caused by an accident to refrigeration equipment.
+    tags: [scenario, synthetic, cold-chain]
+  - id: ins-026
+    question: How is the appraisal umpire chosen under the New York and California fire policies, and does California restrict the process?
+    category: multi_doc
+    difficulty: hard
+    gold_citations: ["ny-fire-policy#Appraisal", "ca-fire-policy#Appraisal"]
+    required_facts: ["failing for fifteen days to agree", "no formal discovery"]
+    gold_answer: Under both, the appraisers pick an umpire; if they can't agree within fifteen days, a judge selects one. California makes appraisal informal, with no formal discovery unless both parties agree.
+    tags: [fire, appraisal]
+  # ---------------------------------------------------------------- cross_reference
+  - id: ins-027
+    question: The flood regulations say the General Property Form covers loss avoidance measures. What does it pay for them?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["44-cfr-61#61.3", "sfip-general-property#III.C.2"]
+    required_facts: ["loss avoidance measures", "We will pay up to $1,000"]
+    gold_answer: 61.3(b) lists loss avoidance measures; the form pays up to $1,000 for sandbags and supplies and up to $1,000 to move property to safety.
+    tags: [loss-avoidance]
+  - id: ins-028
+    question: Do the extra flood coverages like debris removal sit on top of the maximum building limit?
+    category: cross_reference
+    difficulty: hard
+    gold_citations: ["44-cfr-61#61.6", "44-cfr-61#61.3"]
+    required_facts: ["included in, not in addition to"]
+    gold_answer: No. Benefits under 61.3(b) and (c) are included in, not in addition to, the coverage limits (61.6(b)).
+    tags: [limits]
+  - id: ins-029
+    question: For a regulatory destruction claim under the package policy, what documents must we hand over?
+    category: cross_reference
+    difficulty: hard
+    gold_citations: ["synthetic-package-policy#Section 9", "synthetic-package-policy#3.3"]
+    required_facts: ["Quality Unit determinations related to the loss", "keep the testing and inspection records"]
+    gold_answer: Batch records, temperature monitoring records and Quality Unit determinations related to the loss (Section 9.1), and the testing and inspection records that support the determination (3.3).
+    tags: [synthetic, claims]
+  - id: ins-030
+    question: Spoilage from a refrigeration breakdown, which coverage part of the package policy pays it?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["synthetic-package-policy#Section 5", "synthetic-package-policy#Section 6"]
+    required_facts: ["is covered under this Coverage Part, not under Coverage Part D", "(see Coverage Part C)"]
+    gold_answer: Coverage Part C, Equipment Breakdown, with its deductible; Coverage Part D, Spoilage, excludes spoilage caused by an accident to covered equipment.
+    tags: [synthetic, cold-chain]
+  - id: ins-031
+    question: The package policy says its flood coverage is excess over the NFIP policy. What does the NFIP policy say about other insurance that calls itself excess?
+    category: cross_reference
+    difficulty: hard
+    gold_citations: ["synthetic-package-policy#Section 8", "sfip-general-property#VII.B"]
+    required_facts: ["excess of any National Flood Insurance Program policy", "this policy will be primary"]
+    gold_answer: If the other policy says it is excess insurance, the NFIP policy is primary (VII.B.1.b), consistent with the package policy's flood being excess of NFIP.
+    tags: [synthetic, other-insurance]
+  - id: ins-032
+    question: The flood policy pays after an appraisal award. How does flood appraisal work?
+    category: cross_reference
+    difficulty: medium
+    gold_citations: ["sfip-general-property#VII.J", "sfip-general-property#VII.M"]
+    required_facts: ["appraisal award", "within 20 days", "within 15 days"]
+    gold_answer: Each side picks an appraiser within 20 days of a written request; the appraisers choose an umpire, or a judge does if they can't agree within 15 days; a decision by any two sets the amount, and each side pays its own appraiser.
+    tags: [appraisal]
+  # ---------------------------------------------------------------- table
+  - id: ins-033
+    question: What is the most federal flood insurance available for a non-residential building and its contents?
+    category: table
+    difficulty: medium
+    gold_citations: ["44-cfr-61#61.6"]
+    required_facts: ["Non-Residential Building", "$500,000"]
+    gold_answer: $500,000 for the building and $500,000 for contents under the regular program.
+    tags: [limits]
+  - id: ins-034
+    question: What are the limit and deductible for product recall under the package policy?
+    category: table
+    difficulty: easy
+    gold_citations: ["synthetic-package-policy#Schedule of Limits and Deductibles"]
+    required_facts: ["$5,000,000 per recall and in the aggregate", "$250,000 per recall"]
+    gold_answer: $5,000,000 per recall and in the aggregate, with a $250,000 deductible per recall.
+    tags: [synthetic, limits, recall]
+  - id: ins-035
+    question: What waiting period applies before business income coverage starts, and what is its limit?
+    category: table
+    difficulty: easy
+    gold_citations: ["synthetic-package-policy#Schedule of Limits and Deductibles"]
+    required_facts: ["72-hour waiting period", "$15,000,000 per occurrence"]
+    gold_answer: A 72-hour waiting period, and a $15,000,000 per occurrence limit.
+    tags: [synthetic, limits, business-interruption]
+  - id: ins-036
+    question: How much does the package policy pay to restore damaged batch records?
+    category: table
+    difficulty: medium
+    gold_citations: ["synthetic-package-policy#Sublimits Within Coverage Part A"]
+    required_facts: ["including batch records", "$1,000,000 per occurrence"]
+    gold_answer: Up to $1,000,000 per occurrence under the valuable papers and records sublimit, which includes batch records.
+    tags: [synthetic, limits, records]
+  - id: ins-037
+    question: What is the minimum flood deductible for a post-FIRM building with more than $100,000 of building coverage?
+    category: table
+    difficulty: hard
+    gold_citations: ["44-cfr-61#61.5"]
+    required_facts: ["is $1,250"]
+    gold_answer: $1,250 (61.5(d)).
+    tags: [deductibles]
+  # ---------------------------------------------------------------- not_in_corpus
+  - id: ins-038
+    question: What does ISO form CP 00 10 say about covered property?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: Standard industry forms are copyrighted and deliberately not in the corpus.
+  - id: ins-039
+    question: What premium will we pay for flood insurance on the plant this year?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: 44 CFR 61.7 to 61.9 describe how rates are set, but no premium amounts are in the corpus.
+  - id: ins-040
+    question: What does our workers' compensation policy pay for an injured employee?
+    category: not_in_corpus
+    difficulty: easy
+    answerable: false
+  - id: ins-041
+    question: Which insurer underwrites our excess flood coverage?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+    notes: The synthetic policy names no insurer, on purpose.
+  - id: ins-042
+    question: How many days does Texas law give an insurer to pay an accepted property claim?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
+  - id: ins-043
+    question: What is the flood insurance rate per $100 of coverage for a non-residential building in Zone AE?
+    category: not_in_corpus
+    difficulty: hard
+    answerable: false
+  - id: ins-044
+    question: Does our directors and officers policy cover an FDA enforcement action?
+    category: not_in_corpus
+    difficulty: medium
+    answerable: false
