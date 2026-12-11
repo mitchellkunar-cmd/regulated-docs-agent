@@ -2,7 +2,7 @@
 
 Source-cited answers over regulated documents, with vector, vectorless and hybrid retrieval measured against each other on a labeled eval set.
 
-> **Status: in progress.** The corpus, the eval set (113 labeled questions) and the eval harness with tracing, audit and a CI regression gate are built. A keyword-search baseline runs on every push. Vector, vectorless and hybrid retrieval and the agent come next.
+> **Status: in progress.** The corpus, the eval set (113 labeled questions), the eval harness (tracing, audit ledger, CI regression gate) and five retrieval systems are built and measured. None reaches the 93% recall target on held-out questions yet; the results and the reasons are below. The answering agent comes next.
 
 ## Where the requirement came from
 
@@ -56,30 +56,53 @@ The eval set came first, so every later change is measured against it. The full 
 
 ## Results
 
-Questions are split in half by a fixed hash: **dev** for tuning, **test** held out and only reported. The test column is the honest number. Recall@5 is the share of questions where the right section was in the top five search results.
+The questions are split in half by a fixed hash: **dev** for tuning, **test** held out. Every system was tuned on dev only and run on test only after its settings were fixed. The run of all five on test is recorded in audit ledger entries 20 to 29. **Test is the honest number.** Recall@5 is the share of a question's answering sections found in the top five search results.
 
-| System | Domain | Recall@5, test | Recall@5, all | Answer accuracy, all | Abstention accuracy, all | Cost per query |
-|---|---|---|---|---|---|---|
-| BM25 baseline | FDA manufacturing | 68.3% | 73.7% | 42.0% | 73.9% | $0 |
-| Structured search | FDA manufacturing | **81.7%** | 82.2% | 58.0% | 79.7% | $0 |
-| BM25 baseline | Insurance | 74.6% | 65.3% | 36.4% | 59.1% | $0 |
-| Structured search | Insurance | **88.6%** | 78.8% | 29.5% | 56.8% | $0 |
+| Recall@5 | FDA dev | **FDA test** | Insurance dev | **Insurance test** |
+|---|---|---|---|---|
+| BM25 keyword baseline | 79.3% | 68.3% | 55.6% | 74.6% |
+| Structured search | 82.8% | **81.7%** | 68.5% | 88.6% |
+| Vector (local embeddings) | 86.2% | 66.7% | 66.7% | 72.8% |
+| Hybrid (structured + vector) | 86.2% | 73.3% | 65.7% | **89.5%** |
+| Hybrid + reranker | 91.4% | 75.0% | 76.9% | 80.7% |
 
-**Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to that document, weights headings above body text, and keeps one document from crowding out the others. Neither system uses a model. Their answers just quote the top passages, so answer accuracy here measures retrieval more than answering.
+| Held-out (test) | FDA answer accuracy | FDA abstention | Insurance answer accuracy | Insurance abstention | p50 latency, FDA |
+|---|---|---|---|---|---|
+| BM25 keyword baseline | 37.1% | 77.1% | 39.1% | 56.5% | <1 ms |
+| Structured search | 60.0% | 82.9% | 26.1% | 52.2% | <1 ms |
+| Vector | 48.6% | 74.3% | 30.4% | 39.1% | 5.9 ms |
+| Hybrid | 57.1% | 80.0% | 34.8% | 39.1% | 7.8 ms |
+| Hybrid + reranker | 54.3% | 82.9% | 34.8% | 43.5% | 4.6 s |
 
-**The target is 93% recall@5 on test.** The remaining misses are mostly vocabulary: "visual and smell check" vs "organoleptic", "certificate of analysis" vs "report of analysis". Keyword methods can't bridge that, and the next step is semantic search. Version history: [CHANGELOG.md](CHANGELOG.md).
+All five run locally with no API calls, so cost is $0. No model writes the answers yet: an answer quotes the top passages, so answer accuracy here mostly reflects retrieval.
 
-## Planned architecture
+**What the numbers say:**
+
+- **The reranker looked best on dev and wasn't on test.** It led dev by 5 to 8 points and then fell behind structured search on FDA and behind hybrid on insurance. With 29 answerable FDA dev questions and 18 insurance, one question moves recall by 3 to 6 points, so a dev lead of that size isn't reliable evidence. This is what the held-out split is for: reporting the dev number would have overstated the reranker by 16 points on FDA.
+- **Structure beats embeddings on regulations.** FDA questions name sections and companies, and structured search goes straight to them. Vector search alone was the weakest system on FDA test.
+- **On insurance, hybrid and structured search are tied.** 89.5% vs 88.6% is less than one question apart on 19 answerable test questions, so adding embeddings neither clearly helped nor hurt.
+- **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). The remaining misses are mostly vocabulary ("visual and smell check" vs "organoleptic") and long statute sections outranking the specific clause. The small CPU reranker model misreads policy language, and a stronger reranker is the next thing to test.
+
+**How each system works:**
+
+- **Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to it, weights headings above body text, and keeps one document from crowding out the rest.
+- **Vector search** embeds overlapping ~160-word windows of each section with BAAI's bge-small-en-v1.5 (fastembed's quantized ONNX build, on CPU).
+- **Hybrid** merges the structured and vector rankings with reciprocal rank fusion, then keeps one copy of passages whose text is nearly identical across documents, such as the same clause in the three flood policy forms.
+- **The reranker** re-scores the top 20 hybrid results with the ms-marco-MiniLM-L-6-v2 cross-encoder.
+
+Version history and what changed: [CHANGELOG.md](CHANGELOG.md).
+
+## Architecture
 
 | Piece | Choice |
 |---|---|
-| Agent orchestration | LangGraph |
-| Model | Claude, called through the [Secure Agent Platform](https://github.com/mitchellkunar-cmd/secure-agent-platform) gateway (tokenization, OPA policy, audit log), or directly |
-| Vector retrieval | Embeddings in Postgres with pgvector |
-| Vectorless retrieval | A structured index of documents and sections that the agent navigates directly, such as CFR section numbers, letter observations and guidance headings |
-| Hybrid | Both, merged |
-| Interface | FastAPI and a small web UI |
-| Run it | Docker Compose |
+| Agent orchestration | Planned: LangGraph |
+| Model | Planned: Claude, called through the [Secure Agent Platform](https://github.com/mitchellkunar-cmd/secure-agent-platform) gateway (tokenization, OPA policy, audit log), or directly |
+| Vector retrieval | Built: local bge-small embeddings held in NumPy. Planned: Postgres with pgvector for larger corpora |
+| Vectorless retrieval | Built: section lookup, document routing and fielded keyword search over the document structure |
+| Hybrid | Built: reciprocal rank fusion, near-duplicate collapsing, optional cross-encoder reranking |
+| Interface | Planned: FastAPI and a small web UI |
+| Run it | Planned: Docker Compose |
 
 ## Layout
 

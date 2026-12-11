@@ -2,11 +2,22 @@
 
 Each version has a full record in `docs/releases/`, with its scores and the hashes needed to reproduce them.
 
-## Unreleased
+## v0.2.0 (2026-12-11)
 
-- **Frozen dev/test split** (`evals/splits.json`, audit ledger entry 9), committed before any search tuning. Systems are tuned on dev, and test is only reported.
-- **Structured search** (`structured`): section lookup, document routing by name, fielded BM25 with stemming, and per-document diversity. Recall@5 on test: FDA 68.3% to 81.7%, insurance 74.6% to 88.6%. The 93% target isn't met yet.
-- **Regression:** insurance answer accuracy fell from 36.4% to 29.5% on the full set (6 cases worse, 3 better). In 4 of the worse cases the right section is in the top 5 but not in the top 2 that the extractive answer quotes. In the other 2, the system answered an unanswerable question that the baseline had declined. This was found after the test results were seen, so it wasn't tuned away; the model-backed answerer replaces the extractive one.
+Five retrieval systems compared on held-out questions. None reaches the 93% recall@5 target: the best are 81.7% on FDA (structured search) and 89.5% on insurance (hybrid). See [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md).
+
+- **Frozen dev/test split** (`evals/splits.json`, audit ledger entry 9), committed before any tuning. Systems are tuned on dev; test is run once per release. New questions get their own split by hash, and existing ones never move.
+- **Structured search** (`structured`): section lookup, document routing by name, fielded BM25 with stemming, per-document diversity.
+- **Vector, hybrid and hybrid-rerank systems**, all local and free: bge-small embeddings, reciprocal rank fusion, near-duplicate collapsing by shared text, and an ms-marco-MiniLM-L-6-v2 cross-encoder.
+- **Finding:** the reranker led on dev (FDA 91.4%) and fell back on test (75.0%). The held-out split caught a 16-point overstatement.
+- **Review before the test run.** An independent code review found and fixed:
+  - duplicate collapsing that merged different firms' violations;
+  - a merge that could swallow two passages of one document;
+  - a CI draft that would have computed held-out scores on every push;
+  - split instability when questions are added;
+  - an incomplete reproducibility record.
+- **Gate:** the semantic systems are gated in CI on the dev split, with a one-question tolerance for model differences between platforms.
+- **Regression:** structured search's insurance answer accuracy is below the baseline's (36.4% to 29.5% on the full set; 6 cases worse, 3 better). In 4 of the worse cases the right section is retrieved, but not in the top 2 the extractive answer quotes. In the other 2, it answered a question it should have declined. Found after test results were seen, so not tuned away. The model-backed answerer replaces the extractive one.
 
 ## v0.1.0 (2026-12-11)
 

@@ -35,3 +35,30 @@ structured:
       recall_at_5: 0.75
       abstention_accuracy: 0.50
     max_regression: 0.0
+
+# Semantic systems: gated on the dev split only ("domain:dev"), so CI never computes held-out scores.
+# Their models (ONNX, float32) can rank slightly differently on Windows and on the Linux CI runner, so
+# the tolerance is one question's worth on the smaller insurance dev set (1/18 = 0.056), not zero.
+vector:
+  fda_manufacturing:dev:
+    min: {answer_accuracy: 0.50, recall_at_5: 0.80, abstention_accuracy: 0.60}
+    max_regression: 0.06
+  insurance:dev:
+    min: {answer_accuracy: 0.30, recall_at_5: 0.60, abstention_accuracy: 0.35}
+    max_regression: 0.06
+
+hybrid:
+  fda_manufacturing:dev:
+    min: {answer_accuracy: 0.50, recall_at_5: 0.80, abstention_accuracy: 0.65}
+    max_regression: 0.06
+  insurance:dev:
+    min: {answer_accuracy: 0.25, recall_at_5: 0.60, abstention_accuracy: 0.45}
+    max_regression: 0.06
+
+hybrid-rerank:
+  fda_manufacturing:dev:
+    min: {answer_accuracy: 0.55, recall_at_5: 0.85, abstention_accuracy: 0.65}
+    max_regression: 0.06
+  insurance:dev:
+    min: {answer_accuracy: 0.18, recall_at_5: 0.70, abstention_accuracy: 0.45}
+    max_regression: 0.06

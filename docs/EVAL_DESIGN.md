@@ -99,16 +99,23 @@ Events recorded:
 
 The ledger is tamper-evident, not tamper-proof: someone with write access could rewrite the whole chain. Committing it to git adds the second layer, because rewriting history is visible.
 
+## Dev and test splits
+
+`evals/splits.json` puts half of each question category in **dev** and half in **test**, ordered by a salted hash of the case id so nobody chooses where a question lands. Systems are tuned on dev only. Test is run once per release, after a system's settings are fixed, and recorded in the audit ledger. Questions added later get a split from their own hash (`split --add-new`), so existing questions never move between halves.
+
+The split matters. In v0.2.0 the reranker led dev by 5 to 8 points and fell 16 points on FDA test. A dev-only report would have overstated it by that much.
+
 ## The regression gate
 
 CI on every push:
 
 1. Lints and runs the unit tests.
-2. Verifies both eval sets against the committed corpus passages and locks.
-3. Runs the BM25 baseline over both sets.
-4. Checks each run against the floors in `evals/gates.yaml` and the promoted baseline in `evals/baselines/`.
+2. Verifies both eval sets against the committed corpus passages and locks, and verifies the audit ledger.
+3. Runs the keyword systems (BM25 baseline, structured search) over the full sets.
+4. Runs the semantic systems (vector, hybrid, hybrid-rerank) over the **dev split only**, so CI never computes held-out scores.
+5. Checks each run against the floors in `evals/gates.yaml` and the promoted baseline in `evals/baselines/`.
 
-The baseline system is deterministic, so its tolerance is zero. A change in its scores means code, corpus or eval set changed, and a person has to review the run and promote it. Latency and cost are reported but not gated, because they depend on the machine.
+The keyword systems are deterministic, so their tolerance is zero. A change in their scores means code, corpus or eval set changed, and a person has to review the run and promote it. The semantic systems run ONNX models in float32, which can rank slightly differently on another platform, so their tolerance is one question on the smaller dev set. Latency and cost are reported but not gated, because they depend on the machine.
 
 ## Commands
 
@@ -117,6 +124,7 @@ python -m rdagent.ingest                          # rebuild passages from the fe
 python -m rdagent.evals verify                    # check both eval sets
 python -m rdagent.evals lock --domain insurance   # re-pin passages after re-reading changed ones
 python -m rdagent.evals run --system bm25-baseline --gate
+python -m rdagent.evals run --system hybrid --split dev --gate
 python -m rdagent.evals promote --run results/runs/<run_id> --reason "why"
 python -m rdagent.evals audit                     # verify the ledger
 ```
