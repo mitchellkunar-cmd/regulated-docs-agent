@@ -111,6 +111,38 @@ def verify(eval_set: EvalSet, passages: dict[str, PassageRecord], lock: dict[str
     return problems
 
 
+SPLITS = EVALS / "splits.json"
+
+
+def assign_splits(eval_set: EvalSet, salt: str = "split-v1") -> dict[str, str]:
+    """Half of each category goes to `dev` (used while tuning a system) and half to `test`
+    (held out: looked at only to report). Order within a category is by a salted hash of the
+    case id, so nobody chooses which questions land where. Odd counts give test the extra case."""
+    by_cat: dict[Category, list[EvalCase]] = {}
+    for case in eval_set.cases:
+        by_cat.setdefault(case.category, []).append(case)
+    out = {}
+    for cases in by_cat.values():
+        ranked = sorted(cases, key=lambda c: hashlib.sha256(f"{salt}:{c.id}".encode()).hexdigest())
+        for i, case in enumerate(ranked):
+            out[case.id] = "test" if i % 2 == 0 else "dev"
+    return out
+
+
+def load_splits(path: Path = SPLITS) -> dict[str, str]:
+    return json.loads(path.read_text(encoding="utf-8"))["assignments"] if path.exists() else {}
+
+
+def subset(eval_set: EvalSet, split: str, splits: dict[str, str]) -> EvalSet:
+    """The cases in one split. `all` returns the whole set."""
+    if split == "all":
+        return eval_set
+    missing = [c.id for c in eval_set.cases if c.id not in splits]
+    if missing:
+        raise ValueError(f"cases with no split assignment: {missing[:5]}; run `python -m rdagent.evals split`")
+    return EvalSet(eval_set.domain, eval_set.path, [c for c in eval_set.cases if splits[c.id] == split])
+
+
 def load_lock(domain: str, root: Path = EVALS) -> dict[str, str]:
     path = lock_path(domain, root)
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

@@ -2,7 +2,8 @@
 
     python -m rdagent.evals verify                 check both eval sets against the corpus and their locks
     python -m rdagent.evals lock --domain D        re-pin cited passage hashes (after re-reading them)
-    python -m rdagent.evals run --system S --domain D [--gate]
+    python -m rdagent.evals split                  assign each case to dev or test, once, and record it
+    python -m rdagent.evals run --system S --domain D [--split dev|test|all] [--gate]
     python -m rdagent.evals gate --run DIR         check a finished run against floors and the baseline
     python -m rdagent.evals promote --run DIR --reason "..."
     python -m rdagent.evals audit                  verify the audit ledger's hash chain
@@ -16,7 +17,17 @@ import sys
 from pathlib import Path
 
 from rdagent.evals import audit, gate
-from rdagent.evals.dataset import build_lock, load_eval_set, load_lock, lock_path, verify
+from rdagent.evals.dataset import (
+    SPLITS,
+    assign_splits,
+    build_lock,
+    load_eval_set,
+    load_lock,
+    load_splits,
+    lock_path,
+    subset,
+    verify,
+)
 from rdagent.evals.runner import LEDGER, RUNS, run_eval
 from rdagent.ingest import load_passages
 from rdagent.systems import build_system
@@ -39,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run")
     r.add_argument("--system", required=True)
     r.add_argument("--domain", default="all")
+    r.add_argument("--split", default="all", choices=["all", "dev", "test"])
     r.add_argument("--gate", action="store_true", help="fail if the run doesn't pass the regression gate")
     r.add_argument("--runs-dir", type=Path, default=RUNS)
     r.add_argument("--ledger", type=Path, default=LEDGER)
@@ -48,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--run", type=Path, required=True)
     p.add_argument("--reason", required=True)
     p.add_argument("--ledger", type=Path, default=LEDGER)
+    sp = sub.add_parser("split")
+    sp.add_argument("--ledger", type=Path, default=LEDGER)
     a = sub.add_parser("audit")
     a.add_argument("--ledger", type=Path, default=LEDGER)
     args = ap.parse_args(argv)
@@ -78,15 +92,36 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{args.domain}: pinned {len(lock)} passages ({len(changed)} new or changed)")
         return 0
 
+    if args.cmd == "split":
+        if SPLITS.exists():
+            print(f"{SPLITS.name} already exists; splits are assigned once so they can't be reshuffled")
+            return 1
+        assignments: dict[str, str] = {}
+        for d in DOMAINS:
+            assignments.update(assign_splits(load_eval_set(d)))
+        SPLITS.write_text(json.dumps({"salt": "split-v1", "assignments": dict(sorted(assignments.items()))},
+                                     indent=2) + "\n", encoding="utf-8", newline="\n")
+        audit.append(args.ledger, "splits_assigned", {
+            "dev": sum(v == "dev" for v in assignments.values()),
+            "test": sum(v == "test" for v in assignments.values()),
+            "splits_sha256": audit.file_digest(SPLITS),
+        })
+        print(f"assigned {len(assignments)} cases -> {SPLITS.name}")
+        return 0
+
     if args.cmd == "run":
         failed = False
         for d in _domains(args.domain):
-            result = run_eval(build_system(args.system, d), load_eval_set(d), runs_dir=args.runs_dir,
-                              ledger=args.ledger)
+            es = subset(load_eval_set(d), args.split, load_splits())
+            result = run_eval(build_system(args.system, d), es, runs_dir=args.runs_dir,
+                              ledger=args.ledger, split=args.split)
             o = result.summary["overall"]
-            print(f"{d}: answer accuracy {o['answer_accuracy']}, recall@5 {o['recall_at_5']}, "
+            print(f"{d} [{args.split}]: answer accuracy {o['answer_accuracy']}, recall@5 {o['recall_at_5']}, "
                   f"abstention {o['abstention_accuracy']}, errors {o['errors']} -> {result.run_dir}")
-            if args.gate:
+            if args.gate and args.split != "all":
+                print("  GATE: the gate compares full-set runs only; rerun with --split all")
+                failed = True
+            elif args.gate:
                 problems = gate.check(result.run_dir)
                 for prob in problems:
                     print(f"  GATE: {prob}")

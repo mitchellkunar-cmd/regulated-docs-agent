@@ -69,9 +69,11 @@ def run_eval(
     runs_dir: Path = RUNS,
     ledger: Path | None = LEDGER,
     passages_dir: Path = PASSAGES,
+    split: str = "all",
 ) -> RunResult:
     started = datetime.now(UTC)
-    run_id = f"{started:%Y%m%dT%H%M%SZ}-{system.name}-{eval_set.domain}-{uuid.uuid4().hex[:6]}"
+    tag = "" if split == "all" else f"-{split}"
+    run_id = f"{started:%Y%m%dT%H%M%SZ}-{system.name}-{eval_set.domain}{tag}-{uuid.uuid4().hex[:6]}"
     run_dir = runs_dir / run_id
     run_dir.mkdir(parents=True)
 
@@ -119,7 +121,8 @@ def run_eval(
         "git": _git(),
         "python": platform.python_version(),
         "system": {"name": system.name, "config": config, "config_sha256": _hash_obj(config)},
-        "eval_set": {"domain": eval_set.domain, "cases": len(eval_set.cases), "sha256": eval_set.sha256},
+        "eval_set": {"domain": eval_set.domain, "split": split, "cases": len(eval_set.cases),
+                     "sha256": eval_set.sha256},
         "corpus": {"passages_sha256": audit.file_digest(passages_file)},
         "lock_sha256": _hash_obj(load_lock(eval_set.domain)),
         "prices_per_mtok": PRICES_PER_MTOK,
@@ -143,6 +146,7 @@ def run_eval(
             "system": system.name,
             "system_config_sha256": manifest["system"]["config_sha256"],
             "domain": eval_set.domain,
+            "split": split,
             "eval_set_sha256": eval_set.sha256,
             "passages_sha256": manifest["corpus"]["passages_sha256"],
             "git_commit": manifest["git"]["commit"],
