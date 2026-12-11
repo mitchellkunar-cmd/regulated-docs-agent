@@ -120,6 +120,7 @@ def run_eval(
         "finished": datetime.now(UTC).isoformat(timespec="seconds"),
         "git": _git(),
         "python": platform.python_version(),
+        "platform": platform.platform(),
         "system": {"name": system.name, "config": config, "config_sha256": _hash_obj(config)},
         "eval_set": {"domain": eval_set.domain, "split": split, "cases": len(eval_set.cases),
                      "sha256": eval_set.sha256},

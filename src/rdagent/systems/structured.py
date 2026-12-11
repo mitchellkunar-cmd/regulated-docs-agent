@@ -149,13 +149,18 @@ class StructuredRetrieval:
                 "max_per_doc": self.max_per_doc, "min_overlap": self.min_overlap, "model": "none",
                 "passages": len(self.passages), "aliases": len(self.aliases)}
 
+    def query_terms(self, question: str) -> list[str]:
+        """The stemmed terms BM25 scores. Words that only name a document match every passage in it,
+        so they don't rank within it and are left out."""
+        _, _, phrases = self.route(question)
+        named = {t for ph in phrases for t in terms(ph)}
+        return [t for t in terms(question) if t not in named] or terms(question)
+
     def keyword_ranking(self, question: str) -> tuple[list[str], set[str], list[int], list[float]]:
         """Section lookup, routing and fielded BM25, before diversity: (cited passage ids, routed
         document ids, all passage indices best first, BM25 scores). Other systems reuse this."""
-        cited, routed, phrases = self.route(question)
-        # Words that only name a document match every passage in it, so they don't rank within it.
-        named = {t for ph in phrases for t in terms(ph)}
-        q = [t for t in terms(question) if t not in named] or terms(question)
+        cited, routed, _ = self.route(question)
+        q = self.query_terms(question)
         scores = [self._bm25(q, i) for i in range(len(self.passages))]
         top = max(scores) or 1.0
         ranked = sorted(
@@ -188,7 +193,7 @@ class StructuredRetrieval:
         return out[: self.k]
 
     def retrieve(self, question: str, tracer: Tracer) -> list[tuple[PassageRecord, float]]:
-        with tracer.span("retrieve", strategy="structured") as span:
+        with tracer.span("retrieve", strategy="structured", query_terms=self.query_terms(question)) as span:
             cited, routed, ranked, scores = self.keyword_ranking(question)
             out = self.select(ranked, scores, cited, routed)
             span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
@@ -216,4 +221,11 @@ class StructuredRetrieval:
 
 
 def _results(out: list[tuple[PassageRecord, float]]) -> list[dict[str, Any]]:
-    return [{"passage_id": p.passage_id, "score": "cited" if s == float("inf") else round(s, 4)} for p, s in out]
+    """Trace-friendly results. Cited sections show "cited"; a passage that was never scored (a routed
+    document's best passage from outside a rerank pool) shows null, since -inf isn't valid JSON."""
+    def show(s: float) -> str | float | None:
+        if s == float("inf"):
+            return "cited"
+        return None if s == float("-inf") else round(s, 4)
+
+    return [{"passage_id": p.passage_id, "score": show(s)} for p, s in out]

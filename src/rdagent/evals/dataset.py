@@ -129,6 +129,13 @@ def assign_splits(eval_set: EvalSet, salt: str = "split-v1") -> dict[str, str]:
     return out
 
 
+def assign_new(case_ids: list[str], existing: dict[str, str], salt: str = "split-v1") -> dict[str, str]:
+    """Assign only cases that have no split yet, each by its own salted hash, so adding questions never
+    moves an existing question between dev and test."""
+    return {cid: ("test" if int(hashlib.sha256(f"{salt}:{cid}".encode()).hexdigest(), 16) % 2 == 0 else "dev")
+            for cid in case_ids if cid not in existing}
+
+
 def load_splits(path: Path = SPLITS) -> dict[str, str]:
     return json.loads(path.read_text(encoding="utf-8"))["assignments"] if path.exists() else {}
 
@@ -139,7 +146,7 @@ def subset(eval_set: EvalSet, split: str, splits: dict[str, str]) -> EvalSet:
         return eval_set
     missing = [c.id for c in eval_set.cases if c.id not in splits]
     if missing:
-        raise ValueError(f"cases with no split assignment: {missing[:5]}; run `python -m rdagent.evals split`")
+        raise ValueError(f"cases with no split assignment: {missing[:5]}; run `python -m rdagent.evals split --add-new`")
     return EvalSet(eval_set.domain, eval_set.path, [c for c in eval_set.cases if splits[c.id] == split])
 
 

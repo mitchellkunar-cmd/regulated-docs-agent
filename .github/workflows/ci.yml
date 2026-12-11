@@ -19,17 +19,32 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,semantic]"
       - run: ruff check .
       - run: pytest -q
       - name: Verify the eval sets against the corpus
         run: python -m rdagent.evals verify
       - name: Verify the audit ledger
         run: python -m rdagent.evals audit
-      - name: Run each system and the regression gate
+      - name: Cache the local models and passage embeddings
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/rdagent/models
+            .cache/embeddings
+          key: rdagent-models-v1-${{ hashFiles('src/rdagent/systems/semantic.py', 'corpus/passages/*.jsonl') }}
+          restore-keys: rdagent-models-v1-
+      - name: Run the keyword systems and the regression gate (full set)
         run: |
           for system in bm25-baseline structured; do
             python -m rdagent.evals run --system "$system" --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
+          done
+      # The semantic systems are gated on the dev split only, so CI never computes held-out (test) scores.
+      # Test is run once per release, by hand, and recorded in the audit ledger and the release notes.
+      - name: Run the semantic systems and the regression gate (dev split)
+        run: |
+          for system in vector hybrid hybrid-rerank; do
+            python -m rdagent.evals run --system "$system" --split dev --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
       - name: Keep the run records
         if: always()

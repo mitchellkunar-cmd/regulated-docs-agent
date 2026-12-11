@@ -233,3 +233,36 @@ def test_gate_compares_against_floors_and_the_promoted_baseline(workspace):
     problems = gate.check(worse.run_dir, gates, baselines)
     assert any("eval set changed" in p for p in problems)
     assert any("answer_accuracy fell" in p for p in problems)
+
+
+# ---------- split stability and split-aware gating ----------
+
+def test_adding_cases_never_moves_existing_ones():
+    from rdagent.evals.dataset import assign_new
+
+    existing = {"q1": "dev", "q2": "test"}
+    new = assign_new(["q1", "q2", "q3", "q4"], existing)
+    assert set(new) == {"q3", "q4"} and set(new.values()) <= {"dev", "test"}
+    assert assign_new(["q3", "q4"], {}) == new  # each new case's split depends only on its own id
+
+
+def test_gate_keys_split_runs_separately(workspace):
+    tmp, passages_dir, es = workspace
+    gates = tmp / "gates.yaml"
+    gates.write_text(yaml.safe_dump({"fake": {"d": {"min": {"answer_accuracy": 0.9}},
+                                              "d:dev": {"min": {"answer_accuracy": 0.3}, "max_regression": 0.0}}}),
+                     encoding="utf-8")
+    baselines, ledger = tmp / "baselines", tmp / "ledger.jsonl"
+    run = run_eval(Fake(), es, runs_dir=tmp / "runs", ledger=ledger, passages_dir=passages_dir, split="dev")
+    gate.promote(run.run_dir, "dev baseline", ledger, baselines)
+    assert (baselines / "fake__d__dev.json").exists() and not (baselines / "fake__d.json").exists()
+    # The dev rule (floor 0.3) applies, not the full-set rule (floor 0.9).
+    assert [p for p in gate.check(run.run_dir, gates, baselines) if "raised errors" not in p] == []
+
+
+def test_unscored_results_are_valid_json():
+    from rdagent.systems.structured import _results
+
+    out = _results([(passage("a#1", "x"), float("inf")), (passage("a#2", "y"), float("-inf"))])
+    assert [r["score"] for r in out] == ["cited", None]
+    json.dumps(out, allow_nan=False)

@@ -30,6 +30,9 @@ class Domain(BaseModel):
     abstain_message: str
     # How people refer to documents by name ("the flood policy"), for retrieval routing.
     document_aliases: dict[str, list[str]] = {}
+    # When several documents hold near-identical copies of a passage, the copy to keep if the question
+    # names none of them (e.g. the version of a policy form the client actually holds).
+    preferred_documents: list[str] = []
 
     def document_type(self, type_id: str) -> DocumentType:
         for dt in self.document_types:

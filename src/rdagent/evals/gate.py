@@ -27,18 +27,25 @@ GATES = ROOT / "evals" / "gates.yaml"
 BASELINES = ROOT / "evals" / "baselines"
 
 
-def baseline_path(system: str, domain: str, root: Path = BASELINES) -> Path:
-    return root / f"{system}__{domain}.json"
+def baseline_path(system: str, domain: str, root: Path = BASELINES, split: str = "all") -> Path:
+    suffix = "" if split == "all" else f"__{split}"
+    return root / f"{system}__{domain}{suffix}.json"
+
+
+def _rule_key(domain: str, split: str) -> str:
+    """gates.yaml keys a full-set rule by domain and a split rule by "domain:split"."""
+    return domain if split == "all" else f"{domain}:{split}"
 
 
 def check(run_dir: Path, gates_file: Path = GATES, baselines: Path = BASELINES) -> list[str]:
     manifest = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     overall = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))["overall"]
     system, domain = manifest["system"]["name"], manifest["eval_set"]["domain"]
+    split = manifest["eval_set"].get("split", "all")
     gates: dict[str, Any] = yaml.safe_load(gates_file.read_text(encoding="utf-8"))
-    rules = gates.get(system, {}).get(domain)
+    rules = gates.get(system, {}).get(_rule_key(domain, split))
     if rules is None:
-        return [f"no gate defined for system {system!r} on {domain!r} in {gates_file.name}"]
+        return [f"no gate defined for system {system!r} on {_rule_key(domain, split)!r} in {gates_file.name}"]
 
     problems = []
     if overall["errors"]:
@@ -48,7 +55,7 @@ def check(run_dir: Path, gates_file: Path = GATES, baselines: Path = BASELINES) 
         if value is None or value < floor:
             problems.append(f"{metric} is {value}, below the floor of {floor}")
 
-    base_file = baseline_path(system, domain, baselines)
+    base_file = baseline_path(system, domain, baselines, split)
     if base_file.exists():
         base = json.loads(base_file.read_text(encoding="utf-8"))
         if base["eval_set_sha256"] != manifest["eval_set"]["sha256"]:
@@ -67,13 +74,15 @@ def promote(run_dir: Path, reason: str, ledger: Path, baselines: Path = BASELINE
     manifest = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
     system, domain = manifest["system"]["name"], manifest["eval_set"]["domain"]
-    path = baseline_path(system, domain, baselines)
+    split = manifest["eval_set"].get("split", "all")
+    path = baseline_path(system, domain, baselines, split)
     path.parent.mkdir(parents=True, exist_ok=True)
     previous = json.loads(path.read_text(encoding="utf-8"))["run_id"] if path.exists() else None
     record = {
         "run_id": manifest["run_id"],
         "system": system,
         "domain": domain,
+        "split": split,
         "eval_set_sha256": manifest["eval_set"]["sha256"],
         "system_config_sha256": manifest["system"]["config_sha256"],
         "git_commit": manifest["git"]["commit"],
@@ -82,7 +91,7 @@ def promote(run_dir: Path, reason: str, ledger: Path, baselines: Path = BASELINE
     }
     path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     audit.append(ledger, "baseline_promoted", {
-        "system": system, "domain": domain, "run_id": manifest["run_id"], "replaces": previous,
+        "system": system, "domain": domain, "split": split, "run_id": manifest["run_id"], "replaces": previous,
         "reason": reason, "baseline_sha256": audit.file_digest(path),
     })
     return path

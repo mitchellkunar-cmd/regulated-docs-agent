@@ -19,6 +19,7 @@ from pathlib import Path
 from rdagent.evals import audit, gate
 from rdagent.evals.dataset import (
     SPLITS,
+    assign_new,
     assign_splits,
     build_lock,
     load_eval_set,
@@ -61,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--reason", required=True)
     p.add_argument("--ledger", type=Path, default=LEDGER)
     sp = sub.add_parser("split")
+    sp.add_argument("--add-new", action="store_true",
+                    help="assign only cases that have no split yet; existing assignments never change")
     sp.add_argument("--ledger", type=Path, default=LEDGER)
     a = sub.add_parser("audit")
     a.add_argument("--ledger", type=Path, default=LEDGER)
@@ -94,8 +97,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "split":
         if SPLITS.exists():
-            print(f"{SPLITS.name} already exists; splits are assigned once so they can't be reshuffled")
-            return 1
+            if not args.add_new:
+                print(f"{SPLITS.name} already exists; splits are assigned once so they can't be reshuffled. "
+                      "Use --add-new to assign new cases only.")
+                return 1
+            existing = json.loads(SPLITS.read_text(encoding="utf-8"))
+            ids = [c.id for d in DOMAINS for c in load_eval_set(d).cases]
+            new = assign_new(ids, existing["assignments"], existing["salt"])
+            existing["assignments"] = dict(sorted({**existing["assignments"], **new}.items()))
+            SPLITS.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8", newline="\n")
+            audit.append(args.ledger, "splits_extended", {
+                "added": new, "splits_sha256": audit.file_digest(SPLITS)})
+            print(f"assigned {len(new)} new cases; existing assignments unchanged")
+            return 0
         assignments: dict[str, str] = {}
         for d in DOMAINS:
             assignments.update(assign_splits(load_eval_set(d)))
@@ -118,10 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             o = result.summary["overall"]
             print(f"{d} [{args.split}]: answer accuracy {o['answer_accuracy']}, recall@5 {o['recall_at_5']}, "
                   f"abstention {o['abstention_accuracy']}, errors {o['errors']} -> {result.run_dir}")
-            if args.gate and args.split != "all":
-                print("  GATE: the gate compares full-set runs only; rerun with --split all")
-                failed = True
-            elif args.gate:
+            if args.gate:
                 problems = gate.check(result.run_dir)
                 for prob in problems:
                     print(f"  GATE: {prob}")

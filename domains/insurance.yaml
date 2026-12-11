@@ -33,3 +33,6 @@ document_aliases:
   ny-fire-policy: ["New York"]
   ca-fire-policy: ["California"]
   synthetic-package-policy: ["package policy"]
+# The client is a commercial manufacturer, so of the three federal flood policy forms, the one it holds
+# is the General Property Form. Where the three forms repeat a clause, that's the copy to keep.
+preferred_documents: [sfip-general-property]

@@ -22,13 +22,14 @@ def build_system(name: str, domain: str):
 
         manifest = json.loads((CORPUS / f"manifest_{domain}.json").read_text(encoding="utf-8"))
         titles = {d["doc_id"]: d["title"] for d in manifest["documents"]}
-        structured = StructuredRetrieval(load_passages(domain), load_domain(ROOT / "domains" / f"{domain}.yaml"),
-                                         titles)
+        config = load_domain(ROOT / "domains" / f"{domain}.yaml")
+        structured = StructuredRetrieval(load_passages(domain), config, titles)
         if name == "structured":
             return structured
         from rdagent.systems import semantic
 
-        cls = {"vector": semantic.VectorRetrieval, "hybrid": semantic.HybridRetrieval,
-               "hybrid-rerank": semantic.HybridRerank}[name]
-        return cls(structured, domain)
+        if name == "vector":
+            return semantic.VectorRetrieval(structured, domain)
+        cls = {"hybrid": semantic.HybridRetrieval, "hybrid-rerank": semantic.HybridRerank}[name]
+        return cls(structured, domain, config.preferred_documents)
     raise KeyError(f"unknown system {name!r}; known: {SYSTEMS}")
