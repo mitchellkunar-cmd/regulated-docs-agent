@@ -41,10 +41,10 @@ jobs:
           done
       # The semantic systems are gated on the dev split only, so CI never computes held-out (test) scores.
       # Test is run once per release, by hand, and recorded in the audit ledger and the release notes.
-      - name: Run the semantic systems (dev split)
+      - name: Run the semantic systems and the regression gate (dev split)
         run: |
           for system in vector hybrid hybrid-rerank; do
-            python -m rdagent.evals run --system "$system" --split dev --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
+            python -m rdagent.evals run --system "$system" --split dev --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
       - name: Keep the run records
         if: always()
