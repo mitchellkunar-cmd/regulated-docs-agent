@@ -81,7 +81,8 @@ All five run locally with no API calls, so cost is $0. No model writes the answe
 - **The reranker looked best on dev and wasn't on test.** It led dev by 5 to 8 points and then fell behind structured search on FDA and behind hybrid on insurance. With 29 answerable FDA dev questions and 18 insurance, one question moves recall by 3 to 6 points, so a dev lead of that size isn't reliable evidence. This is what the held-out split is for: reporting the dev number would have overstated the reranker by 16 points on FDA.
 - **Structure beats embeddings on regulations.** FDA questions name sections and companies, and structured search goes straight to them. Vector search alone was the weakest system on FDA test.
 - **On insurance, hybrid and structured search are tied.** 89.5% vs 88.6% is less than one question apart on 19 answerable test questions, so adding embeddings neither clearly helped nor hurt.
-- **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). The remaining misses are mostly vocabulary ("visual and smell check" vs "organoleptic") and long statute sections outranking the specific clause. The small CPU reranker model misreads policy language, and a stronger reranker is the next thing to test.
+- **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). The remaining misses are mostly vocabulary ("visual and smell check" vs "organoleptic") and long statute sections outranking the specific clause. The small CPU reranker model misreads policy language.
+- **A stronger reranker didn't help.** jina-reranker-v1-turbo scored worse than the current one on dev in both domains, so it was rejected without spending a test run ([v0.2.1](docs/releases/v0.2.1.md)). The vocabulary gap is being worked on directly next.
 
 **How each system works:**
 

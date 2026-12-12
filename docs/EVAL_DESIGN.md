@@ -105,6 +105,8 @@ The ledger is tamper-evident, not tamper-proof: someone with write access could 
 
 The split matters. In v0.2.0 the reranker led dev by 5 to 8 points and fell 16 points on FDA test. A dev-only report would have overstated it by that much.
 
+Candidate changes are compared on dev first, with dev split into two halves (case ids sorted, alternating). A change must improve both halves to be adopted, and only an adopted change earns a test run. Rejected experiments are recorded too: v0.2.1 documents a stronger reranker that lost on dev and never touched test.
+
 ## The regression gate
 
 CI on every push:

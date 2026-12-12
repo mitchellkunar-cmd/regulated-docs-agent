@@ -2,6 +2,14 @@
 
 Each version has a full record in `docs/releases/`, with its scores and the hashes needed to reproduce them.
 
+## v0.2.1 (2026-12-11)
+
+A stronger reranker, tried on dev and rejected. No system changed and no test scores were computed. See [docs/releases/v0.2.1.md](docs/releases/v0.2.1.md).
+
+- **Tried:** jina-reranker-v1-turbo-en in place of ms-marco-MiniLM-L-6-v2, on windows and on whole passages.
+- **Result:** worse on dev in both domains (FDA 91.4% to 87.9%, insurance 76.9% to 72.2%; 1 case better, 4 worse). It failed the both-halves rule, so the held-out split was left unspent.
+- **Added:** `scripts/compare_rerankers.py`, which compares any fastembed reranker inside `hybrid-rerank` on dev only.
+
 ## v0.2.0 (2026-12-11)
 
 Five retrieval systems compared on held-out questions. None reaches the 93% recall@5 target: the best are 81.7% on FDA (structured search) and 89.5% on insurance (hybrid). See [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md).
