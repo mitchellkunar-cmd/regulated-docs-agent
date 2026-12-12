@@ -93,6 +93,14 @@ class StructuredRetrieval:
 
         self.sections = {p.section: p.passage_id for p in self.passages if _CITE.fullmatch(p.section or "")}
         self.aliases = self._build_aliases(domain, doc_titles)
+        # Stemmed key phrase -> stemmed terms it adds. Matching on stems means "emptied" finds "empty".
+        self.synonym_map = dict(domain.query_synonyms)
+        self.synonyms: list[tuple[tuple[str, ...], list[str]]] = []
+        for phrase, targets in domain.query_synonyms.items():
+            key = tuple(terms(phrase))
+            if not key:
+                raise ValueError(f"query synonym {phrase!r} is only stopwords")
+            self.synonyms.append((key, [t for target in targets for t in terms(target)]))
 
     # -- routing ---------------------------------------------------------------------------------
 
@@ -147,14 +155,26 @@ class StructuredRetrieval:
         return {"k": self.k, "cite": self.cite, "k1": self.k1, "b": self.b, "title_weight": self.title_weight,
                 "heading_weight": self.heading_weight, "route_bonus": self.route_bonus,
                 "max_per_doc": self.max_per_doc, "min_overlap": self.min_overlap, "model": "none",
-                "passages": len(self.passages), "aliases": len(self.aliases)}
+                "passages": len(self.passages), "aliases": len(self.aliases),
+                "query_synonyms": self.synonym_map}
 
     def query_terms(self, question: str) -> list[str]:
         """The stemmed terms BM25 scores. Words that only name a document match every passage in it,
         so they don't rank within it and are left out."""
         _, _, phrases = self.route(question)
         named = {t for ph in phrases for t in terms(ph)}
-        return [t for t in terms(question) if t not in named] or terms(question)
+        base = terms(question)
+        q = [t for t in base if t not in named] or base
+        return q + [t for t in self.expansions(base) if t not in q]
+
+    def expansions(self, question_terms: list[str]) -> list[str]:
+        """Document vocabulary for the plain phrases in the question, from the domain's query_synonyms."""
+        out: list[str] = []
+        for key, added in self.synonyms:
+            n = len(key)
+            if any(tuple(question_terms[i:i + n]) == key for i in range(len(question_terms) - n + 1)):
+                out += [t for t in added if t not in out]
+        return out
 
     def keyword_ranking(self, question: str) -> tuple[list[str], set[str], list[int], list[float]]:
         """Section lookup, routing and fielded BM25, before diversity: (cited passage ids, routed

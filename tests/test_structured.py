@@ -64,3 +64,31 @@ def test_each_named_document_gets_a_result():
 
 def test_retrieval_is_deterministic():
     assert ids("failed to investigate") == ids("failed to investigate")
+
+
+def test_query_synonyms_add_document_vocabulary():
+    domain = DOMAIN.model_copy(update={"query_synonyms": {"sue": ["suit"], "lab test": ["laboratory"]}})
+    s = StructuredRetrieval(PASSAGES, domain, TITLES)
+    assert s.query_terms("How long do we have to sue?")[-1] == stem("suit")
+    # Phrases match on stems, in order, so word forms match and scattered words don't.
+    assert stem("laboratory") in s.query_terms("Which lab tests are required?")
+    assert stem("laboratory") not in s.query_terms("A test in the lab")
+    # Nothing is added twice.
+    assert s.query_terms("Can we sue? Is there a suit deadline?").count(stem("suit")) == 1
+
+
+def test_query_synonyms_change_the_ranking():
+    plain = [x.passage_id for x, _ in system().retrieve("How long do we have to sue?", Tracer("t"))]
+    domain = DOMAIN.model_copy(update={"query_synonyms": {"sue": ["suit"]}})
+    s = StructuredRetrieval(PASSAGES, domain, TITLES)
+    expanded = [x.passage_id for x, _ in s.retrieve("How long do we have to sue?", Tracer("t"))]
+    assert expanded[0] == "ny#Suit"
+    assert plain[0] != "ny#Suit"
+
+
+def test_a_stopword_only_synonym_is_rejected():
+    import pytest
+
+    domain = DOMAIN.model_copy(update={"query_synonyms": {"the": ["suit"]}})
+    with pytest.raises(ValueError, match="only stopwords"):
+        StructuredRetrieval(PASSAGES, domain, TITLES)

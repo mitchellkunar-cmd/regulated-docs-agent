@@ -23,3 +23,27 @@ abstain_message: >
 document_aliases:
   21-cfr-210: ["Part 210"]
   21-cfr-211: ["Part 211"]
+# Plain words a quality team asks with, mapped to the vocabulary of 21 CFR 210/211 and warning letters.
+# Prompted by dev-split misses (fda-006, fda-022) and widened with standard GMP terminology; never
+# drawn from test questions. A question containing the key gets the mapped terms added to its query.
+query_synonyms:
+  smell: [organoleptic]
+  taste: [organoleptic]
+  visual check: [organoleptic examination]
+  sensory: [organoleptic]
+  certificate of analysis: [report of analysis]
+  coa: [report of analysis]
+  vendor: [supplier]
+  rework: [reprocessing]
+  keep records: [retained, maintained]
+  record retention: [retained]
+  expiry: [expiration]
+  shelf life: [expiration dating]
+  flood: [natural disasters]
+  hurricane: [natural disasters]
+  storm: [natural disasters]
+  deviation: [discrepancy, investigation]
+  out of spec: [specifications]
+  sop: [written procedures]
+  lab: [laboratory]
+  repeat offender: [repeat violations]
