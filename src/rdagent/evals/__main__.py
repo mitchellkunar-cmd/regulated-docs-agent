@@ -6,6 +6,7 @@
     python -m rdagent.evals run --system S --domain D [--split dev|test|all] [--gate]
     python -m rdagent.evals gate --run DIR         check a finished run against floors and the baseline
     python -m rdagent.evals promote --run DIR --reason "..."
+    python -m rdagent.evals compare RUN_A RUN_B    scores, latency, tokens and cost side by side
     python -m rdagent.evals audit                  verify the audit ledger's hash chain
 """
 
@@ -16,7 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-from rdagent.evals import audit, gate
+from rdagent.evals import audit, compare, gate
 from rdagent.evals.dataset import (
     SPLITS,
     assign_new,
@@ -65,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("--add-new", action="store_true",
                     help="assign only cases that have no split yet; existing assignments never change")
     sp.add_argument("--ledger", type=Path, default=LEDGER)
+    c = sub.add_parser("compare")
+    c.add_argument("run_a", type=Path)
+    c.add_argument("run_b", type=Path)
     a = sub.add_parser("audit")
     a.add_argument("--ledger", type=Path, default=LEDGER)
     args = ap.parse_args(argv)
@@ -148,6 +152,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "promote":
         print(f"baseline -> {gate.promote(args.run, args.reason, args.ledger)}")
+        return 0
+
+    if args.cmd == "compare":
+        print(compare.render(compare.load_run(args.run_a), compare.load_run(args.run_b)))
         return 0
 
     if args.cmd == "audit":

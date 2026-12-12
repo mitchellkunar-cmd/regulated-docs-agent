@@ -34,6 +34,8 @@ def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "abstention_accuracy": _mean(float(x["abstention_correct"]) for x in s),
         "p50_latency_s": round(percentile(lat, 50), 4),
         "p95_latency_s": round(percentile(lat, 95), 4),
+        "input_tokens": sum(r["totals"].get("input_tokens", 0) for r in rows),
+        "output_tokens": sum(r["totals"].get("output_tokens", 0) for r in rows),
         "cost_per_query_usd": round(sum(r["totals"]["cost_usd"] for r in rows) / len(rows), 6),
         "total_cost_usd": round(sum(r["totals"]["cost_usd"] for r in rows), 6),
     }

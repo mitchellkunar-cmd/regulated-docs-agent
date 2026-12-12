@@ -266,3 +266,34 @@ def test_unscored_results_are_valid_json():
     out = _results([(passage("a#1", "x"), float("inf")), (passage("a#2", "y"), float("-inf"))])
     assert [r["score"] for r in out] == ["cited", None]
     json.dumps(out, allow_nan=False)
+
+
+# ---------- run comparison ----------
+
+class Better(Fake):
+    """Like Fake, but declines q2 correctly and spends tokens on a priced model."""
+
+    name = "better"
+
+    def answer(self, question, tracer):
+        if "q2" in question:
+            with tracer.span("generate") as s:
+                tracer.record_usage(s, "claude-haiku-5-5", 1000, 100)
+            return Answer("Not in the documents.", [], True, [])
+        return super().answer(question, tracer)
+
+
+def test_compare_shows_metrics_tokens_and_changed_cases(workspace):
+    from rdagent.evals import compare
+
+    tmp, passages_dir, es = workspace
+    kw = {"runs_dir": tmp / "runs", "ledger": tmp / "ledger.jsonl", "passages_dir": passages_dir}
+    a = compare.load_run(run_eval(Fake(), es, **kw).run_dir)
+    b = compare.load_run(run_eval(Better(), es, **kw).run_dir)
+    assert b["overall"]["input_tokens"] == 1000 and b["overall"]["output_tokens"] == 100
+    assert compare.case_changes(a, b) == [("q2", "answer", False, True, True),
+                                          ("q2", "abstention", False, True, True)]
+    text = compare.render(a, b)
+    assert "different system configuration" not in text  # both report {"model": "none"}
+    assert "| Input tokens (total) | 0 | 1,000 | +1,000 (worse) |" in text
+    assert "+ q2 answer: False -> True" in text

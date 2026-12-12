@@ -107,6 +107,8 @@ The split matters. In v0.2.0 the reranker led dev by 5 to 8 points and fell 16 p
 
 Candidate changes are compared on dev first, with dev split into two halves (case ids sorted, alternating). A change must improve both halves to be adopted, and only an adopted change earns a test run. Rejected experiments are recorded too: v0.2.1 documents a stronger reranker that lost on dev and never touched test.
 
+The both-halves rule guards against noise, not against fitting. A change written to fix specific dev misses (v0.3.0's synonyms) improves both halves almost by construction, so only test can show whether it generalizes. In v0.3.0 it didn't: dev rose 9 to 18 points and test recall didn't move.
+
 ## The regression gate
 
 CI on every push:
@@ -128,6 +130,7 @@ python -m rdagent.evals lock --domain insurance   # re-pin passages after re-rea
 python -m rdagent.evals run --system bm25-baseline --gate
 python -m rdagent.evals run --system hybrid --split dev --gate
 python -m rdagent.evals promote --run results/runs/<run_id> --reason "why"
+python -m rdagent.evals compare RUN_A RUN_B       # two runs side by side, with the cases that changed
 python -m rdagent.evals audit                     # verify the ledger
 ```
 

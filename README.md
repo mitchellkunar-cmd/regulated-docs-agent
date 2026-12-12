@@ -56,37 +56,46 @@ The eval set came first, so every later change is measured against it. The full 
 
 ## Results
 
-The questions are split in half by a fixed hash: **dev** for tuning, **test** held out. Every system was tuned on dev only and run on test only after its settings were fixed. The run of all five on test is recorded in audit ledger entries 20 to 29. **Test is the honest number.** Recall@5 is the share of a question's answering sections found in the top five search results.
+The questions are split in half by a fixed hash: **dev** for tuning, **test** held out. Every system was tuned on dev only and run on test only after its settings were fixed. The current (v0.3.0) test runs are audit ledger entries 36 to 43; the keyword baseline's code hasn't changed since its v0.2.0 run. **Test is the honest number.** Recall@5 is the share of a question's answering sections found in the top five search results.
 
 | Recall@5 | FDA dev | **FDA test** | Insurance dev | **Insurance test** |
 |---|---|---|---|---|
 | BM25 keyword baseline | 79.3% | 68.3% | 55.6% | 74.6% |
-| Structured search | 82.8% | **81.7%** | 68.5% | 88.6% |
+| Structured search | 91.4% | **81.7%** | 86.1% | 88.6% |
 | Vector (local embeddings) | 86.2% | 66.7% | 66.7% | 72.8% |
-| Hybrid (structured + vector) | 86.2% | 73.3% | 65.7% | **89.5%** |
+| Hybrid (structured + vector) | 86.2% | 73.3% | 75.9% | **89.5%** |
 | Hybrid + reranker | 91.4% | 75.0% | 76.9% | 80.7% |
 
-| Held-out (test) | FDA answer accuracy | FDA abstention | Insurance answer accuracy | Insurance abstention | p50 latency, FDA |
-|---|---|---|---|---|---|
-| BM25 keyword baseline | 37.1% | 77.1% | 39.1% | 56.5% | <1 ms |
-| Structured search | 60.0% | 82.9% | 26.1% | 52.2% | <1 ms |
-| Vector | 48.6% | 74.3% | 30.4% | 39.1% | 5.9 ms |
-| Hybrid | 57.1% | 80.0% | 34.8% | 39.1% | 7.8 ms |
-| Hybrid + reranker | 54.3% | 82.9% | 34.8% | 43.5% | 4.6 s |
+| Held-out (test) | FDA answer accuracy | FDA abstention | Insurance answer accuracy | Insurance abstention |
+|---|---|---|---|---|
+| BM25 keyword baseline | 37.1% | 77.1% | 39.1% | 56.5% |
+| Structured search | 60.0% | 82.9% | 34.8% | 56.5% |
+| Vector | 48.6% | 74.3% | 30.4% | 39.1% |
+| Hybrid | 57.1% | 80.0% | 34.8% | 39.1% |
+| Hybrid + reranker | 54.3% | 82.9% | 34.8% | 43.5% |
 
-All five run locally with no API calls, so cost is $0. No model writes the answers yet: an answer quotes the top passages, so answer accuracy here mostly reflects retrieval.
+| Held-out latency per question (laptop CPU) | FDA p50 | FDA p95 | Insurance p50 | Insurance p95 | Tokens | Cost |
+|---|---|---|---|---|---|---|
+| BM25 keyword baseline | 0.4 ms | 0.8 ms | 0.2 ms | 0.4 ms | 0 | $0 |
+| Structured search | 0.7 ms | 1.1 ms | 0.4 ms | 0.6 ms | 0 | $0 |
+| Vector | 6.0 ms | 9.4 ms | 7.0 ms | 9.6 ms | 0 | $0 |
+| Hybrid | 7.8 ms | 13.0 ms | 8.1 ms | 10.4 ms | 0 | $0 |
+| Hybrid + reranker | 5.1 s | 12.9 s | 3.5 s | 6.0 s | 0 | $0 |
+
+All five run locally with no API calls, so tokens and cost are zero. Every run still records them per question, and a model without a listed price fails the run rather than guessing its cost. No model writes the answers yet: an answer quotes the top passages, so answer accuracy here mostly reflects retrieval. `python -m rdagent.evals compare RUN_A RUN_B` puts any two runs side by side, with the cases that changed.
 
 **What the numbers say:**
 
-- **The reranker looked best on dev and wasn't on test.** It led dev by 5 to 8 points and then fell behind structured search on FDA and behind hybrid on insurance. With 29 answerable FDA dev questions and 18 insurance, one question moves recall by 3 to 6 points, so a dev lead of that size isn't reliable evidence. This is what the held-out split is for: reporting the dev number would have overstated the reranker by 16 points on FDA.
+- **The reranker looked best on dev and wasn't on test.** It led dev by 5 to 8 points in v0.2.0 and then fell behind structured search on FDA and behind hybrid on insurance, while taking thousands of times longer per question. With 29 answerable FDA dev questions and 18 insurance, one question moves recall by 3 to 6 points, so a dev lead of that size isn't reliable evidence. Reporting the dev number would have overstated the reranker by 16 points on FDA.
+- **Hand-written synonyms fixed dev and nothing else.** v0.3.0 maps plain words to document vocabulary ("smell" to "organoleptic", "sue" to "suit"). Structured search rose 9 points on FDA dev and 18 on insurance dev, and test recall didn't move at all; the only test gain is two more correct insurance answers. The synonyms were prompted by dev misses, and the held-out split showed they fit those misses rather than the problem ([v0.3.0](docs/releases/v0.3.0.md)).
+- **A stronger reranker didn't help either.** jina-reranker-v1-turbo scored worse than the current one on dev, so it was rejected without spending a test run ([v0.2.1](docs/releases/v0.2.1.md)).
 - **Structure beats embeddings on regulations.** FDA questions name sections and companies, and structured search goes straight to them. Vector search alone was the weakest system on FDA test.
-- **On insurance, hybrid and structured search are tied.** 89.5% vs 88.6% is less than one question apart on 19 answerable test questions, so adding embeddings neither clearly helped nor hurt.
-- **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). The remaining misses are mostly vocabulary ("visual and smell check" vs "organoleptic") and long statute sections outranking the specific clause. The small CPU reranker model misreads policy language.
-- **A stronger reranker didn't help.** jina-reranker-v1-turbo scored worse than the current one on dev in both domains, so it was rejected without spending a test run ([v0.2.1](docs/releases/v0.2.1.md)). The vocabulary gap is being worked on directly next.
+- **On insurance, hybrid and structured search are tied.** 89.5% vs 88.6% is less than one question apart on 19 answerable test questions.
+- **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). Of the misses, the structural ones are next: long statute sections that outrank the specific clause, and comparison questions that lose one of the documents they name.
 
 **How each system works:**
 
-- **Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to it, weights headings above body text, and keeps one document from crowding out the rest.
+- **Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to it, weights headings above body text, adds document vocabulary for plain words from the domain file's synonym list, and keeps one document from crowding out the rest.
 - **Vector search** embeds overlapping ~160-word windows of each section with BAAI's bge-small-en-v1.5 (fastembed's quantized ONNX build, on CPU).
 - **Hybrid** merges the structured and vector rankings with reciprocal rank fusion, then keeps one copy of passages whose text is nearly identical across documents, such as the same clause in the three flood policy forms.
 - **The reranker** re-scores the top 20 hybrid results with the ms-marco-MiniLM-L-6-v2 cross-encoder.
@@ -111,11 +120,11 @@ Version history and what changed: [CHANGELOG.md](CHANGELOG.md).
 corpus/             manifests (sources and hashes), citable passages, the synthetic policy
 domains/            one YAML file per document domain
 evals/              the eval sets, their passage locks, gate thresholds, baselines, audit ledger
-docs/               the eval design
-scripts/            corpus fetcher
+docs/               the eval design and a record of each release
+scripts/            corpus fetcher, reranker comparison
 src/rdagent/        ingest, domain config, model client, retrieval interface
-src/rdagent/evals/  schema, dataset checks, scoring, traces, runner, gate, audit ledger, CLI
-src/rdagent/systems/ systems under test (the BM25 baseline so far)
+src/rdagent/evals/  schema, dataset checks, scoring, traces, runner, gate, run comparison, audit ledger, CLI
+src/rdagent/systems/ the five systems under test
 tests/              unit tests (no API calls)
 ```
 
@@ -126,6 +135,7 @@ pip install -e ".[dev]"
 pytest
 python -m rdagent.evals verify                              # check the eval sets against the corpus
 python -m rdagent.evals run --system bm25-baseline --gate   # run the baseline and the regression gate
+python -m rdagent.evals compare results/runs/A results/runs/B  # two runs side by side
 python -m rdagent.evals audit                               # verify the audit ledger
 ```
 
