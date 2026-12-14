@@ -28,8 +28,10 @@ from rdagent.evals.schema import Citation
 from rdagent.evals.system import Answer
 from rdagent.evals.trace import Tracer
 from rdagent.ingest import PassageRecord
+from rdagent.retrieval import Retrieval
 from rdagent.systems.bm25 import STOPWORDS
 
+RETRIEVED_DEPTH = 10  # ranked results every system reports, for recall@10 and MRR; answers use the top k
 _WORD = re.compile(r"\d+\.\d+[a-z]?|[a-z0-9]+")
 _CITE = re.compile(r"\b(\d{2,3})\.(\d{1,3})(?:\([a-z0-9]+\))*")
 _SUFFIXES = ("ations", "ation", "ments", "ment", "ings", "ing", "edly", "ies", "ied", "ed", "es", "s", "ly")
@@ -191,9 +193,11 @@ class StructuredRetrieval:
         return cited, routed, ranked, scores
 
     def select(self, ranked: list[int], scores: list[float], cited: list[str],
-               routed: set[str]) -> list[tuple[PassageRecord, float]]:
-        """Pick the top k: cited sections first, then each routed document's best passage, then the
-        rest in order, with no document taking more than max_per_doc places."""
+               routed: set[str], depth: int | None = None) -> list[tuple[PassageRecord, float]]:
+        """Pick the top results: cited sections first, then each routed document's best passage, then
+        the rest in order, with no document taking more than max_per_doc places. Returns `depth`
+        results (default k); the selection is greedy, so the first k never depend on depth."""
+        k = depth or self.k
         out: list[tuple[PassageRecord, float]] = [(self.by_id[pid], float("inf")) for pid in cited]
         per_doc: Counter = Counter(p.doc_id for p, _ in out)
         cap = self.k if len(routed) == 1 and not cited else self.max_per_doc
@@ -203,21 +207,25 @@ class StructuredRetrieval:
                 out.append((self.passages[best], scores[best]))
                 per_doc[doc] += 1
         for i in ranked:
-            if len(out) >= self.k:
+            if len(out) >= k:
                 break
             p = self.passages[i]
             if any(p.passage_id == o.passage_id for o, _ in out) or per_doc[p.doc_id] >= cap:
                 continue
             out.append((p, scores[i]))
             per_doc[p.doc_id] += 1
-        return out[: self.k]
+        return out[:k]
+
+    def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
+        q = self.query_terms(question)
+        with tracer.span("retrieve", strategy="structured", query_terms=q) as span:
+            cited, routed, ranked, scores = self.keyword_ranking(question)
+            out = self.select(ranked, scores, cited, routed, RETRIEVED_DEPTH)
+            span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
+        return Retrieval(out, cited, routed, q)
 
     def retrieve(self, question: str, tracer: Tracer) -> list[tuple[PassageRecord, float]]:
-        with tracer.span("retrieve", strategy="structured", query_terms=self.query_terms(question)) as span:
-            cited, routed, ranked, scores = self.keyword_ranking(question)
-            out = self.select(ranked, scores, cited, routed)
-            span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
-        return out
+        return self.retrieval(question, tracer).results
 
     def extractive_answer(self, question: str, results: list[tuple[PassageRecord, float]],
                           tracer: Tracer) -> Answer:

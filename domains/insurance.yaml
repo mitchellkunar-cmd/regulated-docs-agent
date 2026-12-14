@@ -61,3 +61,6 @@ query_synonyms:
   insurer: [company]
   maximum: [limits of coverage]
   commercial building: [non residential]
+# Scope, for declining questions about documents the collection doesn't hold.
+covered_jurisdictions: [New York, California]
+document_kinds: [policy, policies]

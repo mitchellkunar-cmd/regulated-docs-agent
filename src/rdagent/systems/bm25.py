@@ -72,7 +72,8 @@ class BM25Baseline:
             abstained = overlap < self.min_overlap
             span.set(top_overlap=round(overlap, 4), abstained=abstained)
             tracer.record_usage(span, "none", 0, 0)
-        retrieved = [Citation(doc_id=p.doc_id, section=p.section) for p in top]
+        # The answer uses the top k; ten are reported so recall@10 and MRR can be measured.
+        retrieved = [Citation(doc_id=self.passages[i].doc_id, section=self.passages[i].section) for i in ranked[:10]]
         if abstained:
             return Answer("The documents in this collection don't answer that.", [], True, retrieved)
         cited = top[: self.cite]

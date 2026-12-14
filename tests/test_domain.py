@@ -43,8 +43,10 @@ def test_gateway_without_key_fails_loudly(monkeypatch):
         model_config_from_env()
 
 
-def test_direct_mode_needs_api_key(monkeypatch):
+def test_direct_mode_without_a_key_defers_to_the_sdk(monkeypatch):
+    # No key in the environment: the SDK's own lookup (ANTHROPIC_AUTH_TOKEN or an `ant auth login`
+    # profile) applies, so building the config must not fail here.
     monkeypatch.delenv("RDA_GATEWAY_URL", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with pytest.raises(RuntimeError):
-        model_config_from_env()
+    cfg = model_config_from_env()
+    assert cfg.api_key == "" and not cfg.via_gateway and cfg.base_url is None

@@ -36,6 +36,13 @@ class Domain(BaseModel):
     # Plain words people ask with, mapped to the terms the documents use ("smell" -> "organoleptic").
     # A question containing a key phrase has the mapped terms added to its keyword query.
     query_synonyms: dict[str, list[str]] = {}
+    # Jurisdictions whose law the documents cover. When set, a question about another U.S. state's law
+    # names something the collection doesn't hold. Empty means jurisdiction isn't a scope limit.
+    covered_jurisdictions: list[str] = []
+    # Words that name a kind of document in this domain ("policy"). A question that names a document of
+    # that kind ("our workers' compensation policy") must match a title or alias, or it names a
+    # document the collection doesn't hold.
+    document_kinds: list[str] = []
 
     def document_type(self, type_id: str) -> DocumentType:
         for dt in self.document_types:

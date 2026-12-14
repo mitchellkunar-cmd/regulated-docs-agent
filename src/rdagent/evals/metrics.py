@@ -32,6 +32,15 @@ def recall_at_k(
     return len(gold_keys & top) / len(gold_keys)
 
 
+def reciprocal_rank(retrieved: Sequence[Citation], gold: Sequence[Citation]) -> float:
+    """1 / rank of the first gold passage in the retrieved list, or 0 when none was retrieved."""
+    gold_keys = set(_keys(gold, doc_only=False))
+    for rank, c in enumerate(retrieved, start=1):
+        if c.key() in gold_keys:
+            return 1.0 / rank
+    return 0.0
+
+
 def citation_scores(cited: Sequence[Citation], gold: Sequence[Citation]) -> tuple[float, float]:
     """(precision, recall) of the citations an answer gives, against the gold citations.
 

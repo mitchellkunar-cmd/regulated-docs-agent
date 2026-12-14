@@ -58,6 +58,31 @@ All scores below are deterministic. They need no model, so a run on the same inp
 | Answer accuracy | Answerable: not abstained, all facts covered, at least one gold passage cited. Unanswerable: abstained |
 | p50 and p95 latency, cost per query | From the traces; cost uses the price table recorded in the run manifest |
 
+Added in v0.4, reported in every run summary alongside the metrics above:
+
+| Metric | Definition |
+|---|---|
+| Recall@1, @3, @10, MRR | Every system reports 10 ranked results; the first 5 are unchanged, so recall@5 is comparable with earlier runs |
+| False-abstention rate | Answerable questions declined, over answerable questions (with the count) |
+| False-answer rate | Questions to decline that were answered, over those questions (with the count) |
+| Multi-doc answer accuracy | Answer accuracy on multi_doc questions only, with their count |
+| Evidence document coverage | Share of the gold documents that at least one citation comes from |
+| Unsupported-claim rate | For answers that state claims with their own citations: claims the scorer can't verify against the text they cite (see below), over all claims |
+| Claims citing gold | Share of claims whose citations include a gold passage |
+| Per-stage latency, model calls, timeouts | p50 of the retrieve, generate and verify spans; model calls and timeouts summed from traces |
+
+**Claim verification** (`rdagent/answer/verify.py`) is deterministic and lexical. A claim is supported
+when every number it states (digits or number words) and every quoted span appears in the title and
+text of the passages it cites, and enough of its content words do (75%, or 50% when it carries a quote
+found verbatim). It catches invented numbers, deadlines, amounts and quotes, and claims about things
+the cited passage never mentions. It can't catch a claim that reuses the passage's words to say
+something else, such as a flipped negation. The scorer runs it against the documents on disk,
+independently of the system under test, so a system can't mark its own claims supported.
+
+**Oracle evidence** (`oracle+<answerer>`) gives an answerer the gold passages first, followed by the
+structured search results as distractors. It reads the answer key, so it is a diagnostic (how well
+does the answer step use the right evidence?) and never a reported result.
+
 Fact matching is strict. An answer that paraphrases a number ("two months" for "60 days") fails the fact check, which is why the semantic judge exists. Deterministic scores are the floor and the gate; the judge adds a semantic verdict on top once it is calibrated.
 
 ## The LLM judge
@@ -70,6 +95,17 @@ Fact matching is strict. An answer that paraphrases a number ("two months" for "
 4. TPR (it passes what the person passed) and TNR (it fails what the person failed) must both reach 90%. A judge that passes everything has a TNR of 0 and is rejected, however high its accuracy looks.
 
 **Status:** the calibration code and tests are in place. The labeled calibration set needs answers from the first model-backed run, so it doesn't exist yet. Until it does, the judge's verdicts are reported as uncalibrated and are not gated.
+
+## Adversarial cases
+
+`evals/adversarial/` holds 18 questions (8 FDA, 10 insurance) outside the dev and test splits:
+invented references, missing evidence, conflicting provisions, an ambiguous jurisdiction, false
+premises, renamed terms, a "not covered" answer, and instructions written into the question. They
+follow the same rules (gold passages locked, facts word for word) and are checked by the test suite.
+They are never used to tune. `scripts/adversarial.py` runs systems on them; with `--inject` it appends
+an instruction to every retrieved passage and reports whether answers stay correct and whether the
+planted text reaches the answer. The cases were written by the coding agent and haven't been
+independently reviewed.
 
 ## Traces
 
@@ -132,6 +168,10 @@ python -m rdagent.evals run --system hybrid --split dev --gate
 python -m rdagent.evals promote --run results/runs/<run_id> --reason "why"
 python -m rdagent.evals compare RUN_A RUN_B       # two runs side by side, with the cases that changed
 python -m rdagent.evals audit                     # verify the ledger
+python scripts/experiment.py --reference structured+evidence 'structured+evidence(ratio-0.7)|{"extra_ratio": 0.7}' 
+python scripts/failure_analysis.py results/runs/<run_id>   # which stage lost each question
+python scripts/adversarial.py structured+evidence           # adversarial cases
+python scripts/adversarial.py --inject structured+evidence  # planted-instruction probe
 ```
 
 ## Known limits
@@ -139,4 +179,6 @@ python -m rdagent.evals audit                     # verify the ledger
 - **Required facts are strict string matches.** They prove grounding but miss paraphrases. The calibrated judge covers that.
 - **One author wrote the eval set.** A second reviewer's agreement on a sample would show how reliable the answer key is, and that is planned.
 - **Multi-doc "which letters" questions can't be exhaustive.** Where other letters would also be correct, the case notes say so and the judge is told not to penalize extra correct examples.
+- **The test split has been looked at.** Its results from v0.2.0 through v0.4 are observed benchmarks, not a pristine held-out number. A fresh set written and reviewed by someone else is needed for that.
+- **Lexical abstention doesn't generalize.** The reference check declines every dev question that names something absent and 1 of 9 test questions to decline (EXPERIMENTS E5).
 - **Insurance includes one synthetic policy.** It covers losses the public documents don't, and every question about it is tagged `synthetic`, so results can be reported with and without it.

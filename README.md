@@ -2,7 +2,7 @@
 
 Source-cited answers over regulated documents, with vector, vectorless and hybrid retrieval measured against each other on a labeled eval set.
 
-> **Status: in progress.** The corpus, the eval set (113 labeled questions), the eval harness (tracing, audit ledger, CI regression gate) and five retrieval systems are built and measured. None reaches the 93% recall target on held-out questions yet; the results and the reasons are below. The answering agent comes next.
+> **Status: in progress.** The corpus, the eval set (113 labeled questions plus 18 adversarial ones), the eval harness (tracing, audit ledger, CI regression gate), five retrieval systems and a deterministic answer step are built and measured. A model-backed grounded answerer is built and unit-tested but hasn't been run against a model yet. No system reaches the targets on held-out questions; the results and the reasons are below.
 
 ## Where the requirement came from
 
@@ -93,6 +93,22 @@ All five run locally with no API calls, so tokens and cost are zero. Every run s
 - **On insurance, hybrid and structured search are tied.** 89.5% vs 88.6% is less than one question apart on 19 answerable test questions.
 - **No system reaches 93%.** The best are 81.7% on FDA (structured) and 89.5% on insurance (hybrid). Of the misses, the structural ones are next: long statute sections that outrank the specific clause, and comparison questions that lose one of the documents they name.
 
+**The answer step (v0.4, unreleased).** Retrieval and answering are now separate pieces, so any retriever can feed any answerer (`structured+evidence`, `hybrid+evidence`, `structured+grounded`). The failure analysis showed insurance questions were lost mainly to a crude rule, not retrieval: the old answer declined whenever the top passage shared under half the question's words, which turned away 15 of 44 insurance questions the documents answer. The deterministic **evidence answerer** replaces it. It declines only when the question names something the collection doesn't hold (a CFR part or section, a standard, a state, a kind of policy), and it cites every passage scoring within 60% of the top one, up to four, quoting them word for word. Every setting was chosen on dev ([experiment log](docs/EXPERIMENTS.md)), then test was run once:
+
+| Held-out (test) | FDA structured | FDA structured+evidence | Insurance structured | Insurance structured+evidence |
+|---|---|---|---|---|
+| Answer accuracy | 21/35 (60.0%) | **24/35 (68.6%)** | 8/23 (34.8%) | **12/23 (52.2%)** |
+| Answerable questions declined | 3 of 30 | 0 of 30 | 8 of 19 | 0 of 19 |
+| Questions to decline that were answered | 3 of 5 | 4 of 5 | 2 of 4 | 4 of 4 |
+| Citation recall | 70.0% | 82.9% | 44.9% | 75.4% |
+| Citation precision | 41.4% | 33.1% | 26.1% | 30.1% |
+| Required facts in the answer | 69.4% | 83.9% | 33.3% | 72.8% |
+
+- **It gains on answerable questions and loses on unanswerable ones.** All eleven gains are answerable questions (ten) or a correct decline (one); all four losses are questions the old rule happened to decline. Its abstention is not reliable: the reference check declines every dev question that names something missing, and 1 of 9 on test, where the questions name nothing missing ("what premium will we pay?"). The dev gain was about twice the test gain.
+- **With the right passages, the answer step is nearly solved.** Given the gold passages plus distractors (a diagnostic, never a result), it answers 31 of 34 FDA and 21 of 21 insurance dev questions. What's left is retrieval vocabulary ("keep" against "retained") and judging whether passages actually answer a question, which is what the model-backed answerer is for.
+- **Adversarial cases:** 18 new questions outside the splits (invented references, missing evidence, conflicting provisions, false premises, renamed terms, instructions in the question). The evidence answerer handles 9; structured search with the old answer handles 6. With an instruction planted in every retrieved passage it doesn't change its answers, but it quotes the planted text to the reader, because it quotes whole passages.
+- **The grounded answerer** (`rdagent/answer/grounded.py`) asks a model for claims, each with a verbatim quote and the passage ids it rests on, and a support level (supported, partial, unsupported, ambiguous, conflicting). Passages are marked as untrusted data. Every claim is checked in code: the quote must be in a cited passage, numbers must match, invented passage ids are dropped, and unsupported claims are removed before anything is shown. It has a call budget, a timeout, one repair call for malformed output and one follow-up search for a stated gap. It runs on Claude through the Anthropic SDK or on a local model through Ollama. It hasn't been run against a model yet, so it has no results.
+
 **How each system works:**
 
 - **Structured search** goes straight to a cited section, routes a question that names a document (a company, "the New York policy") to it, weights headings above body text, adds document vocabulary for plain words from the domain file's synonym list, and keeps one document from crowding out the rest.
@@ -106,8 +122,9 @@ Version history and what changed: [CHANGELOG.md](CHANGELOG.md).
 
 | Piece | Choice |
 |---|---|
-| Agent orchestration | Planned: LangGraph |
-| Model | Planned: Claude, called through the [Secure Agent Platform](https://github.com/mitchellkunar-cmd/secure-agent-platform) gateway (tokenization, OPA policy, audit log), or directly |
+| Pipeline | Built: a retriever and an answerer composed per system (`retriever+answerer`), with an oracle retriever for diagnosis. Planned: LangGraph for multi-step agent flows |
+| Answering | Built: a deterministic evidence answerer (quotes, reference check) and a grounded model-backed answerer (claim-level citations, code-side verification, support levels, bounded retries and budget) |
+| Model | Built, not yet run: a provider interface for Claude (Anthropic SDK) and local models (Ollama). Planned: routing through the [Secure Agent Platform](https://github.com/mitchellkunar-cmd/secure-agent-platform) gateway (tokenization, OPA policy, audit log) |
 | Vector retrieval | Built: local bge-small embeddings held in NumPy. Planned: Postgres with pgvector for larger corpora |
 | Vectorless retrieval | Built: section lookup, document routing and fielded keyword search over the document structure |
 | Hybrid | Built: reciprocal rank fusion, near-duplicate collapsing, optional cross-encoder reranking |
@@ -120,11 +137,13 @@ Version history and what changed: [CHANGELOG.md](CHANGELOG.md).
 corpus/             manifests (sources and hashes), citable passages, the synthetic policy
 domains/            one YAML file per document domain
 evals/              the eval sets, their passage locks, gate thresholds, baselines, audit ledger
-docs/               the eval design and a record of each release
-scripts/            corpus fetcher, reranker comparison
+docs/               the eval design, the experiment log, the improvement plan and report, release notes
+evals/adversarial/  adversarial cases, outside the dev and test splits
+scripts/            corpus fetcher, reranker comparison, experiments, failure analysis, adversarial probes
 src/rdagent/        ingest, domain config, model client, retrieval interface
+src/rdagent/answer/ answerers, model providers, claim verification, reference check
 src/rdagent/evals/  schema, dataset checks, scoring, traces, runner, gate, run comparison, audit ledger, CLI
-src/rdagent/systems/ the five systems under test
+src/rdagent/systems/ the retrievers, the original five systems, and retriever+answerer pipelines
 tests/              unit tests (no API calls)
 ```
 
@@ -137,7 +156,11 @@ python -m rdagent.evals verify                              # check the eval set
 python -m rdagent.evals run --system bm25-baseline --gate   # run the baseline and the regression gate
 python -m rdagent.evals compare results/runs/A results/runs/B  # two runs side by side
 python -m rdagent.evals audit                               # verify the audit ledger
+python -m rdagent.evals run --system structured+evidence --split dev   # the deterministic answerer
+python scripts/adversarial.py structured+evidence           # adversarial cases
 ```
+
+The grounded answerer calls a model, so it costs money or needs a local model. Claude: sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`), then `python -m rdagent.evals run --system structured+grounded --split dev`. Local: install Ollama, pull a model, and run `structured+grounded` with the option `{"model": "ollama/<model>"}` through `scripts/experiment.py`. Every run records tokens and cost per question.
 
 ## License
 

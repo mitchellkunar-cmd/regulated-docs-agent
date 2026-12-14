@@ -26,6 +26,8 @@ PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "none": (0.0, 0.0),
 }
+LOCAL_PREFIX = "local/"  # models served on this machine (e.g. through Ollama): no per-token cost
+STAGES = ("retrieve", "generate", "verify")  # spans timed separately in each question's totals
 
 
 def _id(n: int) -> str:
@@ -88,10 +90,16 @@ class Tracer:
             self._stack.pop()
 
     def record_usage(self, span: Span, model: str, input_tokens: int, output_tokens: int) -> None:
-        if model not in PRICES_PER_MTOK:
+        """Record one model call (or, with model "none", that a step used no model). Local models are
+        named "local/<name>" and cost nothing; any other model must have a listed price."""
+        if model.startswith(LOCAL_PREFIX):
+            price_in, price_out = 0.0, 0.0
+        elif model in PRICES_PER_MTOK:
+            price_in, price_out = PRICES_PER_MTOK[model]
+        else:
             raise KeyError(f"no price for model {model!r}; add it to PRICES_PER_MTOK so cost isn't guessed")
-        price_in, price_out = PRICES_PER_MTOK[model]
         span.set(
+            model_call=model != "none",
             model=model,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
@@ -100,8 +108,14 @@ class Tracer:
 
     def totals(self) -> dict[str, float]:
         root = next((s for s in self.spans if s.parent_span_id is None), None)
+        stage_s = {f"{name}_s": round(sum(s.duration_s for s in self.spans if s.name == name), 6)
+                   for name in STAGES}
         return {
             "latency_s": root.duration_s if root else 0.0,
+            **stage_s,
+            "model_calls": sum(bool(s.attributes.get("model_call")) for s in self.spans),
+            "timeouts": sum(any(e["name"] == "exception" and "Timeout" in e["attributes"].get("type", "")
+                                for e in s.events) for s in self.spans),
             "input_tokens": sum(s.attributes.get("input_tokens", 0) for s in self.spans),
             "output_tokens": sum(s.attributes.get("output_tokens", 0) for s in self.spans),
             "cost_usd": round(sum(s.attributes.get("cost_usd", 0.0) for s in self.spans), 6),

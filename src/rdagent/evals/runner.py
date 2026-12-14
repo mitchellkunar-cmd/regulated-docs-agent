@@ -32,7 +32,7 @@ from rdagent.evals.report import breakdown, markdown_table, summarize
 from rdagent.evals.scoring import error_score, score_case
 from rdagent.evals.system import AnswerSystem
 from rdagent.evals.trace import PRICES_PER_MTOK, Tracer
-from rdagent.ingest import PASSAGES
+from rdagent.ingest import PASSAGES, load_passages
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNS = ROOT / "results" / "runs"
@@ -79,6 +79,7 @@ def run_eval(
 
     rows: list[dict[str, Any]] = []
     traces: list[dict[str, Any]] = []
+    passage_text: dict | None = None  # loaded on first need, to check claims against what they cite
     for case in eval_set.cases:
         tracer = Tracer(case.id)
         status, error, answer = "ok", None, None
@@ -87,7 +88,9 @@ def run_eval(
                 answer = system.answer(case.question, tracer)
         except Exception as exc:  # noqa: BLE001 - any failure is recorded and scored as wrong, never skipped
             status, error = "error", f"{type(exc).__name__}: {exc}"
-        scores = score_case(case, answer) if answer else error_score(case)
+        if answer and answer.claims and passage_text is None:
+            passage_text = load_passages(eval_set.domain, passages_dir)
+        scores = score_case(case, answer, passage_text) if answer else error_score(case)
         rows.append({
             "case_id": case.id,
             "category": case.category.value,
@@ -100,6 +103,9 @@ def run_eval(
             "abstained": answer.abstained if answer else None,
             "citations": [c.passage_id for c in answer.citations] if answer else [],
             "retrieved": [c.passage_id for c in answer.retrieved] if answer else [],
+            "claims": ([{"text": cl.text, "citations": [c.passage_id for c in cl.citations]} for cl in answer.claims]
+                       if answer else []),
+            "support": answer.support if answer else None,
             "gold_citations": [c.passage_id for c in case.gold_citations],
             "scores": scores.to_dict(),
             "totals": tracer.totals(),

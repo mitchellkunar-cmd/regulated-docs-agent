@@ -33,7 +33,8 @@ import numpy as np
 from rdagent.evals.system import Answer
 from rdagent.evals.trace import Tracer
 from rdagent.ingest import PassageRecord
-from rdagent.systems.structured import StructuredRetrieval, _results
+from rdagent.retrieval import Retrieval
+from rdagent.systems.structured import RETRIEVED_DEPTH, StructuredRetrieval, _results
 
 ROOT = Path(__file__).resolve().parents[3]
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
@@ -212,13 +213,16 @@ class VectorRetrieval:
                 "cite": self.s.cite, "min_overlap": self.s.min_overlap, "model": "none",
                 "windows": len(self.index.windows), "libraries": environment()}
 
-    def answer(self, question: str, tracer: Tracer) -> Answer:
+    def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
         with tracer.span("retrieve", strategy="vector", embedding_model=EMBED_MODEL) as span:
             scores = self.index.passage_scores(question)
-            ranked = _order(scores, self.s.passages)[: self.s.k]
+            ranked = _order(scores, self.s.passages)[:RETRIEVED_DEPTH]
             out = [(self.s.passages[i], float(scores[i])) for i in ranked]
             span.set(results=_results(out))
-        return self.s.extractive_answer(question, out, tracer)
+        return Retrieval(out)
+
+    def answer(self, question: str, tracer: Tracer) -> Answer:
+        return self.s.extractive_answer(question, self.retrieval(question, tracer).results, tracer)
 
 
 class HybridRetrieval:
@@ -249,12 +253,15 @@ class HybridRetrieval:
         ranked = dedupe(ranked, self.dups, self.s.passages, routed, self.preferred, self.dedupe_depth)
         return cited, routed, ranked, [float(x) for x in fused]
 
-    def answer(self, question: str, tracer: Tracer) -> Answer:
+    def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
         with tracer.span("retrieve", strategy="hybrid", embedding_model=EMBED_MODEL) as span:
             cited, routed, ranked, scores = self.fused(question)
-            out = self.s.select(ranked, scores, cited, routed)
+            out = self.s.select(ranked, scores, cited, routed, RETRIEVED_DEPTH)
             span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
-        return self.s.extractive_answer(question, out, tracer)
+        return Retrieval(out, cited, routed, self.s.query_terms(question))
+
+    def answer(self, question: str, tracer: Tracer) -> Answer:
+        return self.s.extractive_answer(question, self.retrieval(question, tracer).results, tracer)
 
 
 class HybridRerank(HybridRetrieval):
@@ -270,7 +277,7 @@ class HybridRerank(HybridRetrieval):
     def config(self) -> dict[str, Any]:
         return {**super().config(), "rerank_model": RERANK_MODEL, "candidates": self.candidates}
 
-    def answer(self, question: str, tracer: Tracer) -> Answer:
+    def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
         with tracer.span("retrieve", strategy="hybrid-rerank", embedding_model=EMBED_MODEL,
                          rerank_model=RERANK_MODEL) as span:
             cited, routed, ranked, _ = self.fused(question)
@@ -288,7 +295,7 @@ class HybridRerank(HybridRetrieval):
             reranked = sorted(pool, key=lambda i: (-best[i], self.s.passages[i].passage_id))
             # Passages outside the pool weren't reranked; they keep their fused order behind the pool.
             scores = [best.get(i, float("-inf")) for i in range(len(self.s.passages))]
-            out = self.s.select(reranked + ranked[self.candidates:], scores, cited, routed)
+            out = self.s.select(reranked + ranked[self.candidates:], scores, cited, routed, RETRIEVED_DEPTH)
             span.set(cited_sections=cited, routed_documents=sorted(routed), pairs_scored=len(texts),
                      results=_results(out))
-        return self.s.extractive_answer(question, out, tracer)
+        return Retrieval(out, cited, routed, self.s.query_terms(question))
