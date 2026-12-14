@@ -17,7 +17,7 @@ resume after an interruption. Update the status column as work lands.
 
 ## Status
 
-Updated 2026-12-13. Results for each item are in `docs/EXPERIMENTS.md` (E0 to E5) and the summary in
+Updated 2026-12-14. Results for each item are in `docs/EXPERIMENTS.md` (E0 to E10) and the summary in
 `docs/IMPROVEMENT_REPORT.md`.
 
 | # | Work item | Status |
@@ -32,6 +32,11 @@ Updated 2026-12-13. Results for each item are in `docs/EXPERIMENTS.md` (E0 to E5
 | 8 | Adversarial tests | done for the deterministic systems (E4; `evals/adversarial/`, `scripts/adversarial.py`); model runs wait on item 9 |
 | 9 | Model-backed evaluation runs | blocked: needs approval for API spend or a local model download |
 | 10 | LLM judge calibration against human verdicts | blocked: needs model answers and a human reviewer |
+| 11 | Retrieval engine: inverted-index BM25, top-k selection, persistent indexes, incremental embedding cache | done, rankings identical (E6) |
+| 12 | Selection ablations: dedupe, per-document cap, allocation, neighbors, metadata prefilter | done (E7): not the cause of multi-document losses on dev; boost prefilter available |
+| 13 | Chunking and contextual embeddings; stronger embedding models | in progress (E9) |
+| 14 | Optional PostgreSQL + pgvector backend: versions, provenance, tenants, row-level security, audit | done, exact search equivalent (E8, `docs/STORAGE.md`); approximate search and scale benchmarks in progress |
+| 15 | A cross-encoder relevance score as a sufficiency signal | probed on dev, not adopted (E10) |
 
 ## Open items for Mitch
 

@@ -7,6 +7,9 @@ statistics are realistic but every passage has exact copies), and window vectors
 vectors of the real dimension (the arithmetic doesn't depend on the values). Neither says anything
 about retrieval QUALITY at that size; accuracy is measured only on the real corpus and eval set.
 
+Run one size per process when you want peak memory (`peak_memory_mb` is the process's high-water
+mark, so a second size in the same process reports the larger of the two).
+
 For each size it reports: keyword index build and cached load time, keyword ranking per question,
 vector scoring per question, hybrid fusion per question (near-duplicate collapse off: replicated text
 makes it degenerate), and the memory held by the index and the vectors. With --legacy it also times
@@ -19,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import tempfile
 import time
 from dataclasses import replace
@@ -35,6 +39,9 @@ from rdagent.systems.semantic import rrf
 from rdagent.systems.structured import StructuredRetrieval
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from embedding_benchmark import peak_memory_mb
+
 QUESTIONS = [
     "What does 211.192 require when a batch fails to meet its specifications?",
     "Which firms were cited for inadequate cleaning validation of shared equipment?",
@@ -103,6 +110,7 @@ def run(n: int, legacy: bool, dim: int = 384) -> dict:
         t = time.perf_counter()
         s = StructuredRetrieval(passages, domain, titles)
         res["keyword_build_s"] = time.perf_counter() - t
+        del s
         t = time.perf_counter()
         s = StructuredRetrieval(passages, domain, titles)
         res["keyword_cached_load_s"] = time.perf_counter() - t
@@ -121,7 +129,8 @@ def run(n: int, legacy: bool, dim: int = 384) -> dict:
     rng = np.random.default_rng(0)
     nw = res["windows"]
     vecs = rng.standard_normal((nw, dim), dtype=np.float32)
-    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    for a in range(0, nw, 100_000):  # in chunks: a whole-array norm would need a second copy
+        vecs[a:a + 100_000] /= np.linalg.norm(vecs[a:a + 100_000], axis=1, keepdims=True)
     owner = np.sort(np.concatenate([np.arange(n), rng.integers(0, n, nw - n)]))
     starts = np.flatnonzero(np.r_[True, owner[1:] != owner[:-1]])
     q = vecs[1]
@@ -156,6 +165,7 @@ def run(n: int, legacy: bool, dim: int = 384) -> dict:
         lreps = 1 if n >= 100_000 else 3
         res["legacy_keyword_ms"] = median_time(lambda: [legacy_keyword(s, x) for x in QUESTIONS], lreps) / len(QUESTIONS) * 1e3
         res["legacy_vector_ms"] = median_time(legacy_vector, lreps) * 1e3
+    res["peak_memory_mb"] = peak_memory_mb()
     return res
 
 
@@ -163,7 +173,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("sizes", nargs="*", type=int, default=[10_000, 100_000])
     ap.add_argument("--legacy", action="store_true")
-    ap.add_argument("--json", type=Path)
+    ap.add_argument("--json", type=Path, help="merged into an existing file by section count")
     args = ap.parse_args()
     rows = []
     for n in args.sizes:
@@ -171,7 +181,9 @@ def main() -> None:
         rows.append(r)
         print(json.dumps({k: round(v, 2) if isinstance(v, float) else v for k, v in r.items()}))
     if args.json:
-        args.json.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+        old = json.loads(args.json.read_text(encoding="utf-8")) if args.json.exists() else []
+        merged = {r["sections"]: r for r in old} | {r["sections"]: r for r in rows}
+        args.json.write_text(json.dumps([merged[k] for k in sorted(merged)], indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

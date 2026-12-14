@@ -17,7 +17,8 @@ Models and the embedding cache are described in rdagent/retrieval/embeddings.py.
 
 Experiment switches (all off by default, so the defaults reproduce the released systems exactly):
 `embedder`, `windows` (size, stride, context), `aggregate` (max or top2), `prefilter` (restrict the
-vector ranking, or both rankings, to the documents the question names before fusion), and `dedupe`
+vector ranking, or both rankings, to the documents the question names before fusion; or "boost": put
+the named documents' passages first without dropping the rest), and `dedupe`
 (cross-doc as released, off, same-doc, or applicability: collapse only documents whose metadata says
 they govern the same thing). Selection switches (cap, allocation, neighbors) live on the structured
 retriever, since every retriever's results go through its `select`.
@@ -54,6 +55,7 @@ from rdagent.retrieval.embeddings import (
     version,
 )
 from rdagent.retrieval.embeddings import windows as _windows
+from rdagent.retrieval.glossary import Glossary
 from rdagent.retrieval.ranking import LazyList, ranking
 from rdagent.systems.structured import RETRIEVED_DEPTH, StructuredRetrieval, _results
 
@@ -62,8 +64,9 @@ RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 WINDOW, STRIDE = DEFAULT_WINDOWS.window, DEFAULT_WINDOWS.stride
 
 
-def windows(p: PassageRecord, cfg: WindowConfig = DEFAULT_WINDOWS, context: str = "") -> list[str]:
-    return _windows(p, cfg, context)
+def windows(p: PassageRecord, cfg: WindowConfig = DEFAULT_WINDOWS, context: str = "",
+            glossary: Glossary | None = None) -> list[str]:
+    return _windows(p, cfg, context, glossary)
 
 
 class EmbeddingIndex:
@@ -80,10 +83,11 @@ class EmbeddingIndex:
         self.store = EmbeddingStore(self.spec)
         self.windows: list[str] = []
         owner: list[int] = []
+        glossary = Glossary(passages) if cfg.context.endswith("+defs") else None
         for i, p in enumerate(passages):
             ctx = context_line(cfg, (titles or {}).get(p.doc_id, ""),
                                (meta or {}).get(p.doc_id).to_dict() if meta and p.doc_id in meta else None)
-            for w in windows(p, cfg, ctx):
+            for w in windows(p, cfg, ctx, glossary):
                 self.windows.append(w)
                 owner.append(i)
         self.owner = np.array(owner)
@@ -311,7 +315,7 @@ class HybridRetrieval:
     def __init__(self, structured: StructuredRetrieval, domain: str, preferred: Sequence[str] = (), *,
                  embedder: str = DEFAULT_EMBEDDER, windows: dict | None = None, aggregate: str = "max",
                  dedupe: str = "cross-doc", prefilter: str = "none") -> None:
-        if prefilter not in ("none", "vector", "both"):
+        if prefilter not in ("none", "vector", "both", "boost"):
             raise ValueError(f"unknown prefilter {prefilter!r}")
         self.s = structured
         if prefilter == "both":
@@ -342,6 +346,11 @@ class HybridRetrieval:
         vec_scores = self.index.passage_scores(question)
         if routed and self.prefilter in ("vector", "both"):
             vec_ranked: Sequence[int] = _restrict(vec_scores, self.s, routed)
+        elif routed and self.prefilter == "boost":
+            # Soft version: the named documents' passages first, then everything else, so a document
+            # the question names but routing missed still reaches the fusion.
+            rest = (i for i in ranking(vec_scores, self.s.tie) if self.s.passages[i].doc_id not in routed)
+            vec_ranked = LazyList(chain(_restrict(vec_scores, self.s, routed), rest), len(self.s.passages))
         else:
             vec_ranked = ranking(vec_scores, self.s.tie)
         fused = rrf([kw_ranked, vec_ranked], len(self.s.passages), self.rrf_k, self.depth)

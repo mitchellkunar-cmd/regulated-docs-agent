@@ -249,3 +249,84 @@ def test_rrf_matches_the_loop():
         for rank, i in enumerate(r[:3], start=1):
             expected[i] += 1.0 / (60 + rank)
     assert fused.tolist() == expected.tolist()
+
+
+# ---------- vector prefilter modes ----------
+
+
+class FixedIndex:
+    def __init__(self, scores):
+        self.scores = np.asarray(scores, dtype=np.float32)
+
+    def passage_scores(self, question):
+        return self.scores
+
+
+def hybrid(prefilter, scores):
+    semantic = pytest.importorskip("rdagent.systems.semantic")
+    h = semantic.HybridRetrieval.__new__(semantic.HybridRetrieval)
+    h.s = StructuredRetrieval(PASSAGES, DOMAIN, TITLES, prefilter=prefilter == "both")
+    h.index, h.dups, h.preferred, h.dedupe_mode, h.prefilter = FixedIndex(scores), None, [], "off", prefilter
+    return h
+
+
+@pytest.mark.parametrize("mode", ["none", "vector", "boost", "both"])
+def test_vector_prefilter_modes(mode, monkeypatch):
+    semantic = pytest.importorskip("rdagent.systems.semantic")
+    seen = {}
+    real_rrf = semantic.rrf
+
+    def spy(rankings, n, k, depth):
+        seen["kw"], seen["vec"] = list(rankings[0][:depth]), list(rankings[1][:depth])
+        return real_rrf(rankings, n, k, depth)
+
+    monkeypatch.setattr(semantic, "rrf", spy)
+    # Vector scores favor Zeta's letter; the question names Acme.
+    scores = [0.1, 0.1, 0.3, 0.2, 0.9, 0.0, 0.0]
+    hybrid(mode, scores).fused("What did Acme Widgets fail to investigate?")
+    acme = {2, 3}
+    if mode == "none":
+        assert seen["vec"][0] == 4
+    elif mode == "vector":
+        assert set(seen["vec"]) == acme
+    elif mode == "boost":
+        assert set(seen["vec"][:2]) == acme and seen["vec"][2] == 4 and len(seen["vec"]) == 7
+    else:
+        assert set(seen["vec"]) == acme and set(seen["kw"]) == acme
+
+
+def _rec(pid: str, text: str) -> PassageRecord:
+    doc, sec = pid.split("#")
+    return PassageRecord(pid, doc, "x", sec, "T", text, text_hash(text))
+
+
+def test_glossary_layouts_and_scope():
+    from rdagent.retrieval.glossary import Glossary, parse_definitions
+
+    cfr = ("§ 210.3 Definitions.\n(b) The following definitions of terms apply to this part and to parts 211,"
+           " 225, and 226 of this chapter.\n(1)\nBatch\nmeans a specific quantity of a drug.\n(2)\nStrength\n"
+           "means:\n(i) The concentration of the drug substance.")
+    sfip = "II Definitions\n1.\nAct.\nThe National Flood Insurance Act of 1968.\n2.\nBasement.\nAny area below ground."
+    inline = "Section 2 Definitions\n1. **Covered Property** means the buildings at the premises."
+    assert parse_definitions(cfr) == {"Batch": "a specific quantity of a drug.",
+                                      "Strength": "(i) The concentration of the drug substance."}
+    assert parse_definitions(sfip) == {"Basement": "Any area below ground."}  # "Act" is under 4 characters
+    assert parse_definitions(inline) == {"Covered Property": "the buildings at the premises."}
+    g = Glossary([_rec("21-cfr-210#210.3", cfr), _rec("p#2", inline)])
+    assert sorted(g.terms) == ["21-cfr-210", "21-cfr-211", "21-cfr-225", "21-cfr-226", "p"]
+    user = _rec("21-cfr-211#211.10", "§ 211.10 Records.\nEach batch record shows strength.")
+    assert g.line(user, user.text) == ("Definitions: Batch: a specific quantity of a drug. "
+                                       "Strength: (i) The concentration of the drug substance.")
+    assert g.line(_rec("21-cfr-210#210.3", cfr), cfr) == ""  # the definitions section itself
+    assert g.line(_rec("other#1", "x\nbatch"), "x\nbatch") == ""  # out of scope
+
+
+def test_defs_context_appends_to_each_window():
+    from rdagent.retrieval.glossary import Glossary
+
+    g = Glossary([_rec("p#2", "Section 2 Definitions\n1. **Stock** means raw materials.")])
+    p = _rec("p#5", "Section 5 Loss\n" + " ".join(["word"] * 10 + ["stock"] + ["word"] * 10))
+    out = windows(p, WindowConfig(window=8, stride=8, context="title+defs"), "Policy", g)
+    assert all(w.startswith("Policy\nSection 5 Loss\n") for w in out)
+    assert [w.endswith("Definitions: Stock: raw materials.") for w in out] == [False, True, False]
+    assert windows(p, WindowConfig(window=8, stride=8), "", g) == windows(p, WindowConfig(window=8, stride=8))

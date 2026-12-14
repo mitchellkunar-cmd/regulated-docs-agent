@@ -69,7 +69,7 @@ DEFAULT_EMBEDDER = "bge-small"
 class WindowConfig:
     window: int = 160  # words per window
     stride: int = 120  # words between window starts (window - stride words of overlap)
-    context: str = "heading"  # heading | title | title+meta
+    context: str = "heading"  # heading | title | title+meta, each optionally +defs
 
     def label(self) -> str:
         return f"w{self.window}-s{self.stride}-{self.context}"
@@ -78,23 +78,30 @@ class WindowConfig:
 DEFAULT_WINDOWS = WindowConfig()
 
 
-def windows(p: PassageRecord, cfg: WindowConfig = DEFAULT_WINDOWS, context: str = "") -> list[str]:
+def windows(p: PassageRecord, cfg: WindowConfig = DEFAULT_WINDOWS, context: str = "",
+            glossary=None) -> list[str]:
     """Overlapping word windows, each starting with the passage's heading line (and `context`, a line
     naming the document, when the config asks for it). A section no longer than one window is
-    embedded whole."""
+    embedded whole. With a `+defs` context and a glossary, each window ends with the definitions of
+    the defined terms it uses."""
     heading, _, body = p.text.partition("\n")
     words = body.split()
-    prefix = f"{context}\n" if context and cfg.context != "heading" else ""
+    prefix = f"{context}\n" if context and cfg.context.split("+defs")[0] != "heading" else ""
     if len(words) <= cfg.window:
-        return [prefix + p.text]
-    starts = range(0, len(words) - cfg.window + cfg.stride, cfg.stride)
-    return [f"{prefix}{heading}\n{' '.join(words[i:i + cfg.window])}" for i in starts]
+        out = [prefix + p.text]
+    else:
+        starts = range(0, len(words) - cfg.window + cfg.stride, cfg.stride)
+        out = [f"{prefix}{heading}\n{' '.join(words[i:i + cfg.window])}" for i in starts]
+    if glossary is not None and cfg.context.endswith("+defs"):
+        out = [w + (f"\n{d}" if (d := glossary.line(p, w)) else "") for w in out]
+    return out
 
 
 def context_line(cfg: WindowConfig, title: str, meta: dict | None = None) -> str:
-    if cfg.context == "title":
+    base = cfg.context.split("+defs")[0]
+    if base == "title":
         return title
-    if cfg.context == "title+meta":
+    if base == "title+meta":
         m = meta or {}
         parts = [title] + [str(m[k]) for k in ("doc_type", "jurisdiction", "applies_to", "version") if m.get(k)]
         return " | ".join(parts)

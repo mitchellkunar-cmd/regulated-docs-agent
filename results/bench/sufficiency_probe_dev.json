@@ -1,0 +1,387 @@
+[
+ {
+  "id": "fda-004",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 6.709007263183594,
+  "ce_top1": 6.709007263183594
+ },
+ {
+  "id": "fda-005",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 1.4142295122146606,
+  "ce_top1": 1.4142295122146606
+ },
+ {
+  "id": "fda-006",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": -3.013796329498291,
+  "ce_top1": -7.137391090393066
+ },
+ {
+  "id": "fda-008",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 3.872882843017578,
+  "ce_top1": 3.872882843017578
+ },
+ {
+  "id": "fda-009",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 2.461122989654541,
+  "ce_top1": 2.461122989654541
+ },
+ {
+  "id": "fda-010",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": -2.9937753677368164,
+  "ce_top1": -7.939704418182373
+ },
+ {
+  "id": "fda-012",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 1.6546845436096191,
+  "ce_top1": -0.9867622256278992
+ },
+ {
+  "id": "fda-014",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": -0.44120195508003235,
+  "ce_top1": -0.8376280069351196
+ },
+ {
+  "id": "fda-016",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 7.508673191070557,
+  "ce_top1": 7.508673191070557
+ },
+ {
+  "id": "fda-017",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.049267768859863,
+  "ce_top1": 5.049267768859863
+ },
+ {
+  "id": "fda-018",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 4.109137535095215,
+  "ce_top1": 4.109137535095215
+ },
+ {
+  "id": "fda-019",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 8.23257827758789,
+  "ce_top1": 8.23257827758789
+ },
+ {
+  "id": "fda-022",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.046637535095215,
+  "ce_top1": 5.046637535095215
+ },
+ {
+  "id": "fda-026",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 2.3726487159729004,
+  "ce_top1": 2.3726487159729004
+ },
+ {
+  "id": "fda-027",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.184166431427002,
+  "ce_top1": 5.184166431427002
+ },
+ {
+  "id": "fda-028",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 4.243610382080078,
+  "ce_top1": 4.243610382080078
+ },
+ {
+  "id": "fda-032",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.137395858764648,
+  "ce_top1": 5.137395858764648
+ },
+ {
+  "id": "fda-033",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.271160125732422,
+  "ce_top1": 5.271160125732422
+ },
+ {
+  "id": "fda-038",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 3.7127017974853516,
+  "ce_top1": 1.087920904159546
+ },
+ {
+  "id": "fda-039",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 0.5516459941864014,
+  "ce_top1": -0.9978117346763611
+ },
+ {
+  "id": "fda-040",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 1.9243148565292358,
+  "ce_top1": -6.917778015136719
+ },
+ {
+  "id": "fda-043",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 3.4385218620300293,
+  "ce_top1": 2.242267370223999
+ },
+ {
+  "id": "fda-046",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.91102933883667,
+  "ce_top1": 3.9641244411468506
+ },
+ {
+  "id": "fda-048",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 5.444221019744873,
+  "ce_top1": 5.444221019744873
+ },
+ {
+  "id": "fda-049",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 4.999879837036133,
+  "ce_top1": 0.018178964033722878
+ },
+ {
+  "id": "fda-051",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 6.72419548034668,
+  "ce_top1": 1.72519052028656
+ },
+ {
+  "id": "fda-052",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 7.03964900970459,
+  "ce_top1": 7.03964900970459
+ },
+ {
+  "id": "fda-056",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 1.5514004230499268,
+  "ce_top1": 1.5514004230499268
+ },
+ {
+  "id": "fda-059",
+  "dom": "fda_manufacturing",
+  "answerable": true,
+  "ce_max": 7.603693962097168,
+  "ce_top1": 3.816565990447998
+ },
+ {
+  "id": "fda-060",
+  "dom": "fda_manufacturing",
+  "answerable": false,
+  "ce_max": -1.9762866497039795,
+  "ce_top1": -5.125876426696777
+ },
+ {
+  "id": "fda-061",
+  "dom": "fda_manufacturing",
+  "answerable": false,
+  "ce_max": -4.9198431968688965,
+  "ce_top1": -10.648792266845703
+ },
+ {
+  "id": "fda-062",
+  "dom": "fda_manufacturing",
+  "answerable": false,
+  "ce_max": 5.275150299072266,
+  "ce_top1": 4.744999885559082
+ },
+ {
+  "id": "fda-065",
+  "dom": "fda_manufacturing",
+  "answerable": false,
+  "ce_max": -2.541273593902588,
+  "ce_top1": -4.500301361083984
+ },
+ {
+  "id": "fda-068",
+  "dom": "fda_manufacturing",
+  "answerable": false,
+  "ce_max": -3.849860668182373,
+  "ce_top1": -3.849860668182373
+ },
+ {
+  "id": "ins-002",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 6.347685813903809,
+  "ce_top1": 3.0186080932617188
+ },
+ {
+  "id": "ins-006",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 3.539900302886963,
+  "ce_top1": 3.539900302886963
+ },
+ {
+  "id": "ins-010",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -1.1626282930374146,
+  "ce_top1": -1.1626282930374146
+ },
+ {
+  "id": "ins-011",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 4.030514717102051,
+  "ce_top1": 2.1799631118774414
+ },
+ {
+  "id": "ins-013",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 1.9392569065093994,
+  "ce_top1": -1.2307947874069214
+ },
+ {
+  "id": "ins-014",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -0.6169191598892212,
+  "ce_top1": -3.5057740211486816
+ },
+ {
+  "id": "ins-015",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -5.759178638458252,
+  "ce_top1": -10.185173034667969
+ },
+ {
+  "id": "ins-017",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 1.5182106494903564,
+  "ce_top1": 1.5182106494903564
+ },
+ {
+  "id": "ins-018",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 0.9683181047439575,
+  "ce_top1": 0.9683181047439575
+ },
+ {
+  "id": "ins-020",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -3.0702641010284424,
+  "ce_top1": -4.084153175354004
+ },
+ {
+  "id": "ins-021",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -4.920295238494873,
+  "ce_top1": -4.920295238494873
+ },
+ {
+  "id": "ins-022",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -5.07047700881958,
+  "ce_top1": -8.893993377685547
+ },
+ {
+  "id": "ins-025",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -8.540262222290039,
+  "ce_top1": -8.540262222290039
+ },
+ {
+  "id": "ins-027",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 4.635766983032227,
+  "ce_top1": -4.291876792907715
+ },
+ {
+  "id": "ins-029",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -2.4517388343811035,
+  "ce_top1": -6.9468302726745605
+ },
+ {
+  "id": "ins-032",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": -1.5067452192306519,
+  "ce_top1": -1.5067452192306519
+ },
+ {
+  "id": "ins-033",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 4.18631649017334,
+  "ce_top1": 4.18631649017334
+ },
+ {
+  "id": "ins-035",
+  "dom": "insurance",
+  "answerable": true,
+  "ce_max": 1.1821703910827637,
+  "ce_top1": -0.3508921265602112
+ },
+ {
+  "id": "ins-040",
+  "dom": "insurance",
+  "answerable": false,
+  "ce_max": -9.060604095458984,
+  "ce_top1": -10.717777252197266
+ },
+ {
+  "id": "ins-042",
+  "dom": "insurance",
+  "answerable": false,
+  "ce_max": -0.5308815836906433,
+  "ce_top1": -0.5308815836906433
+ },
+ {
+  "id": "ins-044",
+  "dom": "insurance",
+  "answerable": false,
+  "ce_max": -9.420767784118652,
+  "ce_top1": -10.606338500976562
+ }
+]

@@ -55,10 +55,31 @@ GROUPS: dict[str, list[tuple[str, str, dict]]] = {
         v("dedupe-applicability", "hybrid", dedupe="applicability"),
         v("prefilter-vector", "hybrid", vector_prefilter="vector"),
         v("prefilter-both", "hybrid", vector_prefilter="both"),
+        v("prefilter-boost", "hybrid", vector_prefilter="boost"),
         v("cap-off", "hybrid", max_per_doc=None),
         v("cap-dynamic", "hybrid", max_per_doc="dynamic"),
         v("allocate-2", "hybrid", allocate=2),
         v("neighbors-1", "hybrid", neighbors=1),
+    ],
+    # Embedding models: vector-only isolates embedding quality; hybrid shows the downstream effect.
+    # Same windows (160/120, heading context) for every model. Run incrementally with --only.
+    "embedders": [
+        v("baseline", "vector"),
+        v("bge-small-i", "vector", embedder="bge-small-i"),
+        v("bge-base", "vector", embedder="bge-base"),
+        v("bge-base-i", "vector", embedder="bge-base-i"),
+        v("bge-large", "vector", embedder="bge-large"),
+        v("bge-large-i", "vector", embedder="bge-large-i"),
+        v("e5-large", "vector", embedder="e5-large"),
+    ],
+    "embedders-hybrid": [
+        v("baseline", "hybrid"),
+        v("bge-small-i", "hybrid", embedder="bge-small-i"),
+        v("bge-base", "hybrid", embedder="bge-base"),
+        v("bge-base-i", "hybrid", embedder="bge-base-i"),
+        v("bge-large", "hybrid", embedder="bge-large"),
+        v("bge-large-i", "hybrid", embedder="bge-large-i"),
+        v("e5-large", "hybrid", embedder="e5-large"),
     ],
     # Chunking and contextualization, isolated on vector-only retrieval, then confirmed in hybrid.
     "chunking": [
@@ -71,6 +92,17 @@ GROUPS: dict[str, list[tuple[str, str, dict]]] = {
         v("top2", "vector", aggregate="top2"),
         v("ctx-title", "vector", windows={"context": "title"}),
         v("ctx-title-meta", "vector", windows={"context": "title+meta"}),
+        v("ctx-heading-defs", "vector", windows={"context": "heading+defs"}),
+        v("ctx-title-defs", "vector", windows={"context": "title+defs"}),
+    ],
+    # The vector-only winners, confirmed downstream in hybrid, alone and with the boost prefilter.
+    "chunking-hybrid": [
+        v("baseline", "hybrid"),
+        v("ctx-title", "hybrid", windows={"context": "title"}),
+        v("ctx-title-defs", "hybrid", windows={"context": "title+defs"}),
+        v("w120-s60", "hybrid", windows={"window": 120, "stride": 60}),
+        v("boost", "hybrid", vector_prefilter="boost"),
+        v("ctx-title-boost", "hybrid", windows={"context": "title"}, vector_prefilter="boost"),
     ],
 }
 
@@ -147,7 +179,8 @@ def main() -> None:
             runs.append(f"- {label}: `{name}` {json.dumps(opts) if opts else ''} — run {run_id}")
             print(lines[-1], flush=True)
         text = "\n".join(lines + ["", *runs, ""])
-        (args.out / f"{args.group}__{domain}.md").write_text(text, encoding="utf-8")
+        stem = args.group + (f"__only-{'-'.join(args.only)}" if args.only else "")
+        (args.out / f"{stem}__{domain}.md").write_text(text, encoding="utf-8")
         print(text)
 
 

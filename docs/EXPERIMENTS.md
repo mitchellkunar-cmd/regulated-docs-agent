@@ -202,3 +202,82 @@ setting. Runs `20261213T230230Z-structured+evidence-fda_manufacturing-test-3b9f9
 **Decision.** Keep structured+evidence as the deterministic answerer: it never declines an answerable
 question and quotes only source text. Its abstention is not reliable and is reported as such. The
 reference check is not changed after seeing test.
+
+## E6 (2026-12-14): the retrieval engine rewrite changes no ranking
+
+**Question.** Does the faster engine (inverted-index BM25, partial top-k selection, vectorized
+window-to-section aggregation, n-gram document-name routing, persistent keyword index,
+content-addressed embedding cache) return exactly what the old one did?
+
+**Method.** `scripts/ranking_snapshot.py save` before the change, `check` after: every eval and
+adversarial question (131), every retriever's full ranking and scores.
+
+**Result.** 131 of 131 identical, bit for bit, on two runs. The BM25 scores are computed in the same
+order of floating-point operations as before, and ties break on passage id as before. The old
+whole-corpus embedding cache was adopted by content hash, so nothing was re-embedded.
+
+Speed (synthetic corpus, computation only: real FDA text replicated under new ids, random unit
+vectors; `results/bench/scale_engine.json`):
+
+| Per question | 10k sections, new | 10k, old | 100k sections, new | 100k, old |
+|---|---|---|---|---|
+| Keyword ranking | 0.57 ms | 23.0 ms | 8.9 ms | 1,765 ms |
+| Vector scoring (308k windows at 100k) | 2.5 ms | 7.6 ms | 25.7 ms | 128 ms |
+| Hybrid (both, fused, selected) | 3.9 ms | | 46.1 ms | |
+
+**Decision.** Keep. Performance changes are verified by the snapshot, not by eval scores.
+
+## E7 (2026-12-14): do near-duplicate collapse and the per-document cap cause the multi-document failures?
+
+**Question.** The audit suspected two selection rules: cross-document near-duplicate collapse in
+hybrid, and the three-sections-per-document cap. Each was switched off or changed, alone, on dev.
+Also tried: metadata prefiltering before semantic search, per-document allocation for questions that
+name several documents, and adding neighboring sections. Answerer: evidence (deterministic).
+
+**Result** (`results/experiments/structured__*.md`, `hybrid__*.md`; answers correct of 34 FDA and 21
+insurance; multi-document questions are 4 FDA and 3 insurance, so one question moves that column 12 to 33
+points):
+
+| Variant | Structured FDA | Structured insurance | Hybrid FDA | Hybrid insurance |
+|---|---|---|---|---|
+| Baseline | 28 (R@5 91.4) | 16 (86.1) | 27 (86.2) | 15 (75.9) |
+| Dedupe off / same document only / only for same applicability | | | 27, 27, 27 | 15, 15, 15 |
+| Cap off | 28 (R@10 91.4 to 94.8) | 16 (R@5 83.3) | 27 | 14 (-ins-025) |
+| Cap 2 | 27 (-fda-059) | 16 | | |
+| Dynamic cap (none for one document, split across several) | 28 | 16 | 27 | 14 (-ins-025) |
+| Allocate each named document's top 2 or 3 first | 28 | 16 | 27 | 15 |
+| Neighbors (adjacent sections at half score), 1 / 2 | 28 / 26 | 16 / 16 | 27 | 15 |
+| Hard metadata prefilter to the documents the question names | 27 (-fda-038) | 16 (R@5 80.6) | 26 (-fda-038) | 16 (+ins-032, R@5 87.0) |
+| Boost prefilter (named documents first, the rest after) | | | 27 (R@5 87.9) | 16 (+ins-032, R@5 87.0) |
+
+- **Neither rule is the cause on dev.** Retrieval already finds every gold document in the top 5 for
+  6 of the 7 multi-document dev questions (the seventh, fda-043, has a gold-set issue recorded in E3).
+  The multi-document losses (ins-021, ins-025; fda-040 in hybrid) are lost by the answer step, which
+  cites too few of the retrieved sections.
+- Turning dedupe off changes no answer but drops insurance multi-document citation coverage from 100%
+  to 83.3%: ins-025. The client's form preference (`preferred_documents`) lives inside the dedupe
+  step; without it the RCBAP copy of a clause outranks the general-property copy the question needs.
+  The preference belongs in tenant metadata (which policy forms a tenant holds), not in dedupe.
+- A hard prefilter depends on entity resolution: fda-038 names two firms and only one routes, so the
+  other's letter is filtered out. The boost variant keeps the gain without that failure. It was
+  designed after looking at these two questions, so it is dev-informed; it has not been run on test.
+
+**Decision.** Keep the cap at 3 and cross-document dedupe as defaults; both switches stay available.
+Boost prefilter is the better way to use routing in hybrid. Neither changes the recommended default
+(structured), whose answers no variant improved.
+
+## E8 (2026-12-14): PostgreSQL + pgvector exact search reproduces the in-memory backend
+
+**Question.** With identical vectors, filters, similarity and tie-breaking, does pgvector exact search
+return what NumPy returns?
+
+**Result** (`scripts/pg_equivalence.py`, `results/bench/pg_equivalence.json`; bge-small, 160/120
+windows): 524 of 524 question-and-filter combinations (131 questions; per domain: domain only, half
+the documents, one document type, one jurisdiction) give the same top-100 sections in the same order.
+Largest score difference 1.2e-7 (float32 summation order). The first run differed on 67 of 131
+unfiltered questions because one tenant held both domains; the search filter gained a `domains`
+condition. Latency was not comparable: 80 to 400 ms per query in Docker Desktop on this laptop
+against 0.6 to 20 ms in memory.
+
+**Decision.** The database is a storage and access-control backend, not a quality change.
+Evaluation and CI keep using exact in-memory search.
