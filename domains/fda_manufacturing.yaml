@@ -47,3 +47,9 @@ query_synonyms:
   sop: [written procedures]
   lab: [laboratory]
   repeat offender: [repeat violations]
+# Document metadata (rdagent/metadata.py). applies_to defaults to the document itself, so no two
+# documents are treated as interchangeable evidence. Warning letters take their version and effective
+# date from the issue date in the manifest. Title 21 of the CFR is revised as of April 1 each year.
+metadata_defaults:
+  cfr: {jurisdiction: US (federal), version: 2025 annual edition, effective_from: "2025-04-01"}
+  warning_letter: {jurisdiction: US (federal)}

@@ -18,10 +18,15 @@ so results are deterministic and free.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from typing import Any
+
+import numpy as np
 
 from rdagent.domain import Domain
 from rdagent.evals.schema import Citation
@@ -29,6 +34,8 @@ from rdagent.evals.system import Answer
 from rdagent.evals.trace import Tracer
 from rdagent.ingest import PassageRecord
 from rdagent.retrieval import Retrieval
+from rdagent.retrieval.index import load_or_build_index
+from rdagent.retrieval.ranking import LazyList, ranking, tie_ranks
 from rdagent.systems.bm25 import STOPWORDS
 
 RETRIEVED_DEPTH = 10  # ranked results every system reports, for recall@10 and MRR; answers use the top k
@@ -38,6 +45,13 @@ _SUFFIXES = ("ations", "ation", "ments", "ment", "ings", "ing", "edly", "ies", "
 _CORPORATE = frozenset(
     "inc llc ltd co corp corporation limited company kgaa ag gmbh usa dba d b a the partnership general".split()  # noqa: SIM905
 )
+
+
+# Bump STEMMER_VERSION whenever stem() or terms() changes behavior: it is part of the keyword index's
+# cache key, along with the token pattern, suffixes and stopwords.
+STEMMER_VERSION = 1
+TOKENIZER = "stem-v{}-{}".format(STEMMER_VERSION, hashlib.sha256(
+    json.dumps([_WORD.pattern, list(_SUFFIXES), sorted(STOPWORDS)]).encode("utf-8")).hexdigest()[:12])
 
 
 def stem(word: str) -> str:
@@ -68,8 +82,18 @@ class StructuredRetrieval:
 
     def __init__(self, passages: dict[str, PassageRecord], domain: Domain, doc_titles: dict[str, str], *,
                  k: int = 5, cite: int = 2, k1: float = 1.2, b: float = 0.75, title_weight: int = 3,
-                 heading_weight: int = 2, route_bonus: float = 0.6, max_per_doc: int = 3,
-                 min_overlap: float = 0.5) -> None:
+                 heading_weight: int = 2, route_bonus: float = 0.6, max_per_doc: int | str | None = 3,
+                 min_overlap: float = 0.5, allocate: int = 1, neighbors: int = 0,
+                 prefilter: bool = False) -> None:
+        # Experiment switches (the defaults are the released behavior):
+        #   max_per_doc  an int cap, None for no cap, or "dynamic" (no cap when no document is named;
+        #                an even share of the list per named document when two or more are named)
+        #   allocate     how many of each named document's best passages are placed up front
+        #   neighbors    for the top n results, add the sections just before and after them
+        #   prefilter    rank only the named documents' passages when the question names any
+        if not (max_per_doc is None or max_per_doc == "dynamic" or isinstance(max_per_doc, int)):
+            raise ValueError(f"max_per_doc must be an int, None or 'dynamic', not {max_per_doc!r}")
+        self.allocate, self.neighbors, self.prefilter = allocate, neighbors, prefilter
         self.passages = list(passages.values())
         self.by_id = passages
         self.index = {p.passage_id: i for i, p in enumerate(self.passages)}
@@ -77,24 +101,29 @@ class StructuredRetrieval:
         self.title_weight, self.heading_weight = title_weight, heading_weight
         self.route_bonus, self.max_per_doc, self.min_overlap = route_bonus, max_per_doc, min_overlap
 
-        self.docs = []
-        for p in self.passages:
-            lines = p.text.split("\n", 1)
-            heading, body = lines[0], (lines[1] if len(lines) > 1 else "")
-            tf = Counter(terms(body))
-            for t in terms(f"{p.title} {p.section}"):
-                tf[t] += title_weight
-            for t in terms(heading):
-                tf[t] += heading_weight
-            self.docs.append(tf)
-        self.lengths = [sum(d.values()) for d in self.docs]
-        self.avg_len = sum(self.lengths) / len(self.lengths)
-        df = Counter(t for d in self.docs for t in d)
-        n = len(self.docs)
-        self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+        # Fielded term counts as an inverted index: term -> (passage indices, counts). Scoring a question
+        # touches only the passages that contain its terms, instead of every passage.
+        self.postings, self.lengths = load_or_build_index(self.passages, title_weight, heading_weight,
+                                                          terms, TOKENIZER)
+        self.avg_len = float(self.lengths.sum()) / len(self.lengths)
+        n = len(self.passages)
+        self.idf = {t: math.log(1 + (n - len(ix) + 0.5) / (len(ix) + 0.5)) for t, (ix, _) in self.postings.items()}
+        # The length part of BM25's denominator, per passage, computed in the same order as before.
+        self._norm = self.k1 * ((1 - self.b) + ((self.b * self.lengths) / self.avg_len))
+        self.tie = tie_ranks([p.passage_id for p in self.passages])
+        self.doc_rows: dict[str, np.ndarray] = {}
+        for i, p in enumerate(self.passages):
+            self.doc_rows.setdefault(p.doc_id, []).append(i)  # type: ignore[arg-type]
+        self.doc_rows = {d: np.array(ix) for d, ix in self.doc_rows.items()}
 
         self.sections = {p.section: p.passage_id for p in self.passages if _CITE.fullmatch(p.section or "")}
         self.aliases = self._build_aliases(domain, doc_titles)
+        # Alias phrases as token tuples, so routing looks up the question's n-grams instead of testing
+        # every alias against the question. Same matches: an alias is " w1 w2 " and the question
+        # " ... w1 w2 ... ", so substring containment is contiguous-token containment.
+        self._alias_keys = {tuple(ph.split()): ph for ph in self.aliases if ph.strip()}
+        self._alias_order = {ph: i for i, ph in enumerate(self.aliases)}
+        self._alias_max = max((len(k) for k in self._alias_keys), default=0)
         # Stemmed key phrase -> stemmed terms it adds. Matching on stems means "emptied" finds "empty".
         self.synonym_map = dict(domain.query_synonyms)
         self.synonyms: list[tuple[tuple[str, ...], list[str]]] = []
@@ -113,22 +142,26 @@ class StructuredRetrieval:
         for doc_id, phrases in domain.document_aliases.items():
             for phrase in phrases:
                 aliases[_plain(phrase)].add(doc_id)
-        outside: dict[str, Counter] = defaultdict(Counter)
-        for p in self.passages:
-            for w in set(_plain(p.text).split()):
-                outside[w][p.doc_id] += 1
+        names: list[tuple[str, list[str]]] = []
         for doc_id, title in doc_titles.items():
             if not doc_id.startswith("wl-"):
                 continue
             for name in re.split(r"\bd/b/a\b|\bd\.b\.a\.?|\s-\s", title, flags=re.IGNORECASE):
                 words = [w for w in _plain(name).split() if w not in _CORPORATE]
-                if not words:
-                    continue
-                aliases[" " + " ".join(words) + " "].add(doc_id)
-                first = words[0]
-                elsewhere = sum(c for d, c in outside[first].items() if d != doc_id)
-                if len(first) >= 3 and elsewhere < 3:
-                    aliases[f" {first} "].add(doc_id)
+                if words:
+                    names.append((doc_id, words))
+        # How many passages of each document contain each candidate first word (only those words).
+        firsts = {words[0] for _, words in names}
+        outside: dict[str, Counter] = defaultdict(Counter)
+        for p in self.passages:
+            for w in firsts.intersection(_plain(p.text).split()):
+                outside[w][p.doc_id] += 1
+        for doc_id, words in names:
+            aliases[" " + " ".join(words) + " "].add(doc_id)
+            first = words[0]
+            elsewhere = sum(c for d, c in outside[first].items() if d != doc_id)
+            if len(first) >= 3 and elsewhere < 3:
+                aliases[f" {first} "].add(doc_id)
         return aliases
 
     def route(self, question: str) -> tuple[list[str], set[str], list[str]]:
@@ -138,25 +171,40 @@ class StructuredRetrieval:
             pid = self.sections.get(f"{m.group(1)}.{m.group(2)}")
             if pid and pid not in cited:
                 cited.append(pid)
-        text = _plain(question)
-        phrases = [phrase for phrase in self.aliases if phrase in text]
+        toks = _plain(question).split()
+        found = {self._alias_keys[key] for i in range(len(toks))
+                 for n in range(1, min(self._alias_max, len(toks) - i) + 1)
+                 if (key := tuple(toks[i:i + n])) in self._alias_keys}
+        phrases = sorted(found, key=self._alias_order.__getitem__)
         docs: set[str] = set().union(*(self.aliases[ph] for ph in phrases)) if phrases else set()
         return cited, docs, [ph.strip() for ph in phrases]
 
     # -- scoring ---------------------------------------------------------------------------------
 
-    def _bm25(self, q: list[str], i: int) -> float:
-        d, length, s = self.docs[i], self.lengths[i], 0.0
+    def bm25_scores(self, q: list[str]) -> np.ndarray:
+        """BM25 for every passage, from the postings of the question's terms only. Each term adds
+        idf * f * (k1 + 1) / (f + norm) in the question's term order, the same floating-point
+        operations in the same order as scoring passage by passage, so scores are bit-identical."""
+        s = np.zeros(len(self.passages))
         for t in q:
-            f = d.get(t, 0)
-            if f:
-                s += self.idf[t] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * length / self.avg_len))
+            post = self.postings.get(t)
+            if post is None:
+                continue
+            ix, f = post
+            s[ix] += self.idf[t] * f * (self.k1 + 1) / (f + self._norm[ix])
         return s
+
+    def passage_terms(self, i: int) -> set[str]:
+        """The stemmed terms indexed for one passage (title, section, heading and body)."""
+        p = self.passages[i]
+        heading, _, body = p.text.partition("\n")
+        return set(terms(body)) | set(terms(f"{p.title} {p.section}")) | set(terms(heading))
 
     def config(self) -> dict[str, Any]:
         return {"k": self.k, "cite": self.cite, "k1": self.k1, "b": self.b, "title_weight": self.title_weight,
                 "heading_weight": self.heading_weight, "route_bonus": self.route_bonus,
                 "max_per_doc": self.max_per_doc, "min_overlap": self.min_overlap, "model": "none",
+                "allocate": self.allocate, "neighbors": self.neighbors, "prefilter": self.prefilter,
                 "passages": len(self.passages), "aliases": len(self.aliases),
                 "query_synonyms": self.synonym_map}
 
@@ -178,43 +226,97 @@ class StructuredRetrieval:
                 out += [t for t in added if t not in out]
         return out
 
-    def keyword_ranking(self, question: str) -> tuple[list[str], set[str], list[int], list[float]]:
+    def keyword_ranking(self, question: str) -> tuple[list[str], set[str], LazyList, np.ndarray]:
         """Section lookup, routing and fielded BM25, before diversity: (cited passage ids, routed
         document ids, all passage indices best first, BM25 scores). Other systems reuse this."""
         cited, routed, _ = self.route(question)
         q = self.query_terms(question)
-        scores = [self._bm25(q, i) for i in range(len(self.passages))]
-        top = max(scores) or 1.0
-        ranked = sorted(
-            range(len(self.passages)),
-            key=lambda i: (-(scores[i] + (self.route_bonus * top if self.passages[i].doc_id in routed else 0.0)),
-                           self.passages[i].passage_id),
-        )
+        scores = self.bm25_scores(q)
+        top = float(scores.max()) if len(scores) else 0.0
+        top = top or 1.0
+        key = scores.copy()
+        bonus = self.route_bonus * top
+        for doc in routed:
+            rows = self.doc_rows.get(doc)
+            if rows is not None:
+                key[rows] = scores[rows] + bonus
+        if self.prefilter and routed:
+            rows = np.concatenate([self.doc_rows[d] for d in sorted(routed) if d in self.doc_rows])
+            sub = ranking(key[rows], self.tie[rows])
+            ranked = LazyList((int(rows[i]) for i in sub), len(rows))
+        else:
+            ranked = ranking(key, self.tie)
         return cited, routed, ranked, scores
 
-    def select(self, ranked: list[int], scores: list[float], cited: list[str],
+    def cap(self, routed: set[str], cited: list[str], depth: int) -> int:
+        if self.max_per_doc == "dynamic":
+            return depth if len(routed) < 2 else math.ceil(depth / len(routed))
+        if self.max_per_doc is None:
+            return depth
+        return self.k if len(routed) == 1 and not cited else self.max_per_doc
+
+    def select(self, ranked: Sequence[int], scores: Sequence[float], cited: list[str],
                routed: set[str], depth: int | None = None) -> list[tuple[PassageRecord, float]]:
-        """Pick the top results: cited sections first, then each routed document's best passage, then
-        the rest in order, with no document taking more than max_per_doc places. Returns `depth`
-        results (default k); the selection is greedy, so the first k never depend on depth."""
+        """Pick the top results: cited sections first, then each routed document's best passages
+        (`allocate` of them, taken in turn), then the rest in order, with no document taking more than
+        its cap. Returns `depth` results (default k); the selection is greedy, so the first k never
+        depend on depth."""
         k = depth or self.k
         out: list[tuple[PassageRecord, float]] = [(self.by_id[pid], float("inf")) for pid in cited]
+        have = {p.passage_id for p, _ in out}
         per_doc: Counter = Counter(p.doc_id for p, _ in out)
-        cap = self.k if len(routed) == 1 and not cited else self.max_per_doc
-        for doc in sorted(routed):
-            best = next((i for i in ranked if self.passages[i].doc_id == doc), None)
-            if best is not None and all(p.passage_id != self.passages[best].passage_id for p, _ in out):
-                out.append((self.passages[best], scores[best]))
-                per_doc[doc] += 1
+        cap = self.cap(routed, cited, k)
+        if routed:
+            need = {d: min(self.allocate, len(self.doc_rows.get(d, ()))) for d in routed}
+            best: dict[str, list[int]] = {d: [] for d in routed}
+            if any(need.values()):
+                for i in ranked:
+                    doc = self.passages[i].doc_id
+                    if doc in best and len(best[doc]) < need[doc]:
+                        best[doc].append(i)
+                        if all(len(best[d]) >= need[d] for d in routed):
+                            break
+            for r in range(self.allocate):
+                for doc in sorted(routed):
+                    if r < len(best[doc]) and self.passages[best[doc][r]].passage_id not in have:
+                        i = best[doc][r]
+                        out.append((self.passages[i], float(scores[i])))
+                        have.add(self.passages[i].passage_id)
+                        per_doc[doc] += 1
         for i in ranked:
             if len(out) >= k:
                 break
             p = self.passages[i]
-            if any(p.passage_id == o.passage_id for o, _ in out) or per_doc[p.doc_id] >= cap:
+            if p.passage_id in have or per_doc[p.doc_id] >= cap:
                 continue
-            out.append((p, scores[i]))
+            out.append((p, float(scores[i])))
+            have.add(p.passage_id)
             per_doc[p.doc_id] += 1
+        if self.neighbors:
+            out = self._with_neighbors(out, k)
         return out[:k]
+
+    def _with_neighbors(self, out: list[tuple[PassageRecord, float]], k: int) -> list[tuple[PassageRecord, float]]:
+        """Insert the sections just before and after each of the top `neighbors` results, right behind
+        it, scored at half its score (so they rank below it and the evidence answerer doesn't cite them
+        by default). Neighbors are adjacent passages of the same document, in document order."""
+        finite = [s for _, s in out if s not in (float("inf"), float("-inf"))]
+        fallback = max(finite) if finite else 0.0
+        have = {p.passage_id for p, _ in out}
+        result: list[tuple[PassageRecord, float]] = []
+        for pos, (p, s) in enumerate(out):
+            result.append((p, s))
+            if pos >= self.neighbors:
+                continue
+            i = self.index[p.passage_id]
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(self.passages):
+                    q = self.passages[j]
+                    if q.doc_id == p.doc_id and q.passage_id not in have:
+                        base = s if s not in (float("inf"), float("-inf")) else fallback
+                        result.append((q, 0.5 * base))
+                        have.add(q.passage_id)
+        return result[:k]
 
     def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
         q = self.query_terms(question)
@@ -232,7 +334,7 @@ class StructuredRetrieval:
         """Quote the top passages, or abstain when the best one shares too few of the question's words."""
         with tracer.span("generate", strategy="extractive", model="none") as span:
             q = set(terms(question))
-            top_terms = set(self.docs[self.index[results[0][0].passage_id]]) if results else set()
+            top_terms = self.passage_terms(self.index[results[0][0].passage_id]) if results else set()
             overlap = len(q & top_terms) / len(q) if q else 0.0
             cited_directly = bool(results) and results[0][1] == float("inf")
             abstained = not cited_directly and overlap < self.min_overlap

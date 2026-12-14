@@ -89,3 +89,58 @@ def test_two_passages_of_one_document_are_never_merged():
     assert set(dups.of(0)) == {1, 2}
     kept = semantic.dedupe([0, 1, 2], dups, docs, routed=set())
     assert kept[0] == 0 and len(kept) == 2 and kept[1] in (1, 2)
+
+
+# ---------- dedupe modes and metadata ----------
+
+def test_dedupe_modes_decide_which_pairs_merge():
+    from rdagent.metadata import DocumentMeta
+
+    meta = {
+        "dwelling": DocumentMeta("dwelling", "Dwelling", "policy", "US", "homes", "2025"),
+        "general": DocumentMeta("general", "General", "policy", "US", "businesses", "2025"),
+        "rcbap": DocumentMeta("rcbap", "RCBAP", "policy", "US", "homes", "2025"),
+        "ny": DocumentMeta("ny", "NY", "statute"), "ca": DocumentMeta("ca", "CA", "statute"),
+    }
+    same_scope = semantic.NearDuplicates(PASSAGES, pair=semantic.pair_rule("applicability", PASSAGES, meta))
+    assert set(same_scope.of(0)) == {3}  # dwelling and rcbap both govern "homes"; general differs
+    same_doc = semantic.NearDuplicates(PASSAGES, pair=semantic.pair_rule("same-doc", PASSAGES))
+    assert same_doc.pairs() == 0  # no document repeats itself here
+    with pytest.raises(ValueError):
+        semantic.pair_rule("applicability", PASSAGES)  # needs metadata
+    with pytest.raises(ValueError):
+        semantic.pair_rule("sideways", PASSAGES)
+
+
+def test_same_document_duplicates_merge_without_the_one_per_document_rule():
+    a = words("a", 100)
+    docs = [p("A#1", a), p("A#2", a + " tail"), p("B#1", words("b", 100))]
+    dups = semantic.NearDuplicates(docs, pair=semantic.pair_rule("same-doc", docs))
+    assert semantic.dedupe([1, 0, 2], dups, docs, routed=set(), one_per_doc=False) == [1, 2]
+
+
+def test_lazy_dedupe_gives_the_same_order():
+    dups = semantic.NearDuplicates(PASSAGES)
+    order = [3, 0, 2, 1, 4, 5]
+    lazy = semantic.dedupe(order, dups, PASSAGES, routed=set(), depth=3, lazy=True)
+    assert list(lazy) == semantic.dedupe(order, dups, PASSAGES, routed=set(), depth=3)
+
+
+def test_metadata_defaults_and_applicability():
+    from rdagent.domain import DocumentType, Domain
+    from rdagent.metadata import build_metadata
+
+    domain = Domain(id="d", name="d", engagement="e", abstain_message="no",
+                    document_types=[DocumentType(id="x", description="x", section_pattern="x")],
+                    metadata_defaults={"policy": {"jurisdiction": "US", "version": "2025", "effective_from": "2025-10-01"}},
+                    document_metadata={"a": {"applies_to": "homes", "access_groups": ["claims"]}})
+    manifest = {"documents": [
+        {"doc_id": "a", "doc_type": "policy", "title": "A", "url": "u", "sha256": "s"},
+        {"doc_id": "b", "doc_type": "policy", "title": "B"},
+        {"doc_id": "wl", "doc_type": "letter", "title": "L", "issued": "12/09/2025"},
+    ]}
+    m = build_metadata(manifest, domain)
+    assert m["a"].applicability() == ("US", "homes", "2025") and m["a"].access_groups == ("claims",)
+    assert m["b"].applies_to == "b"  # defaults to the document itself: never interchangeable by default
+    assert m["wl"].effective_from == "2025-12-09" and m["wl"].version == "issued 2025-12-09"
+    assert m["a"].effective_from == "2025-10-01" and m["a"].source_sha256 == "s"

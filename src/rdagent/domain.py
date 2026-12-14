@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, field_validator
@@ -43,6 +44,10 @@ class Domain(BaseModel):
     # that kind ("our workers' compensation policy") must match a title or alias, or it names a
     # document the collection doesn't hold.
     document_kinds: list[str] = []
+    # Document metadata (rdagent/metadata.py): defaults per document type, then per-document values.
+    # Keys: jurisdiction, applies_to, version, effective_from, tenant, access_groups.
+    metadata_defaults: dict[str, dict[str, Any]] = {}
+    document_metadata: dict[str, dict[str, Any]] = {}
 
     def document_type(self, type_id: str) -> DocumentType:
         for dt in self.document_types:

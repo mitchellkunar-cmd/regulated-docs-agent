@@ -64,3 +64,17 @@ query_synonyms:
 # Scope, for declining questions about documents the collection doesn't hold.
 covered_jurisdictions: [New York, California]
 document_kinds: [policy, policies]
+# Document metadata (rdagent/metadata.py). applies_to says whom a document governs: the three flood
+# policy forms share most of their wording but cover different insureds, and the New York and
+# California fire policies are different states' law, so none of them is interchangeable evidence.
+# Title 44 of the CFR is revised as of October 1 each year.
+metadata_defaults:
+  regulation: {jurisdiction: US (federal), applies_to: National Flood Insurance Program, version: 2025 annual edition, effective_from: "2025-10-01"}
+  policy: {jurisdiction: US (federal), version: 2025 annual edition, effective_from: "2025-10-01"}
+document_metadata:
+  sfip-dwelling: {applies_to: residential dwellings (Dwelling Form)}
+  sfip-general-property: {applies_to: non-residential and multifamily buildings (General Property Form)}
+  sfip-rcbap: {applies_to: residential condominium associations (RCBAP)}
+  ny-fire-policy: {jurisdiction: New York, applies_to: fire policies issued in New York, version: N.Y. Ins. Law 3404}
+  ca-fire-policy: {jurisdiction: California, applies_to: fire policies issued in California, version: Cal. Ins. Code 2071}
+  synthetic-package-policy: {applies_to: synthetic commercial package insured, version: synthetic}

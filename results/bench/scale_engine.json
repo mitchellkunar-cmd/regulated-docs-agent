@@ -1,0 +1,34 @@
+[
+  {
+    "sections": 10000,
+    "windows": 30793,
+    "dim": 384,
+    "keyword_build_s": 6.264887199999066,
+    "keyword_cached_load_s": 1.4546700000064448,
+    "keyword_index_mb": 20.345456,
+    "keyword_index_file_mb": 20.781352,
+    "keyword_ms": 0.5688000019290484,
+    "vectors_mb": 47.298048,
+    "vector_ms": 2.5052999844774604,
+    "matmul_only_ms": 1.5619000187143683,
+    "hybrid_ms": 3.9416000072378665,
+    "legacy_keyword_ms": 23.00680000189459,
+    "legacy_vector_ms": 7.574599992949516
+  },
+  {
+    "sections": 100000,
+    "windows": 307928,
+    "dim": 384,
+    "keyword_build_s": 70.27246619999642,
+    "keyword_cached_load_s": 14.316117799986387,
+    "keyword_index_mb": 204.072144,
+    "keyword_index_file_mb": 205.22804,
+    "keyword_ms": 8.939749997807667,
+    "vectors_mb": 472.977408,
+    "vector_ms": 25.73540000594221,
+    "matmul_only_ms": 23.252599989064038,
+    "hybrid_ms": 46.08189998543821,
+    "legacy_keyword_ms": 1764.8560500019812,
+    "legacy_vector_ms": 128.41440000920556
+  }
+]

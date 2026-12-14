@@ -4,7 +4,7 @@ Three systems, each built on the one before:
 
 - `vector`: passages are split into overlapping windows of about 160 words, each window carrying
   its passage's heading so it keeps its context. A question is embedded and each passage scores the
-  best cosine similarity of any of its windows.
+  best cosine similarity of any of its windows (the window is the child, the section the parent).
 - `hybrid`: the structured keyword ranking and the vector ranking are merged with reciprocal rank
   fusion (each list contributes 1 / (60 + rank)). Near-duplicate passages from different documents
   are then collapsed to one copy, and section lookup, document routing and the per-document cap
@@ -13,19 +13,23 @@ Three systems, each built on the one before:
   question and the passage together, and reordered.
 
 Models run locally on CPU through fastembed (ONNX), so there is no API key and no per-query cost.
-The models download once to RDA_MODEL_CACHE (default ~/.cache/rdagent/models). Window embeddings
-are cached under .cache/embeddings, keyed by the model, the fastembed version and the exact window
-texts, so a changed corpus, window size or library version is re-embedded.
+Models and the embedding cache are described in rdagent/retrieval/embeddings.py.
+
+Experiment switches (all off by default, so the defaults reproduce the released systems exactly):
+`embedder`, `windows` (size, stride, context), `aggregate` (max or top2), `prefilter` (restrict the
+vector ranking, or both rankings, to the documents the question names before fusion), and `dedupe`
+(cross-doc as released, off, same-doc, or applicability: collapse only documents whose metadata says
+they govern the same thing). Selection switches (cap, allocation, neighbors) live on the structured
+retriever, since every retriever's results go through its `select`.
 """
 
 from __future__ import annotations
 
-import hashlib
-import os
 import re
+import time
 from collections import defaultdict
-from importlib import metadata
-from pathlib import Path
+from collections.abc import Callable, Sequence
+from itertools import chain, islice
 from typing import Any
 
 import numpy as np
@@ -34,73 +38,103 @@ from rdagent.evals.system import Answer
 from rdagent.evals.trace import Tracer
 from rdagent.ingest import PassageRecord
 from rdagent.retrieval import Retrieval
+from rdagent.retrieval.embeddings import (
+    DEFAULT_EMBEDDER,
+    DEFAULT_WINDOWS,
+    EMBEDDERS,
+    ROOT,
+    Embedder,
+    EmbedderSpec,
+    EmbeddingStore,
+    WindowConfig,
+    context_line,
+    describe,
+    model_cache,
+    text_key,
+    version,
+)
+from rdagent.retrieval.embeddings import windows as _windows
+from rdagent.retrieval.ranking import LazyList, ranking
 from rdagent.systems.structured import RETRIEVED_DEPTH, StructuredRetrieval, _results
 
-ROOT = Path(__file__).resolve().parents[3]
-EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+EMBED_MODEL = EMBEDDERS[DEFAULT_EMBEDDER].model
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
-WINDOW, STRIDE = 160, 120
+WINDOW, STRIDE = DEFAULT_WINDOWS.window, DEFAULT_WINDOWS.stride
 
 
-def model_cache() -> str:
-    return os.environ.get("RDA_MODEL_CACHE", str(Path.home() / ".cache" / "rdagent" / "models"))
-
-
-def _version(package: str) -> str:
-    try:
-        return metadata.version(package)
-    except metadata.PackageNotFoundError:
-        return "not installed"
-
-
-def windows(p: PassageRecord) -> list[str]:
-    """Overlapping word windows, each prefixed with the passage's heading line."""
-    heading, _, body = p.text.partition("\n")
-    words = body.split()
-    if len(words) <= WINDOW:
-        return [p.text]
-    return [f"{heading}\n{' '.join(words[i:i + WINDOW])}" for i in range(0, len(words) - WINDOW + STRIDE, STRIDE)]
+def windows(p: PassageRecord, cfg: WindowConfig = DEFAULT_WINDOWS, context: str = "") -> list[str]:
+    return _windows(p, cfg, context)
 
 
 class EmbeddingIndex:
     """Window embeddings for every passage, with the window-to-passage mapping."""
 
-    def __init__(self, passages: list[PassageRecord], domain: str) -> None:
-        from fastembed import TextEmbedding
-
-        self.model = TextEmbedding(EMBED_MODEL, cache_dir=model_cache())
+    def __init__(self, passages: list[PassageRecord], domain: str, spec: EmbedderSpec | None = None,
+                 cfg: WindowConfig = DEFAULT_WINDOWS, titles: dict[str, str] | None = None,
+                 meta: dict | None = None, aggregate: str = "max") -> None:
+        self.spec = spec or EMBEDDERS[DEFAULT_EMBEDDER]
+        self.cfg, self.aggregate = cfg, aggregate
+        if aggregate not in ("max", "top2"):
+            raise ValueError(f"unknown aggregate {aggregate!r}")
+        self.embedder = Embedder(self.spec)
+        self.store = EmbeddingStore(self.spec)
         self.windows: list[str] = []
         owner: list[int] = []
         for i, p in enumerate(passages):
-            for w in windows(p):
+            ctx = context_line(cfg, (titles or {}).get(p.doc_id, ""),
+                               (meta or {}).get(p.doc_id).to_dict() if meta and p.doc_id in meta else None)
+            for w in windows(p, cfg, ctx):
                 self.windows.append(w)
                 owner.append(i)
         self.owner = np.array(owner)
         self.n_passages = len(passages)
-        key = "\x00".join([EMBED_MODEL, _version("fastembed"), *self.windows])
+        # Windows are produced passage by passage, so each passage's windows are one contiguous run.
+        self.starts = np.flatnonzero(np.r_[True, self.owner[1:] != self.owner[:-1]])
+        if len(self.starts) != self.n_passages:
+            raise ValueError("every passage must have at least one window")
+        self._import_legacy(domain)
+        t = time.perf_counter()
+        self.vectors = self.store.get(self.windows, self.embedder)
+        self.embedded = self.store.embedded_last
+        self.embed_seconds = time.perf_counter() - t
+        _ = self.embedder.model  # load now, so the first question's latency isn't the model load
+
+    def _import_legacy(self, domain: str) -> None:
+        """Adopt vectors from the earlier whole-corpus cache file, if it matches these exact windows,
+        so upgrading doesn't re-embed (or change) anything."""
+        if self.spec.key != DEFAULT_EMBEDDER or all(text_key(w) in self.store.row for w in self.windows):
+            return
+        import hashlib
+
+        key = "\x00".join([self.spec.model, version("fastembed"), *self.windows])
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
-        cache = ROOT / ".cache" / "embeddings" / f"{domain}-{EMBED_MODEL.replace('/', '_')}-{digest}.npy"
-        if cache.exists():
-            self.vectors = np.load(cache)
-        else:
-            self.vectors = _normalize(np.array(list(self.model.embed(self.windows, batch_size=64)), dtype=np.float32))
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            tmp = cache.with_name(cache.name + ".tmp.npy")
-            np.save(tmp, self.vectors)
-            os.replace(tmp, cache)  # a run interrupted mid-write never leaves a half-written cache behind
-        if self.vectors.shape[0] != len(self.windows):
-            raise ValueError(f"{cache.name} holds {self.vectors.shape[0]} vectors for {len(self.windows)} windows")
+        path = ROOT / ".cache" / "embeddings" / f"{domain}-{self.spec.model.replace('/', '_')}-{digest}.npy"
+        if path.exists():
+            vectors = np.load(path)
+            if vectors.shape[0] == len(self.windows):
+                self.store.add(self.windows, vectors)
+
+    def window_sims(self, question: str) -> np.ndarray:
+        return self.vectors @ self.embedder.query(question)
 
     def passage_scores(self, question: str) -> np.ndarray:
-        q = _normalize(np.array(list(self.model.query_embed([question])), dtype=np.float32))[0]
-        sims = self.vectors @ q
-        best = np.full(self.n_passages, -1.0, dtype=np.float32)
-        np.maximum.at(best, self.owner, sims)
-        return best
+        sims = self.window_sims(question)
+        if self.aggregate == "max":
+            # Same values as np.maximum.at over a -1 start, in one vectorized pass.
+            return np.maximum(np.maximum.reduceat(sims, self.starts), np.float32(-1.0))
+        # top2: the mean of a passage's two best windows (its best, if it has one window), rewarding
+        # sections that match in more than one place.
+        order = np.lexsort((-sims, self.owner))
+        ranked = sims[order]
+        first = ranked[self.starts]
+        counts = np.diff(np.r_[self.starts, len(sims)])
+        second = np.where(counts > 1, ranked[np.minimum(self.starts + 1, len(sims) - 1)], first)
+        return ((first + second) / 2).astype(np.float32)
 
-
-def _normalize(m: np.ndarray) -> np.ndarray:
-    return m / np.clip(np.linalg.norm(m, axis=1, keepdims=True), 1e-12, None)
+    def info(self) -> dict[str, Any]:
+        return {**describe(self.spec, self.cfg), "aggregate": self.aggregate, "windows_n": len(self.windows),
+                "vector_bytes": int(self.vectors.nbytes), "embedded_now": self.embedded,
+                "embed_seconds": round(self.embed_seconds, 2)}
 
 
 # -- near-duplicates ------------------------------------------------------------------------------
@@ -108,6 +142,7 @@ def _normalize(m: np.ndarray) -> np.ndarray:
 SHINGLE = 5  # words per phrase
 DUPLICATE_JACCARD = 0.8  # share of distinct 5-word phrases two passages must have in common
 COMMON_PHRASE = 40  # phrases in more passages than this are boilerplate and don't nominate pairs
+DEDUPE_MODES = ("cross-doc", "off", "same-doc", "applicability")
 
 
 def _phrases(p: PassageRecord) -> set[str]:
@@ -115,9 +150,28 @@ def _phrases(p: PassageRecord) -> set[str]:
     return {" ".join(words[i:i + SHINGLE]) for i in range(max(1, len(words) - SHINGLE + 1))}
 
 
+def pair_rule(mode: str, passages: list[PassageRecord], meta: dict | None = None) -> Callable[[int, int], bool]:
+    """Which pairs of passages may be merged as duplicates, per dedupe mode."""
+    if mode == "cross-doc":
+        return lambda a, b: passages[a].doc_id != passages[b].doc_id
+    if mode == "same-doc":
+        return lambda a, b: passages[a].doc_id == passages[b].doc_id
+    if mode == "applicability":
+        if not meta:
+            raise ValueError("applicability dedupe needs document metadata")
+
+        def same_scope(a: int, b: int) -> bool:
+            da, db = passages[a].doc_id, passages[b].doc_id
+            return da != db and meta[da].applicability() == meta[db].applicability()
+
+        return same_scope
+    raise ValueError(f"unknown dedupe mode {mode!r}; known: {DEDUPE_MODES}")
+
+
 class NearDuplicates:
-    """Pairs of passages from different documents whose text is nearly the same: the same clause in
-    several versions of a policy form, or the same boilerplate paragraph in several letters.
+    """Pairs of passages whose text is nearly the same: the same clause in several versions of a
+    policy form, or the same boilerplate paragraph in several letters. Which pairs count is set by
+    `pair` (by default: passages of different documents, as released).
 
     Measured on the text itself (Jaccard similarity of 5-word phrases), not on embeddings, because
     embeddings also rate passages that merely sound alike as close: two different firms' violations
@@ -125,8 +179,10 @@ class NearDuplicates:
     deadlines (those share 60-70% of their phrases and stay separate).
     """
 
-    def __init__(self, passages: list[PassageRecord], threshold: float = DUPLICATE_JACCARD) -> None:
+    def __init__(self, passages: list[PassageRecord], threshold: float = DUPLICATE_JACCARD,
+                 pair: Callable[[int, int], bool] | None = None) -> None:
         self.threshold = threshold
+        pair = pair or pair_rule("cross-doc", passages)
         phrases = [_phrases(p) for p in passages]
         postings: dict[str, list[int]] = defaultdict(list)
         for i, ph in enumerate(phrases):
@@ -138,7 +194,7 @@ class NearDuplicates:
                 continue
             for a in range(len(ids)):
                 for b in range(a + 1, len(ids)):
-                    if passages[ids[a]].doc_id != passages[ids[b]].doc_id:
+                    if pair(ids[a], ids[b]):
                         candidates.add((ids[a], ids[b]))
         self.similarity: dict[int, dict[int, float]] = defaultdict(dict)
         for a, b in sorted(candidates):
@@ -149,15 +205,19 @@ class NearDuplicates:
     def of(self, i: int) -> dict[int, float]:
         return self.similarity.get(i, {})
 
+    def pairs(self) -> int:
+        return sum(len(v) for v in self.similarity.values()) // 2
 
-def dedupe(ranked: list[int], dups: NearDuplicates, passages: list[PassageRecord], routed: set[str],
-           preferred: list[str] = (), depth: int = 50) -> list[int]:
-    """Collapse each passage and its near-duplicates in other documents to one copy, placed where the
-    best-ranked copy was. The copy kept is, in order: one from a document the question named, one from
-    a document the domain marks as preferred, or the best-ranked one. A group takes at most one
-    passage per document, so two different passages of one document are never merged with each other.
-    Only the top `depth` are examined; the rest keep their order."""
-    head, tail = ranked[:depth], ranked[depth:]
+
+def dedupe(ranked: Sequence[int], dups: NearDuplicates, passages: list[PassageRecord], routed: set[str],
+           preferred: Sequence[str] = (), depth: int = 50, one_per_doc: bool = True,
+           lazy: bool = False) -> list[int] | LazyList:
+    """Collapse each passage and its near-duplicates to one copy, placed where the best-ranked copy
+    was. The copy kept is, in order: one from a document the question named, one from a document the
+    domain marks as preferred, or the best-ranked one. With `one_per_doc` (cross-document modes) a group
+    takes at most one passage per document, so two different passages of one document are never
+    merged with each other. Only the top `depth` are examined; the rest keep their order."""
+    head = list(ranked[:depth])
     rank = {i: r for r, i in enumerate(head)}
     out: list[int] = []
     used: set[int] = set()
@@ -168,7 +228,7 @@ def dedupe(ranked: list[int], dups: NearDuplicates, passages: list[PassageRecord
         taken = {passages[i].doc_id}
         # Most similar first, so each other document contributes its closest copy.
         for j, _ in sorted(dups.of(i).items(), key=lambda kv: (-kv[1], passages[kv[0]].passage_id)):
-            if j in rank and j not in used and passages[j].doc_id not in taken:
+            if j in rank and j not in used and (not one_per_doc or passages[j].doc_id not in taken):
                 group.append(j)
                 taken.add(passages[j].doc_id)
         used.update(group)
@@ -178,45 +238,62 @@ def dedupe(ranked: list[int], dups: NearDuplicates, passages: list[PassageRecord
             return (0 if doc in routed else 1, 0 if doc in preferred else 1, rank[j])
 
         out.append(min(group, key=preference))
-    return out + [i for i in tail if i not in used]
+    tail = (i for i in islice(iter(ranked), depth, None) if i not in used)
+    if lazy:
+        return LazyList(chain(out, tail))
+    return out + list(tail)
 
 
-def _order(scores: np.ndarray, passages: list[PassageRecord]) -> list[int]:
-    """Indices best first; ties broken by passage id so runs are repeatable."""
-    return sorted(range(len(passages)), key=lambda i: (-float(scores[i]), passages[i].passage_id))
-
-
-def rrf(rankings: list[list[int]], n: int, k: int, depth: int) -> np.ndarray:
+def rrf(rankings: list[Sequence[int]], n: int, k: int, depth: int) -> np.ndarray:
     """Reciprocal rank fusion: each ranking adds 1 / (k + rank) for its top `depth` entries (rank from 1)."""
     fused = np.zeros(n)
-    for ranking in rankings:
-        for rank, i in enumerate(ranking[:depth], start=1):
-            fused[i] += 1.0 / (k + rank)
+    for r in rankings:
+        top = np.asarray(list(r[:depth]), dtype=np.int64)
+        fused[top] += 1.0 / (k + np.arange(1, len(top) + 1))
     return fused
 
 
 def environment() -> dict[str, str]:
-    return {"fastembed": _version("fastembed"), "onnxruntime": _version("onnxruntime"), "numpy": _version("numpy")}
+    return {"fastembed": version("fastembed"), "onnxruntime": version("onnxruntime"), "numpy": version("numpy")}
+
+
+def _restrict(scores: np.ndarray, s: StructuredRetrieval, routed: set[str]) -> LazyList:
+    """A ranking of only the routed documents' passages (best first, same tie-break)."""
+    rows = np.concatenate([s.doc_rows[d] for d in sorted(routed) if d in s.doc_rows])
+    sub = ranking(scores[rows], s.tie[rows])
+    return LazyList((int(rows[i]) for i in sub), len(rows))
 
 
 # -- systems --------------------------------------------------------------------------------------
 
+def _index(structured: StructuredRetrieval, domain: str, embedder: str, windows_cfg: dict | None,
+           aggregate: str) -> EmbeddingIndex:
+    from rdagent.metadata import load_metadata
+
+    cfg = WindowConfig(**windows_cfg) if windows_cfg else DEFAULT_WINDOWS
+    meta = load_metadata(domain) if cfg.context != "heading" else None
+    titles = {d: m.title for d, m in meta.items()} if meta else None
+    return EmbeddingIndex(structured.passages, domain, EMBEDDERS[embedder], cfg, titles, meta, aggregate)
+
+
 class VectorRetrieval:
     name = "vector"
 
-    def __init__(self, structured: StructuredRetrieval, domain: str) -> None:
+    def __init__(self, structured: StructuredRetrieval, domain: str, embedder: str = DEFAULT_EMBEDDER,
+                 windows: dict | None = None, aggregate: str = "max") -> None:
         self.s = structured
-        self.index = EmbeddingIndex(structured.passages, domain)
+        self.index = _index(structured, domain, embedder, windows, aggregate)
 
     def config(self) -> dict[str, Any]:
-        return {"embedding_model": EMBED_MODEL, "window": WINDOW, "stride": STRIDE, "k": self.s.k,
-                "cite": self.s.cite, "min_overlap": self.s.min_overlap, "model": "none",
-                "windows": len(self.index.windows), "libraries": environment()}
+        return {"embedding_model": self.index.spec.model, "window": self.index.cfg.window,
+                "stride": self.index.cfg.stride, "k": self.s.k, "cite": self.s.cite,
+                "min_overlap": self.s.min_overlap, "model": "none", "windows": len(self.index.windows),
+                "embedding": self.index.info(), "libraries": environment()}
 
     def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
-        with tracer.span("retrieve", strategy="vector", embedding_model=EMBED_MODEL) as span:
+        with tracer.span("retrieve", strategy="vector", embedding_model=self.index.spec.model) as span:
             scores = self.index.passage_scores(question)
-            ranked = _order(scores, self.s.passages)[:RETRIEVED_DEPTH]
+            ranked = ranking(scores, self.s.tie)[:RETRIEVED_DEPTH]
             out = [(self.s.passages[i], float(scores[i])) for i in ranked]
             span.set(results=_results(out))
         return Retrieval(out)
@@ -231,30 +308,51 @@ class HybridRetrieval:
     depth = 100  # how far down each list counts toward the fused score
     dedupe_depth = 50  # how far down the fused ranking near-duplicates are collapsed
 
-    def __init__(self, structured: StructuredRetrieval, domain: str, preferred: list[str] = ()) -> None:
+    def __init__(self, structured: StructuredRetrieval, domain: str, preferred: Sequence[str] = (), *,
+                 embedder: str = DEFAULT_EMBEDDER, windows: dict | None = None, aggregate: str = "max",
+                 dedupe: str = "cross-doc", prefilter: str = "none") -> None:
+        if prefilter not in ("none", "vector", "both"):
+            raise ValueError(f"unknown prefilter {prefilter!r}")
         self.s = structured
-        self.index = EmbeddingIndex(structured.passages, domain)
-        self.dups = NearDuplicates(structured.passages)
+        if prefilter == "both":
+            structured.prefilter = True  # the keyword ranking then holds only the named documents
+        self.index = _index(structured, domain, embedder, windows, aggregate)
+        self.dedupe_mode, self.prefilter = dedupe, prefilter
+        meta = None
+        if dedupe == "applicability":
+            from rdagent.metadata import load_metadata
+
+            meta = load_metadata(domain)
+        self.dups = None if dedupe == "off" else NearDuplicates(
+            structured.passages, pair=pair_rule(dedupe, structured.passages, meta))
         self.preferred = list(preferred)
 
     def config(self) -> dict[str, Any]:
-        return {"structured": self.s.config(), "embedding_model": EMBED_MODEL, "window": WINDOW,
-                "stride": STRIDE, "rrf_k": self.rrf_k, "depth": self.depth,
-                "duplicates": {"measure": "jaccard of word 5-grams", "threshold": DUPLICATE_JACCARD,
-                               "common_phrase_cutoff": COMMON_PHRASE, "depth": self.dedupe_depth,
-                               "preferred_documents": self.preferred},
-                "model": "none", "libraries": environment()}
+        return {"structured": self.s.config(), "embedding_model": self.index.spec.model,
+                "window": self.index.cfg.window, "stride": self.index.cfg.stride, "rrf_k": self.rrf_k,
+                "depth": self.depth, "prefilter": self.prefilter,
+                "duplicates": {"mode": self.dedupe_mode, "measure": "jaccard of word 5-grams",
+                               "threshold": DUPLICATE_JACCARD, "common_phrase_cutoff": COMMON_PHRASE,
+                               "depth": self.dedupe_depth, "preferred_documents": self.preferred,
+                               "pairs": self.dups.pairs() if self.dups else 0},
+                "embedding": self.index.info(), "model": "none", "libraries": environment()}
 
-    def fused(self, question: str) -> tuple[list[str], set[str], list[int], list[float]]:
+    def fused(self, question: str) -> tuple[list[str], set[str], Sequence[int], np.ndarray]:
         cited, routed, kw_ranked, _ = self.s.keyword_ranking(question)
-        vec_ranked = _order(self.index.passage_scores(question), self.s.passages)
+        vec_scores = self.index.passage_scores(question)
+        if routed and self.prefilter in ("vector", "both"):
+            vec_ranked: Sequence[int] = _restrict(vec_scores, self.s, routed)
+        else:
+            vec_ranked = ranking(vec_scores, self.s.tie)
         fused = rrf([kw_ranked, vec_ranked], len(self.s.passages), self.rrf_k, self.depth)
-        ranked = _order(fused, self.s.passages)
-        ranked = dedupe(ranked, self.dups, self.s.passages, routed, self.preferred, self.dedupe_depth)
-        return cited, routed, ranked, [float(x) for x in fused]
+        ranked: Sequence[int] = ranking(fused, self.s.tie)
+        if self.dups is not None:
+            ranked = dedupe(ranked, self.dups, self.s.passages, routed, self.preferred, self.dedupe_depth,
+                            one_per_doc=self.dedupe_mode != "same-doc", lazy=True)
+        return cited, routed, ranked, fused
 
     def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
-        with tracer.span("retrieve", strategy="hybrid", embedding_model=EMBED_MODEL) as span:
+        with tracer.span("retrieve", strategy="hybrid", embedding_model=self.index.spec.model) as span:
             cited, routed, ranked, scores = self.fused(question)
             out = self.s.select(ranked, scores, cited, routed, RETRIEVED_DEPTH)
             span.set(cited_sections=cited, routed_documents=sorted(routed), results=_results(out))
@@ -268,8 +366,9 @@ class HybridRerank(HybridRetrieval):
     name = "hybrid-rerank"
     candidates = 20
 
-    def __init__(self, structured: StructuredRetrieval, domain: str, preferred: list[str] = ()) -> None:
-        super().__init__(structured, domain, preferred)
+    def __init__(self, structured: StructuredRetrieval, domain: str, preferred: Sequence[str] = (),
+                 **options: Any) -> None:
+        super().__init__(structured, domain, preferred, **options)
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
         self.reranker = TextCrossEncoder(RERANK_MODEL, cache_dir=model_cache())
@@ -278,10 +377,10 @@ class HybridRerank(HybridRetrieval):
         return {**super().config(), "rerank_model": RERANK_MODEL, "candidates": self.candidates}
 
     def retrieval(self, question: str, tracer: Tracer) -> Retrieval:
-        with tracer.span("retrieve", strategy="hybrid-rerank", embedding_model=EMBED_MODEL,
+        with tracer.span("retrieve", strategy="hybrid-rerank", embedding_model=self.index.spec.model,
                          rerank_model=RERANK_MODEL) as span:
             cited, routed, ranked, _ = self.fused(question)
-            pool = ranked[: self.candidates]
+            pool = list(ranked[: self.candidates])
             # A passage scores its best window, so long sections aren't judged on their first lines only.
             texts, owners = [], []
             for i in pool:
@@ -295,7 +394,8 @@ class HybridRerank(HybridRetrieval):
             reranked = sorted(pool, key=lambda i: (-best[i], self.s.passages[i].passage_id))
             # Passages outside the pool weren't reranked; they keep their fused order behind the pool.
             scores = [best.get(i, float("-inf")) for i in range(len(self.s.passages))]
-            out = self.s.select(reranked + ranked[self.candidates:], scores, cited, routed, RETRIEVED_DEPTH)
+            rest = islice(iter(ranked), self.candidates, None)
+            out = self.s.select(LazyList(chain(reranked, rest)), scores, cited, routed, RETRIEVED_DEPTH)
             span.set(cited_sections=cited, routed_documents=sorted(routed), pairs_scored=len(texts),
                      results=_results(out))
         return Retrieval(out, cited, routed, self.s.query_terms(question))
