@@ -22,6 +22,11 @@ dev = [
     "pytest>=8,<9",
     "ruff>=0.6,<1",
 ]
+# Optional PostgreSQL + pgvector storage backend (rdagent.store.pg; docker-compose.yml).
+pg = [
+    "psycopg[binary]>=3.2,<4",
+    "pgvector>=0.4,<1",
+]
 # Local embedding and reranking models for the vector, hybrid and hybrid-rerank systems.
 semantic = [
     "fastembed>=0.9,<1",

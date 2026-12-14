@@ -1,0 +1,28 @@
+# Local development database: PostgreSQL 17 with pgvector. Nothing here is for production.
+#   copy .env.example to .env and set your own local passwords
+#   docker compose up -d
+#   python -m rdagent.store.migrate
+# The port is bound to 127.0.0.1 only. Data lives in the named volume rda-pgdata.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: rda
+      POSTGRES_USER: ${RDA_ADMIN_USER:-rda_admin}
+      POSTGRES_PASSWORD: ${RDA_ADMIN_PASSWORD:?set RDA_ADMIN_PASSWORD in .env}
+      RDA_READER_PASSWORD: ${RDA_READER_PASSWORD:?set RDA_READER_PASSWORD in .env}
+      RDA_INGEST_PASSWORD: ${RDA_INGEST_PASSWORD:?set RDA_INGEST_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${RDA_PG_PORT:-54329}:5432"
+    volumes:
+      - rda-pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    command: ["postgres", "-c", "shared_buffers=1GB", "-c", "maintenance_work_mem=1GB",
+              "-c", "max_parallel_maintenance_workers=4"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${RDA_ADMIN_USER:-rda_admin} -d rda"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  rda-pgdata:

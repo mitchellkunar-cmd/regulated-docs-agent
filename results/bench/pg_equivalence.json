@@ -1,0 +1,100 @@
+{
+  "k": 100,
+  "model_key": "bge-small@069bcdd2",
+  "config": "w160-s120-heading",
+  "tolerance": 1e-05,
+  "domains": {
+    "fda_manufacturing": {
+      "domain-only": {
+        "questions": 77,
+        "identical_order": 77,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 77,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 3.36,
+        "pgvector_exact_ms_per_query": 398.99
+      },
+      "half-the-documents": {
+        "questions": 77,
+        "identical_order": 77,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 77,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 7.69,
+        "pgvector_exact_ms_per_query": 335.93
+      },
+      "type=cfr": {
+        "questions": 77,
+        "identical_order": 77,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 77,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 19.08,
+        "pgvector_exact_ms_per_query": 101.33
+      },
+      "jurisdiction=US (federal)": {
+        "questions": 77,
+        "identical_order": 77,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 77,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 17.29,
+        "pgvector_exact_ms_per_query": 102.21
+      }
+    },
+    "insurance": {
+      "domain-only": {
+        "questions": 54,
+        "identical_order": 54,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 54,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 0.63,
+        "pgvector_exact_ms_per_query": 108.6
+      },
+      "half-the-documents": {
+        "questions": 54,
+        "identical_order": 54,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 54,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 2.19,
+        "pgvector_exact_ms_per_query": 81.88
+      },
+      "type=policy": {
+        "questions": 54,
+        "identical_order": 54,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 54,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 7.53,
+        "pgvector_exact_ms_per_query": 111.66
+      },
+      "jurisdiction=US (federal)": {
+        "questions": 54,
+        "identical_order": 54,
+        "differing": 0,
+        "differing_near_ties_only": 0,
+        "same_length": 54,
+        "max_score_diff": 1.1920928955078125e-07,
+        "swaps": [],
+        "numpy_ms_per_query": 14.11,
+        "pgvector_exact_ms_per_query": 169.62
+      }
+    }
+  }
+}
