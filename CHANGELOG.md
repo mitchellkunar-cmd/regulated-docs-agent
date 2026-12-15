@@ -2,10 +2,11 @@
 
 Each version has a full record in `docs/releases/`, with its scores and the hashes needed to reproduce them.
 
-## v0.4.0 (release candidate, 2026-12-15)
+## v0.4.0 (release candidate 2, 2026-12-15)
 
 First public release. Default configuration A and experimental candidate E frozen; demo app; validation infrastructure; publication audit; CI integrity checks. Full notes: [docs/releases/v0.4.0.md](docs/releases/v0.4.0.md).
 
+- **Release candidate 2 (publication fixes):** the reranker with an unverified model license is removed from supported paths and CI; statute re-sourcing tool and corpus-version rules; client references removed; CI runs on every branch, with a clean PyPI install, wheel check, Gitleaks and pip-audit; pytest ≥ 9.0.3 (CVE-2025-71176); README first screen, case study, results and security docs.
 - **Phase 5 (publication):** phase 4 report corrected (paired gain +4 question-runs, 1.33 per run; McNemar caution; zero observed is not a zero rate); explicit completeness-check error fallback; candidates A and E frozen with hashes; demo app (`python -m rdagent.app`); validation intake, sealing and agreement tools; secret and personal-data scan of files and history; third-party notices; numpy made a core dependency; README rewritten.
 
 Retrieval and answering separated; a deterministic evidence answerer; a model-backed grounded answerer, now measured on Claude Haiku 5.5; a faster retrieval engine; contextual embeddings; an optional PostgreSQL + pgvector backend with row-level security; deeper metrics; adversarial cases. Details: [docs/IMPROVEMENT_REPORT.md](docs/IMPROVEMENT_REPORT.md), [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) (E0 to E20), [docs/RETRIEVAL.md](docs/RETRIEVAL.md) and [docs/STORAGE.md](docs/STORAGE.md).

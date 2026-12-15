@@ -1,56 +1,85 @@
-# Publication readiness audit (v0.4.0 release candidate)
+# Publication readiness audit (v0.4.0, release candidate 2)
 
-Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture` and every patch on every branch and tag (56 commits). Nothing here has been pushed; the audit is the basis for that decision.
+Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, and every patch on every branch and tag in the local repository, including `origin/main` and tags v0.1.0 to v0.3.0, which are already public.
+
+**Repository status.** `github.com/mitchellkunar-cmd/regulated-docs-agent` already exists and is **public**. `main` (v0.3.0) and tags v0.1.0 to v0.3.0 were pushed on 2026-12-11 and 2026-12-12, and CI passed on them. The v0.4 work (branch `retrieval-architecture`) has not been pushed. Pushing it to this repository publishes it immediately.
 
 ## Summary
 
-| Area | Result | Action before publishing |
+| Area | Result | Open action |
 |---|---|---|
-| Secrets (files and full history) | 0 found | none |
-| Personal data | 0 non-public findings; 121 public-record findings, all quoted from public FDA warning letters | none |
+| Secrets, files and full history | 0 (project scanner); GitHub secret scanning and push protection enabled on the repository, 0 alerts | Gitleaks runs in CI on every ref; review its first report |
+| Personal data | 0 non-public; 121 public-record findings, quoted from FDA warning letters | none |
+| Client and employer information | no client, employer or engagement named in any file or commit. The old README statement that the project began from a client requirement (public on `main` since commit 33e3582) names no one; it is replaced on this branch | none, unless the owner wants it removed from history (needs a rewrite and force-push; not recommended) |
 | Commit identity | one author, GitHub no-reply address | none |
-| Document redistribution | CFR and FDA warning letters: U.S. government works. Two state statutes copied from FindLaw | **recommended:** re-source the two statutes from the official state sites (see below) |
-| Dependency licenses | all permissive except psycopg (LGPL-3.0, optional extra, not redistributed) | none |
-| Model licenses | MIT or Apache-2.0 upstream; one ONNX mirror's card states no license | none required (models are downloaded at run time, not redistributed); noted in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
-| Repository size | 569 tracked files, 22.0 MB uncompressed; Git objects 5.8 MB | none |
-| Generated artifacts and caches | `.cache/`, `results/runs/`, `.venv/`, model files ignored; only frozen evidence archives tracked | none |
-| Environment-specific paths | 0 home-directory paths in files or history | none |
-| Eval records | contain questions written for this project, public document text and model outputs; no user data, no credentials | none |
-| Install reproducibility | fresh clone: lint, 275 tests, integrity checks pass with no network and no paid calls | see "Reproducibility" |
+| Third-party documents | CFR and FDA letters: U.S. government works. NY §3404 and CA §2071: statute text only, no FindLaw-authored material committed | official re-sourcing awaits copies saved from the state sites (see below) |
+| Dependency licenses | permissive, except psycopg (LGPL-3.0, optional extra, used unmodified, not redistributed) | none |
+| Model licenses | every supported model is MIT or Apache-2.0. The rejected reranker's ONNX mirror states no license, so it is removed from every supported path and from CI | none |
+| Vulnerabilities | 70 installed packages checked against OSV. pytest 8.4.2 is affected by CVE-2025-71176, so the constraint is raised to ≥ 9.0.3. Local pip 25.0.1 is a tool, not a dependency, and CI upgrades it | review CI's pip-audit report |
+| Repository size | about 590 tracked files, about 22 MB uncompressed; no binaries, models, databases or caches | none |
+| Frozen model outputs | public document text, questions, answers, scores; no credentials or personal data | none |
+| Screenshots | demo content only; the prototype disclaimer is visible on every page | none |
+| Repository configuration | `.env` and caches ignored; `.env.example` has placeholders only; the database port is bound to 127.0.0.1; the workflow has read-only permissions and no secrets | none |
+| Demo | loopback by default; live mode refused off loopback; read-only off loopback; described as a local tool, never as a network service | none |
+| Install and CI | base and full installs pass locally; CI now runs on every branch, with a clean PyPI install, a wheel build and security jobs | first CI run on GitHub |
 
-**Recommendation:** ready to publish once the owner approves a push. The FindLaw re-sourcing is recommended, not blocking; it is listed as a known issue in the release notes if it is not done first.
+**Recommendation:** ready to publish as a research prototype once the owner chooses where to push (see "Repository status") and approves it. The open items don't block publication: official statute provenance, the first Gitleaks and pip-audit reports, and the first CI run. Each is described below.
 
 ## Secrets and personal data
 
-Tool: [scripts/publication_scan.py](../scripts/publication_scan.py), run as `python scripts/publication_scan.py --history`. It checks tracked and untracked files and every patch in `git log --all`. Patterns: Anthropic, OpenAI, AWS, GitHub, Google, Slack and Hugging Face key formats, private-key headers, JWTs, `key = "value"` assignments, credentials in URLs, email addresses, phone numbers and Windows or Unix home-directory paths. Output is masked, so it is safe to keep.
-
-Result:
+**Project scanner.** [scripts/publication_scan.py](../scripts/publication_scan.py), run as `--history`. It covers tracked and untracked files plus every patch in `git log --all`. It looks for key formats (Anthropic, OpenAI, AWS, GitHub, Google, Slack, Hugging Face), private keys, JWTs, `key = "value"` assignments, credentials in URLs, email addresses, phone numbers and home-directory paths. Output is masked.
 
 | Where | Kind | Count | Status |
 |---|---|---|---|
-| files | secret | 0 | |
-| history | secret | 0 | |
+| files and history | secret | 0 | |
 | files and history | home-directory path | 0 | |
 | files | email | 108 | public record: FDA contact addresses quoted from warning letters |
 | history | email | 11 | public record, same addresses |
 | files and history | phone | 1 each | public record, from a warning letter |
 
-Additional string checks over the full history found no personal Gmail address, no local user name, no credential-file name and no client or employer name. `.env.example` contains `ANTHROPIC_API_KEY=` with no value. The API key is read from a file outside the repository at call time (`ANTHROPIC_API_KEY_FILE`) and is never logged. This audit found one gap and fixed it: the model configuration object would have shown the key in its `repr()` if anything printed it. The key field is now excluded from `repr()`, and [tests/test_key_handling.py](../tests/test_key_handling.py) checks that, plus that no recorded run in `results/frozen/` contains a key.
+**String checks over every revision of every file in all refs** for the owner's employer, past client names, local user names, personal email, credential-file names and test-environment host names: 0 occurrences. The owner's name appears only in `LICENSE` (copyright) and the GitHub username in URLs.
 
-The scanner is a pattern scan. A dedicated scanner (gitleaks or GitHub secret scanning) should also be enabled once the repository is public.
+**Established tools.**
 
-## Document redistribution
+- GitHub secret scanning and push protection are enabled on the repository, with 0 alerts.
+- Gitleaks (v8.18.4, every commit on every ref, values redacted) runs in CI's `security` job.
+- Gitleaks is not installed locally; installing it needs a download, which was not approved for this phase.
+
+**Credentials.** The API key is read at call time from the environment or from a file outside the repository, and is never logged. In the previous phase the key field was excluded from the configuration object's `repr()`; tests check that, and that no frozen record contains a key.
+
+## Client and employer information
+
+- No file or commit names a client, employer or engagement.
+- The README's opening statement is replaced with: "This independently developed research prototype explores the challenges of building reliable, auditable AI systems for regulated document environments, including pharmaceutical manufacturing and insurance."
+- Narrative uses of "the client" in the documentation and the domain files are reworded as an illustrative scenario. The domain description text is not read by any code or prompt, so no recorded hash changes.
+- Two places keep the old wording on purpose:
+  - Comments in the hash-locked eval sets (`evals/*.yaml`) say "the client's quality team" and "No client documents are in the corpus." Editing them would change the eval-set hashes recorded by every run. They name no one.
+  - Released notes from v0.3.0 keep "a client's own vocabulary", describing a hypothetical deployment.
+- The old client-origin statement is in the public history on `main`. It names no client. Removing it would need a history rewrite and a force-push of a public repository, which this audit does not recommend and which needs the owner's explicit approval.
+
+## Third-party documents
 
 | Collection | Documents | Source | Status |
 |---|---|---|---|
-| FDA manufacturing | 21 CFR Parts 210 and 211 | govinfo.gov bulk data | U.S. government work, public domain |
-| | 40 FDA warning letters | fda.gov | U.S. government works, public domain. They name companies, as published by FDA |
-| Insurance | 44 CFR Parts 59 and 61, three Standard Flood Insurance Policy forms | govinfo.gov bulk data | public domain |
-| | New York Insurance Law section 3404 | codes.findlaw.com | statute text is not copyrightable; the copy came from a commercial site whose terms restrict reuse |
-| | California Insurance Code section 2071 | codes.findlaw.com | same |
-| | Commercial Package Policy | written for this project, marked SYNTHETIC | MIT, with the code |
+| FDA manufacturing | 21 CFR Parts 210 and 211 | govinfo.gov bulk data | U.S. government work |
+| | 40 FDA warning letters | fda.gov | U.S. government works; they name companies, as published by FDA |
+| Insurance | 44 CFR Parts 59 and 61, three flood policy forms | govinfo.gov bulk data | U.S. government work |
+| | N.Y. Insurance Law §3404, Cal. Insurance Code §2071 | text extracted from codes.findlaw.com | enacted statute text, not copyrightable (*Georgia v. Public.Resource.Org*, 2020) |
+| | Commercial package policy | written for this project, labeled synthetic | MIT |
 
-Recommendation for the two statutes: replace the FindLaw copies with text from nysenate.gov (New York) and leginfo.legislature.ca.gov (California), rebuild the passages and record the change. This changes passage hashes, so it must be done as its own versioned corpus change, and the frozen runs stay as they are (they record the hashes they used). It is not done in this release because it is a corpus change, and this phase freezes the corpus.
+**Statutes: what was checked.**
+
+- Only extracted statute text was ever committed. FindLaw's pages were saved under `corpus/raw/`, which is gitignored and absent from every revision.
+- The committed passages contain no FindLaw-authored material: no name, notice, copyright line or annotation.
+- The frozen runs quote the same statute text.
+- No history rewrite is required for redistribution. This is the project's reading, not legal advice.
+
+**Statutes: official re-sourcing.**
+
+- Both state sites (nysenate.gov, leginfo.legislature.ca.gov) answered automated requests on 2026-12-15 with a Cloudflare bot check. The New York Senate API requires a registered key.
+- Bot checks are not circumvented. California's official bulk archive (downloads.leginfo.legislature.ca.gov) is open to scripts, but is 128 MB to 1.2 GB.
+- [scripts/resource_statutes.py](../scripts/resource_statutes.py) compares official copies saved in a browser against the corpus v1 text, after checking the v1 hash. It records provenance without changing the corpus. Against the FindLaw pages it reports both statutes identical, which is its self-check.
+- The versioning rules are in [CORPUS_VERSIONS.md](CORPUS_VERSIONS.md): identical text changes only the recorded source; different text becomes corpus v2, and all historical results stay labeled v1.
 
 ## Licenses
 
@@ -61,53 +90,69 @@ Recommendation for the two statutes: replace the FindLaw copies with text from n
 | anthropic | model calls (optional at run time) | Apache-2.0 |
 | httpx | HTTP | BSD-3-Clause |
 | langgraph | pipeline graph | MIT |
+| numpy | retrieval arrays (core) | BSD-3-Clause |
 | pydantic | data models | MIT |
 | PyYAML | config | MIT |
-| fastembed, onnxruntime, tokenizers, huggingface-hub, numpy | `semantic` extra: embeddings, reranking, NLI | Apache-2.0 / MIT / Apache-2.0 / Apache-2.0 / BSD-3-Clause |
+| fastembed, onnxruntime, tokenizers, huggingface-hub | `semantic` extra | Apache-2.0 / MIT / Apache-2.0 / Apache-2.0 |
 | psycopg, psycopg-binary | `pg` extra | LGPL-3.0 (used unmodified as a library; not redistributed) |
 | pgvector | `pg` extra | MIT |
 | pytest, ruff | `dev` extra | MIT |
 
-### Models (downloaded at run time to a local cache, never committed)
+### Models (downloaded at run time, never committed)
 
-| Model | Use | License |
-|---|---|---|
-| BAAI/bge-small-en-v1.5 (Qdrant ONNX build) | embeddings | MIT |
-| cross-encoder/ms-marco-MiniLM-L-6-v2 | reranking experiments | Apache-2.0 |
-| Xenova/ms-marco-MiniLM-L-6-v2 (ONNX mirror) | reranking experiments | card states none; upstream Apache-2.0 |
-| cross-encoder/nli-deberta-v3-small | local NLI verifier experiments | Apache-2.0 |
-| jinaai/jina-reranker-v1-turbo-en | reranking experiment | Apache-2.0 |
-| Claude Haiku 5.5, Claude Sonnet 5.5 | hosted API, configurations A and E | Anthropic commercial terms; outputs recorded in this repository |
+Licenses come from the Hugging Face model metadata, checked on 2026-12-15.
 
-SPLADE was not downloaded and is not used.
+| Model | Use | License | Supported |
+|---|---|---|---|
+| Qdrant/bge-small-en-v1.5-onnx-Q (BAAI bge-small-en-v1.5) | embeddings (A, E) | MIT | yes |
+| cross-encoder/nli-deberta-v3-small | local NLI verifier (experiments) | Apache-2.0 | optional |
+| Xenova/ms-marco-MiniLM-L-6-v2 | `hybrid-rerank` (rejected) | **none stated**: no license tag, no card license, no license file; the card says it is an ONNX conversion of the Apache-2.0 `cross-encoder/ms-marco-MiniLM-L-6-v2` | **no**: loads only with `RDA_ALLOW_UNVERIFIED_MODEL_LICENSES=1`; not run in CI |
+| jinaai/jina-reranker-v1-turbo-en | one rejected comparison | Apache-2.0 | no (experiment script) |
+| Claude Haiku 5.5, Claude Sonnet 5.5 | hosted API | Anthropic commercial terms | A and E use Haiku |
 
-## Size and generated artifacts
+Remaining uncertainty: whether the Xenova conversion carries the upstream Apache-2.0 terms. The project doesn't redistribute it and no supported path downloads it. SPLADE was not downloaded.
 
-- Tracked: 569 files, 22.0 MB uncompressed. The largest are the passage files (1.0 MB and 0.4 MB) and the frozen run archives.
-- `results/frozen/2026-12-15/` (18 runs) and `results/frozen/2026-12-15-phase4/` (60 runs) are tracked on purpose: they are the evidence behind every reported number, with hashes checked by `scripts/freeze_baseline.py --check`.
-- Ignored: `.cache/` (models, spend ledgers, response cache), `results/runs/` (scratch runs), `.venv/`, `__pycache__/`.
-- No model binaries, databases, notebooks or archives are tracked.
+## Vulnerabilities
 
-## Eval records
+Every package installed in the development environment (70) was checked against the OSV database on 2026-12-15:
 
-Records hold the question, the retrieved passages (public document text), the model's answer and claims, scores and timings. Traces also hold the model's raw output; the demo app never serves it. No record holds a prompt template with secrets, an API key, a request header, a local path or a person's data beyond what FDA published. The spend ledgers that hold per-call costs are under `.cache/` and are not tracked.
+| Package | Version | Advisories | Disposition |
+|---|---|---|---|
+| pytest | 8.4.2 | CVE-2025-71176 (tmpdir handling), fixed in 9.0.3 | dev-only. The constraint was `>=8,<9`, which excluded the fix; it is now `>=9.0.3,<10`. Verified by CI's clean install (the local environment still has 8.4.2, because upgrading needs a download) |
+| pip | 25.0.1 | six advisories (CVE-2025-8869, CVE-2026-1703, -3219, -6357, -8643, -13346), fixed by 26.2 | the local installer, not a project dependency; CI upgrades pip before installing |
+| others (68) | | none | |
 
-## Reproducibility
+CI's `security` job also runs pip-audit over all extras, and writes its report to the job summary. Its first report is reviewed before the release is finalized, rather than relying on the job's green status.
 
-Checked on a fresh local clone, using the existing virtual environment because installing packages needs a download:
+## Size, artifacts and eval records
 
-| Step | Result |
+- About 590 tracked files, about 22 MB uncompressed. The largest are the passage files and the frozen run archives.
+- The frozen run archives (18 and 60 runs) are tracked on purpose, as the evidence for every number, and are checked by hash in CI.
+- Ignored: `.cache/` (models, spend ledgers, response cache), `results/runs/`, `corpus/raw/`, `.venv/`, `.env`.
+- No model binaries, databases, notebooks, archives, keys or certificates are tracked.
+- Records hold questions, public document text, model answers and claims, scores and timings. Traces also hold the model's raw output, which the demo never serves. There are no prompts with secrets, keys, request headers, local paths or personal data beyond what FDA published.
+
+## Install and CI
+
+**Local checks:**
+
+| Check | Result |
 |---|---|
-| `ruff check .` | clean |
-| `pytest -q` | 278 passed (DB tests skip without PostgreSQL) |
-| `python -m rdagent.evals verify` | OK |
-| `scripts/freeze_baseline.py --check` (both archives) | 18 of 18 and 60 of 60 unchanged |
-| `scripts/freeze_candidates.py --check --full` | 0 problems |
-| `scripts/publication_scan.py --history` | 0 failing findings |
-| demo app, local mode | serves every page with no key and no network |
+| full install (`.[dev,semantic]`): `ruff`, `pytest` | clean; 282 passed |
+| base install only (semantic packages blocked) | 276 passed, 6 skipped (model-dependent tests skip) |
+| `evals verify`, `evals audit` | OK; 314 ledger entries intact |
+| frozen archives | 18 of 18 and 60 of 60 unchanged |
+| frozen candidates (`--check --full`) | 0 problems |
+| demo app, recorded mode | serves every page with no key and no network |
 
-A first install from PyPI (`pip install -e ".[dev,semantic]"`) was not repeated here, because it needs downloads. CI does it on every run.
+**CI** (`.github/workflows/ci.yml`) now runs on a push to any branch or `v*` tag, on pull requests to main, and by hand. Before this release it ran only on `main`, so pushing the release branch would not have run it. Its jobs:
+
+- `test`: lint; tests; eval-set and ledger verification; both frozen archives; the candidates (fast and with the retriever rebuilt); the full-history project scan; the app's JavaScript; an app smoke test; keyword and semantic regression gates on the dev split (no `hybrid-rerank`).
+- `install`: a new environment with no pip cache installs the base package from PyPI and runs lint and tests. It then builds the wheel, installs it into a second environment, and checks the version and the app's static files.
+- `security`: Gitleaks over all refs (redacted) and pip-audit over all extras, both written to the job summary and kept as artifacts for review.
+
+No secret is configured, so no paid call can happen. A clone is the supported installation, because the package reads the corpus, eval sets and frozen results from the repository; the wheel check confirms packaging only.
 
 ## History
 
-No history rewrite is needed: nothing sensitive was ever committed. The experiment history is kept as is.
+No history rewrite is required: no secret, personal data or third-party protected material was ever committed. The one item an owner might still want removed, the old client-origin sentence on public `main`, names no one. The experiment history is kept.
