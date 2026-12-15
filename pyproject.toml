@@ -13,6 +13,7 @@ dependencies = [
     "anthropic>=2.20,<3",
     "httpx>=0.27,<1",
     "langgraph>=1.3,<2",
+    "numpy>=2,<3",
     "pydantic>=2.6,<3",
     "pyyaml>=6,<7",
 ]
@@ -30,7 +31,6 @@ pg = [
 # Local embedding and reranking models for the vector, hybrid and hybrid-rerank systems.
 semantic = [
     "fastembed>=0.9,<1",
-    "numpy>=2,<3",
 ]
 
 [tool.hatch.build.targets.wheel]

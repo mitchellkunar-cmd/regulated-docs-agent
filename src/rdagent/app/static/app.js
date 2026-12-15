@@ -239,7 +239,9 @@ function renderResearch() {
 
 // ---------- compare ----------
 
-function stepOf(v, kind) { return (v.trace || []).find((s) => s.kind === kind); }
+function stepsOf(v, kind) { return (v.trace || []).filter((s) => s.kind === kind); }
+// The last step of a kind is the one that decided the final answer (a follow-up search reruns verification).
+function stepOf(v, kind) { const all = stepsOf(v, kind); return all[all.length - 1]; }
 function verificationSummary(v) {
   const sv = stepOf(v, "semantic_verify");
   if (sv) {
@@ -251,10 +253,14 @@ function verificationSummary(v) {
   return lv ? `lexical: ${lv.details.claims_kept} of ${lv.details.claims_in} claims kept` : "—";
 }
 function sufficiencySummary(v) {
-  const sp = stepOf(v, "second_pass");
-  if (!sp) return "not run (configuration A)";
-  const d = sp.details;
-  return `${d.decision}${d.assessed === false ? " (NOT assessed: judge error)" : ""}${(d.unmet_core_requirements || []).length ? "; unmet: " + d.unmet_core_requirements.join("; ") : ""}`;
+  const passes = stepsOf(v, "second_pass");
+  if (!passes.length) return "not run (configuration A)";
+  const one = (d) => `${d.decision}${d.assessed === false ? " (NOT assessed: judge error)" : ""}`;
+  const last = passes[passes.length - 1].details;
+  const unmet = (last.unmet_core_requirements || []).length ? "; unmet: " + last.unmet_core_requirements.join("; ") : "";
+  if (passes.length === 1) return one(last) + unmet;
+  // Before and after the follow-up search; the last decision is the final one.
+  return passes.map((p) => one(p.details)).join(" → follow-up search → ") + " (final)" + unmet;
 }
 function renderCompare() {
   const root = document.getElementById("tab-compare");
