@@ -26,6 +26,8 @@ from rdagent.evals.scoring import score_case
 from rdagent.evals.trace import Tracer
 from rdagent.systems import build_system, semantic
 
+semantic.require_rerank_opt_in()  # experimental: the default reranker's license is unverified
+
 DOMAINS = ("fda_manufacturing", "insurance")
 
 

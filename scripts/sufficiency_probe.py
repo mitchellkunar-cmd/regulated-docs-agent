@@ -20,7 +20,9 @@ from rdagent.evals.dataset import load_eval_set, load_splits, subset
 from rdagent.evals.trace import Tracer
 from rdagent.retrieval.embeddings import model_cache
 from rdagent.systems import _structured
-from rdagent.systems.semantic import RERANK_MODEL, windows
+from rdagent.systems.semantic import RERANK_MODEL, require_rerank_opt_in, windows
+
+require_rerank_opt_in()  # experimental: this reranker's license is unverified
 
 ce = TextCrossEncoder(RERANK_MODEL, cache_dir=model_cache())
 splits = load_splits()

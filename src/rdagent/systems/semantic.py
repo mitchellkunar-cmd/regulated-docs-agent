@@ -26,6 +26,7 @@ retriever, since every retriever's results go through its `select`.
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from collections import defaultdict
@@ -61,6 +62,20 @@ from rdagent.systems.structured import RETRIEVED_DEPTH, StructuredRetrieval, _re
 
 EMBED_MODEL = EMBEDDERS[DEFAULT_EMBEDDER].model
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
+# This ONNX mirror publishes no license (no tag, no license file); it is a conversion of the Apache-2.0
+# cross-encoder/ms-marco-MiniLM-L-6-v2. Reranking was rejected (docs/ARCHITECTURE_DECISION.md), so the
+# model is not part of any supported path: it is kept only to reproduce the historical experiments, and
+# is downloaded only when this opt-in is set.
+RERANK_OPT_IN = "RDA_ALLOW_UNVERIFIED_MODEL_LICENSES"
+
+
+def require_rerank_opt_in() -> None:
+    """Refuse to load the reranker unless the user has opted in to a model whose license is unverified."""
+    if os.environ.get(RERANK_OPT_IN) != "1":
+        raise RuntimeError(
+            f"hybrid-rerank uses {RERANK_MODEL}, whose license is not stated by its publisher. It is an "
+            f"experimental, rejected configuration and not supported. To reproduce the historical "
+            f"experiments, review the license yourself and set {RERANK_OPT_IN}=1.")
 WINDOW, STRIDE = DEFAULT_WINDOWS.window, DEFAULT_WINDOWS.stride
 
 
@@ -377,6 +392,7 @@ class HybridRerank(HybridRetrieval):
 
     def __init__(self, structured: StructuredRetrieval, domain: str, preferred: Sequence[str] = (),
                  **options: Any) -> None:
+        require_rerank_opt_in()  # before any index build or model download
         super().__init__(structured, domain, preferred, **options)
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
