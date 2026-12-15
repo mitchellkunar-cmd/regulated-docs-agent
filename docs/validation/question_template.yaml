@@ -1,0 +1,28 @@
+# Validation question template. Copy this file per domain (fda_manufacturing or insurance), replace
+# every <...> placeholder, and delete the comments you don't need. One file holds one domain.
+#
+# Rules (docs/validation/REVIEWER_GUIDE.md):
+# - Write questions a quality, regulatory or risk professional would actually ask.
+# - Do not copy, paraphrase or adapt any question in evals/*.yaml or evals/adversarial/.
+# - Every answerable question cites at least one gold passage by id (corpus/passages/<domain>.jsonl).
+# - Every required fact appears WORD FOR WORD in one of the question's gold passages.
+# - expected_outcome is one of: answered, answered_with_limits, clarification_required,
+#   conflicting_sources, insufficient_evidence, unreliable_source_extraction.
+# - Provenance (author, reviewer, adjudication) goes in the separate provenance CSV, keyed by id.
+#
+# Check it with: python scripts/validation_set.py check <this file> --provenance <provenance.csv>
+
+domain: <fda_manufacturing | insurance>
+cases:
+  - id: <val-fda-001>                      # unique, stable; never reused for a different question
+    question: <the question, as a user would type it>
+    category: <single_doc | multi_doc | table | cross_reference | not_in_corpus>
+    difficulty: <easy | medium | hard>
+    answerable: <true | false>
+    expected_outcome: <answered | answered_with_limits | clarification_required | conflicting_sources | insufficient_evidence | unreliable_source_extraction>
+    strata: [<multi_doc>, <negation_exception>]   # every stratum in docs/VALIDATION_SPEC.md that applies
+    gold_citations: ["<doc-id#section>"]          # empty only when answerable is false
+    required_facts: ["<a span copied word for word from a gold passage>"]
+    gold_answer: <a short correct answer, with the section it rests on>
+    tags: [<free-form>]
+    notes: <why this outcome is right; the condition or exception that matters; anything a scorer may miss>
