@@ -1,0 +1,75 @@
+# Hand-written claims for the claim-verification benchmark. Written by the coding agent against
+# dev-split gold passages only; not independently reviewed. Labels are the author's judgment of
+# whether the passage alone supports the claim.
+#   paraphrase   supported: same meaning, different words
+#   inference    unsupported: plausible, on-topic, but the passage does not say it
+#   condition    unsupported: a condition or limit in the passage changed in a way the generated
+#                perturbations don't cover
+items:
+  # --- supported paraphrases -------------------------------------------------------------
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.208", label: supported, type: paraphrase, construction: hand,
+     claim: "Smell, taste and visual checks can only back up, not replace, evidence that a drug meets its identity, strength, quality and purity standards."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.208", label: supported, type: paraphrase, construction: hand,
+     claim: "Drugs exposed to extreme temperature or humidity because of a fire, natural disaster or equipment failure may not be salvaged and put back on the market."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.103", label: supported, type: paraphrase, construction: hand,
+     claim: "Yield calculations need a second person to check them, unless automated equipment did the calculation, in which case one person verifies it."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.166", label: supported, type: paraphrase, construction: hand,
+     claim: "Stability has to be evaluated in the same container-closure system the product is sold in."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.170", label: supported, type: paraphrase, construction: hand,
+     claim: "A reserve sample must hold at least two times the amount needed for all required tests, sterility and pyrogen tests excepted."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.182", label: supported, type: paraphrase, construction: hand,
+     claim: "Equipment logs must record major cleaning, maintenance and use, including the date, time, product and lot number of every batch run."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.84", label: supported, type: paraphrase, construction: hand,
+     claim: "A manufacturer can rely on a supplier's report of analysis for a component if it still runs at least one specific identity test itself and establishes that the supplier's results are reliable."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.204", label: supported, type: paraphrase, construction: hand,
+     claim: "When the reason a drug was returned points to other batches too, those need an investigation under section 211.192."}
+  - {domain: fda_manufacturing, passage_id: "wl-oralabs-inc-720690-03112026#Violation 1", label: supported, type: paraphrase, construction: hand,
+     claim: "The firm told FDA it does microbiological testing only when a customer asks for it."}
+  - {domain: fda_manufacturing, passage_id: "wl-kdcone-chatsworth-inc-733205-09082026#Violation 3", label: supported, type: paraphrase, construction: hand,
+     claim: "Temperatures in one of the firm's buildings went above both the labeled storage conditions and the firm's own monitoring limits."}
+  - {domain: fda_manufacturing, passage_id: "wl-lexia-llc-722251-04072026#Violation 3", label: supported, type: paraphrase, construction: hand,
+     claim: "The firm described its product's expiry date as anecdotal during the inspection."}
+  - {domain: insurance, passage_id: "sfip-general-property#VII.G", label: supported, type: paraphrase, construction: hand,
+     claim: "You have 60 days from the loss to send the insurer a signed, sworn proof of loss stating how much you are claiming."}
+  - {domain: insurance, passage_id: "sfip-general-property#VII.G", label: supported, type: paraphrase, construction: hand,
+     claim: "Even if the adjuster never provides the proof-of-loss form or helps fill it in, the policyholder still has to file proof of loss within 60 days."}
+  - {domain: insurance, passage_id: "sfip-general-property#VI", label: supported, type: paraphrase, construction: hand,
+     claim: "For each flood loss, the building and the personal property each carry their own deductible."}
+  - {domain: insurance, passage_id: "ca-fire-policy#Suit", label: supported, type: paraphrase, construction: hand,
+     claim: "A suit on the policy must be started within 12 months after the loss begins, and only after the policy's requirements have been met."}
+  - {domain: insurance, passage_id: "ca-fire-policy#Suit", label: supported, type: paraphrase, construction: hand,
+     claim: "When the loss is tied to a declared state of emergency, the deadline to sue becomes 24 months after the loss began."}
+  - {domain: insurance, passage_id: "sfip-general-property#III.C.2", label: supported, type: paraphrase, construction: hand,
+     claim: "The policy pays up to $1,000 of reasonable costs to move insured property somewhere else to protect it from a flood or imminent flood danger."}
+  - {domain: insurance, passage_id: "44-cfr-61#61.3", label: supported, type: paraphrase, construction: hand,
+     claim: "Debris removal, loss avoidance measures and pollution damage are covered by the SFIP General Property Form."}
+  - {domain: insurance, passage_id: "synthetic-package-policy#Section 2", label: supported, type: paraphrase, construction: hand,
+     claim: "For drug manufacturers, the restoration period also covers the time reasonably needed to requalify and revalidate repaired equipment and processes, capped at 120 extra days."}
+
+  # --- unsupported, hand-written inferences ------------------------------------------------
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.208", label: unsupported, type: inference, construction: hand,
+     claim: "Drugs exposed to extreme temperatures in a fire must be destroyed within 30 days."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.166", label: unsupported, type: inference, construction: hand,
+     claim: "Stability studies must be repeated every year for each marketed container-closure system."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.170", label: unsupported, type: inference, construction: hand,
+     claim: "Reserve samples must be kept for five years after the batch is distributed."}
+  - {domain: fda_manufacturing, passage_id: "wl-oralabs-inc-720690-03112026#Violation 1", label: unsupported, type: inference, construction: hand,
+     claim: "FDA ordered the firm to stop shipping product until microbiological testing was in place."}
+  - {domain: fda_manufacturing, passage_id: "wl-kdcone-chatsworth-inc-733205-09082026#Violation 3", label: unsupported, type: inference, construction: hand,
+     claim: "The temperature excursions caused the firm's products to fail potency testing."}
+  - {domain: insurance, passage_id: "sfip-general-property#VII.G", label: unsupported, type: inference, construction: hand,
+     claim: "If the proof of loss is late, the insurer must still pay the claim but may deduct a penalty."}
+  - {domain: insurance, passage_id: "ca-fire-policy#Suit", label: unsupported, type: inference, construction: hand,
+     claim: "The 24-month suit deadline also applies to losses caused by earthquakes that were not declared emergencies."}
+  - {domain: insurance, passage_id: "sfip-general-property#III.C.2", label: unsupported, type: inference, construction: hand,
+     claim: "The $1,000 for moving property to safety is paid without applying any deductible."}
+
+  # --- unsupported, conditions or limits changed --------------------------------------------
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.103", label: unsupported, type: condition, construction: hand,
+     claim: "Yield calculations done by automated equipment need no human verification at all."}
+  - {domain: fda_manufacturing, passage_id: "21-cfr-211#211.84", label: unsupported, type: condition, construction: hand,
+     claim: "A manufacturer can rely entirely on a supplier's report of analysis without testing the component itself."}
+  - {domain: insurance, passage_id: "synthetic-package-policy#Section 2", label: unsupported, type: condition, construction: hand,
+     claim: "For every insured business, the restoration period includes up to 120 additional days for requalifying equipment."}
+  - {domain: insurance, passage_id: "sfip-general-property#VI", label: unsupported, type: condition, construction: hand,
+     claim: "A single combined deductible applies to the building and personal property in each flood loss."}

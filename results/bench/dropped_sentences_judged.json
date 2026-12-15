@@ -1,0 +1,243 @@
+{
+  "totals": {
+    "sentences": 155,
+    "dropped_without_section_rule": 32,
+    "dropped": 33,
+    "llm:not_supported": 16,
+    "llm:supported": 17,
+    "usd": 0.010309
+  },
+  "sentences": [
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-005",
+      "sentence": "A flood is a natural disaster, so the general rule is no salvage.",
+      "llm": "not_supported",
+      "reason": "The passage states that drug products subjected to improper storage conditions due to natural disasters, fires, accidents, or equipment failures shall not be salvaged, and lists natural disasters as a cause. However, it never mentions floods specifically, so the claim that a flood is a natural disaster is an inference from general knowledge rather than something the passage states. The general no-salvage rule is supported, but the passage does not address whether a flood qualifies."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-006",
+      "sentence": "Under 21 CFR 211.208, a visual and smell check (organoleptic examination) can only supplement other evidence and cannot by itself support release.",
+      "llm": "supported",
+      "reason": "The passage states that organoleptic examinations (visual or smell checks, per the claim's gloss) shall be acceptable only as supplemental evidence that the drug products meet appropriate standards. This means they cannot stand alone, which matches the claim that they can only supplement other evidence. The claim's 'by itself support release' wording is a reasonable restatement of 'cannot stand alone' as applied to salvaging, and the passage places it in 211.208 itself."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-006",
+      "sentence": "The passage names natural disasters generally and does not mention floods specifically, so applying it to a flood is an inference.",
+      "llm": "not_supported",
+      "reason": "The passage lists natural disasters, fires, accidents, or equipment failures generally and does not mention floods by name, so the claim accurately describes the wording. However, the claim goes beyond that by calling application to a flood an inference, which is a judgment the passage does not address. The passage does not state whether floods are covered or whether applying it to a flood is or is not an inference, so the claim's assertion about that is not supported."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-008",
+      "sentence": "The passages do not state a specific retention period for salvage records.",
+      "llm": "not_supported",
+      "reason": "The claim says the passages do not state a retention period for salvage records. The \u00a7 211.180(a) and (b) passage does set retention periods for batch-associated production, control, and distribution records and for components, containers, closures, and labeling, which is a general rule. Whether it applies to salvage records is not clearly stated, so the claim's broad statement that no specific retention period is given cannot be confirmed or refuted cleanly. The passages do not address salvage "
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-010",
+      "sentence": "Separately, 211.208 bars salvaging products exposed to extreme temperatures due to natural disasters, fires, accidents or equipment failures, so a hot-truck event may fall under that section as well.",
+      "llm": "not_supported",
+      "reason": "The passage supports that 211.208 bars salvaging drug products subjected to improper storage conditions, including extreme temperatures, due to natural disasters, fires, accidents, or equipment failures. It does not mention trucks, shipping events, or hot-truck incidents, so saying a hot-truck event may fall under the section adds a scope the passage does not state."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-016",
+      "sentence": "Standard of Potency\" are treated differently under the section.",
+      "llm": "supported",
+      "reason": "The passage states that allergenic extracts labeled \"No U.S. Standard of Potency\" are exempt from the requirements of this section (\u00a7 211.166(d)), which means they are treated differently under the section. The claim's wording is brief but consistent with that exemption."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-022",
+      "sentence": "Partly, and only under conditions.",
+      "llm": "not_supported",
+      "reason": "The claim is a bare fragment, 'Partly, and only under conditions.', that does not state what it applies to, so it cannot be checked against any specific proposition in the passages. Read generously as saying a supplier's report of analysis is acceptable only partly and under conditions, the passages support the conditional part (21 CFR 211.84(d)(2) requires at least one specific identity test by the manufacturer and validation of supplier reliability at appropriate intervals), but the claim does"
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-022",
+      "sentence": "The regulation refers to a report of analysis, which is the same concept as a COA.",
+      "llm": "not_supported",
+      "reason": "The passage quotes 21 CFR 211.84(d)(2), which refers to a 'report of analysis' from a supplier, and the Lexia warning letter refers to 'certificates of analysis (COAs)'. The Lexia letter uses the terms 'results from your suppliers' certificates of analysis (COAs)' and the regulation uses 'report of analysis', but neither passage states that the two terms are the same concept. The claim's equivalence is an inference from outside the passage, so it is not established by the passage."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-028",
+      "sentence": "FDA noted Lexia described the expiry as \"anecdotal,\" and said there was insufficient scientific evidence that the product would meet specifications and retain its quality through the assigned expiry.",
+      "llm": "supported",
+      "reason": "The passage states that during the inspection Lexia stated its product's expiry is \"anecdotal,\" and that for products without appropriate stability studies there is insufficient scientific evidence to support that the drug products will meet established specifications and retain their quality attributes through their assigned expiry. The claim accurately reflects both points; the attribution to FDA is consistent with the warning letter passage."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-038",
+      "sentence": "Both letters cite microbiological failures, but they differ in kind.",
+      "llm": "not_supported",
+      "reason": "The passages show both OraLabs and Active Cosmetics letters cite microbiological failures, but the passages do not compare the two letters or state that they differ in kind. The claim's comparative conclusion is not stated or directly derivable from the passages, so it is not supported."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-040",
+      "sentence": "Section 211.208 ties its scope to temperature extremes from natural disasters, fires, accidents, or equipment failures, so whether a routine warehouse excursion falls within it is not established by these passages.",
+      "llm": "supported",
+      "reason": "Section 211.208 text as quoted covers improper storage conditions including extremes in temperature 'due to natural disasters, fires, accidents, or equipment failures.' The passages do not address whether a routine warehouse temperature excursion with no such cause falls within that section, so the claim's statement that this is not established is consistent with the passage."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-043",
+      "sentence": "Eight firms are described as repeat offenders, each with a 'Repeat Violations' or 'Repeat Observations' section stating that FDA cited similar CGMP problems earlier.",
+      "llm": "not_supported",
+      "reason": "The passages describe multiple firms (Signature Formulations, Baxter, Island Kinetics, SnugZ, Excelvision-Fareva, Medline, Spa De Soleil, CareFusion 213) with repeat-violation or repeat-observation headings, which is eight firms, but the claim's count and the uniform 'Repeat Violations' or 'Repeat Observations' heading framing are not verifiable as a summary of the passages. Only the Signature, Island Kinetics, SnugZ, Excelvision, Spa De Soleil, Medline, Baxter, and CareFusion excerpts show such"
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-043",
+      "sentence": "The passages list the earlier prior actions (warning letter, meeting, or inspection) for each firm.",
+      "llm": "not_supported",
+      "reason": "The claim that the passages list the earlier prior actions for each firm is a broad scope claim that the passages do not establish. The set of passages is a collection of separate excerpts, each covering one firm, and the claim asserts a complete listing for each firm. Several passages do not list prior actions in full: the Baxter and Medline excerpts mention cited violations at other facilities without naming dates or prior actions, and the Excelvision - Fareva excerpt names a warning letter bu"
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-049",
+      "sentence": "The passage applies this to complaint files where no investigation under 211.192 is conducted.",
+      "llm": "supported",
+      "reason": "The passage (\u00a7 211.198(b)(3)) states that where an investigation under \u00a7 211.192 is not conducted, the written complaint record must include the reason an investigation was found not to be necessary and the name of the responsible person making that determination. The claim accurately describes this requirement as applying to complaint files where no such investigation is conducted."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-052",
+      "sentence": "Section 211.84(b) also ties sampling quantities to the analysis amount plus the reserve required by 211.170.",
+      "llm": "supported",
+      "reason": "Section 211.84(b) states that the number of containers sampled and the amount taken from each should be based on criteria including 'the quantity needed for analysis and reserve where required by \u00a7 211.170,' which is what the claim says."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-059",
+      "sentence": "This is the alternative to the general rule of at least 1 year after the batch's expiration date.",
+      "llm": "supported",
+      "reason": "The passage states that the general rule is retention for at least 1 year after the batch's expiration date, and that for certain OTC drug products lacking expiration dating because they meet the exemption criteria under \u00a7 211.137, the retention period is 3 years after distribution of the batch instead. Describing the OTC exemption-based 3-year rule as the alternative to the general 1-year rule follows directly from the passage."
+    },
+    {
+      "run": "20261215T021710Z-hybrid(ctx-title)+grounded-fda_manufacturing-dev-a9c6d9",
+      "case": "fda-059",
+      "sentence": "The passages do not spell out the full exemption criteria, only that \u00a7 211.137 governs them.",
+      "llm": "supported",
+      "reason": "The passages refer to certain OTC drug products lacking expiration dating because they meet the exemption criteria under \u00a7 211.137, but never state what those criteria are; they only cross-reference \u00a7 211.137. So the claim that the passages do not spell out the full exemption criteria, and only point to \u00a7 211.137, is accurate."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-002",
+      "sentence": "The New York fire policy passages also set a 60-day proof-of-loss deadline, but they are not the flood policy.",
+      "llm": "supported",
+      "reason": "The New York passages state a sixty-day deadline for a signed and sworn proof of loss under the New York Standard Fire Insurance Policy, which is the same as 60 days. They are a different policy from the Standard Flood Insurance Policy, so the claim's description is accurate."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-006",
+      "sentence": "The passages give two different durations depending on which policy applies.",
+      "llm": "supported",
+      "reason": "The passages state two different durations: the SFIP Property Removed to Safety coverage covers moved property for 45 consecutive days, while the synthetic Commercial Package Policy's Preservation of Property coverage covers property being moved or stored elsewhere for up to 30 days. Since the claim only says the passages give two different durations depending on which policy applies, and both policies are identified in the passages, the claim follows directly."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-015",
+      "sentence": "Whether this affects your second warehouse depends on whether that building is a described building in your New York policy and how long it has been empty since consolidation, and the passages don't establish either.",
+      "llm": "not_supported",
+      "reason": "The passages establish the New York standard fire policy's sixty-day vacancy restriction and its \"unless otherwise provided in writing\" exception, but say nothing about the user's second warehouse, consolidation, or whether that building is described in their policy. The claim is a conditional statement that the passages do not resolve, and it adds no contradicting fact, so it is a fair reading that the passages do not establish the relevant facts. However, the claim's core assertion that the pa"
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-015",
+      "sentence": "The passages also don't say whether a vacancy endorsement has been added.",
+      "llm": "supported",
+      "reason": "The passages state that the vacancy restriction applies unless otherwise provided in writing added to the policy, but they do not say whether any such writing or vacancy endorsement has been added to the policy in question. The claim that the passages do not say whether a vacancy endorsement has been added is therefore consistent with and follows from the text."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-015",
+      "sentence": "Your empty warehouse should be checked against the policy's described buildings, its vacancy start date, and any written modifications.",
+      "llm": "not_supported",
+      "reason": "The passage describes the New York standard fire policy's vacancy restriction (no liability for loss while a described building is vacant or unoccupied beyond sixty consecutive days, unless otherwise provided in writing). The claim is an advisory recommendation about checking a warehouse against the policy's described buildings, vacancy start date, and written modifications. It is not a factual statement the passage makes, and the passage says nothing about any warehouse or about what should be "
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-017",
+      "sentence": "Four months (about 120 days) exceeds that window, so if the spoilage is handled under Part D, the claim would be reduced by half.",
+      "llm": "not_supported",
+      "reason": "The passages establish a 90-day testing window and a 50% reduction if the alarm was disconnected or not tested within 90 days before the loss, so a four-month gap would exceed that window. However, the passages do not state the actual length of any testing gap in this claim's facts, and the claim's conclusion depends on the spoilage being handled under Part D rather than Part C, which the passages do not resolve for this case. The reduction is also triggered only for the testing failure, not aut"
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-017",
+      "sentence": "However, if the spoilage was caused by an Accident to refrigeration or climate-control equipment, the policy says it falls under Coverage Part C, not Part D, and is subject to the Part C deductible, so the Part D alarm-testing reduction would not apply by its terms.",
+      "llm": "supported",
+      "reason": "The passage in Section 5 states that loss of Perishable Stock caused by an Accident to refrigeration or climate-control equipment is covered under Coverage Part C, not Part D, and is subject to the Part C deductible. The claim's conclusion that the Part D alarm-testing reduction would not apply by its terms follows directly, since the Part D Monitoring Condition's 50% reduction is part of Part D, which does not govern such loss. The claim accurately reflects the stated rules without adding facts"
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-017",
+      "sentence": "Which part governs depends on what caused the temperature change, which the passages do not establish.",
+      "llm": "not_supported",
+      "reason": "The passages do establish which part governs based on cause: Part D covers temperature or humidity changes from an off-premises power outage, refrigerant contamination, or a Part A covered cause, while Part C governs loss from an Accident to refrigeration or climate-control equipment. The claim that the passages do not establish this is contradicted by the text, so it is not supported."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-020",
+      "sentence": "Yes, within limits.",
+      "llm": "not_supported",
+      "reason": "The claim 'Yes, within limits.' is a bare answer that does not state a proposition the passages can confirm or refute; it names no question, scope, or fact, so the passage cannot be said to support it."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-021",
+      "sentence": "Yes.",
+      "llm": "not_supported",
+      "reason": "The claim 'Yes.' is a bare answer with no proposition about any document, so it does not state anything the passages confirm or contradict; there is no assertion for the passage to support."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-021",
+      "sentence": "Both deadlines run from the loss, and the flood policy passages do not mention a written extension.",
+      "llm": "supported",
+      "reason": "The flood policy passage states the proof of loss must be sent within 60 days after the loss, and the New York fire policy passage states the deadline runs from the loss (sixty days after the loss). The flood policy text quoted in the passages contains no mention of a written extension, whereas the New York fire policy includes 'unless such time is extended in writing by this Company.' So the claim that both deadlines run from the loss and the flood passages do not mention a written extension fo"
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-022",
+      "sentence": "The three policies use different suit deadlines and different starting points.",
+      "llm": "not_supported",
+      "reason": "The passages give suit deadlines of one year from the written denial (SFIP), twenty-four months from inception of the loss (New York), and 12 months from inception of the loss with a 24-month extension for emergencies (California). The New York and California policies share the same starting point (inception of the loss), so the claim that all three policies use different starting points is not supported; only the SFIP uses a different trigger. The claim that the three policies use different dea"
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-029",
+      "sentence": "Section 3.3 requires you to keep the testing and inspection records that support the regulatory determination, but the passages do not expressly say those records must be handed over to us.",
+      "llm": "supported",
+      "reason": "Section 3.3 item 4 states that for regulatory destruction of Stock, you must keep the testing and inspection records that support the determination. The passages do not state that those records must be given to the insurer; the only provision requiring copies to be provided is Section 9 item 1(e), which covers batch records, temperature monitoring records and Quality Unit determinations, not testing and inspection records. So the claim accurately describes the passages."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-032",
+      "sentence": "An agreement in writing by the appraisers, or a decision agreed by any two of the three, sets the amount of loss, and each party pays its own appraiser while the umpire and other appraisal expenses are split equally.",
+      "llm": "supported",
+      "reason": "The passages state that a written report of agreement submitted to the insurer sets the amount of loss, that a decision agreed by any two of the appraisers and umpire sets actual cash value and loss, and that each party pays its own appraiser while bearing the other appraisal and umpire expenses equally. The claim's summary follows directly from these provisions."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-033",
+      "sentence": "Under the Regular Program, the most federal flood insurance for a non-residential building is $500,000 in building coverage, and the maximum for non-residential contents is also $500,000.",
+      "llm": "supported",
+      "reason": "The passage's table states that under the Regular Program the maximum building coverage for a Non-Residential Building is $500,000, and the maximum contents coverage for Non-Residential Property is $500,000. The claim accurately restates both figures for the Regular Program without adding conditions or scope beyond the passage."
+    },
+    {
+      "run": "20261215T022020Z-hybrid(ctx-title)+grounded-insurance-dev-d76f11",
+      "case": "ins-035",
+      "sentence": "The Section 4 civil authority provision separately says its coverage begins 72 hours after the order, which is a different trigger for that coverage only.",
+      "llm": "supported",
+      "reason": "Section 4, item 3 (Civil Authority) states 'Coverage begins 72 hours after the order,' which is a provision specific to civil authority business income loss. The claim accurately reflects that this is a separate timing condition applying to that coverage only; the passage does not mention any other trigger for it, and the claim's 'different trigger' framing follows from the civil authority item being distinct from the general Business Income item."
+    }
+  ]
+}
