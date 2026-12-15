@@ -34,7 +34,8 @@ Updated 2026-12-14. Results for each item are in `docs/EXPERIMENTS.md` (E0 to E1
 | 10 | LLM judge calibration against human verdicts | blocked: needs model answers and a human reviewer |
 | 11 | Retrieval engine: inverted-index BM25, top-k selection, persistent indexes, incremental embedding cache | done, rankings identical (E6) |
 | 12 | Selection ablations: dedupe, per-document cap, allocation, neighbors, metadata prefilter | done (E7): not the cause of multi-document losses on dev; boost prefilter available |
-| 13 | Chunking and contextual embeddings; stronger embedding models | in progress (E9) |
+| 13 | Chunking and contextual embeddings | done (E9): title context helps both domains; definitions help insurance only |
+| 13b | Stronger embedding models | in progress (E11) |
 | 14 | Optional PostgreSQL + pgvector backend: versions, provenance, tenants, row-level security, audit | done, exact search equivalent (E8, `docs/STORAGE.md`); approximate search and scale benchmarks in progress |
 | 15 | A cross-encoder relevance score as a sufficiency signal | probed on dev, not adopted (E10) |
 

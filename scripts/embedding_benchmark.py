@@ -2,7 +2,8 @@
 
     python scripts/embedding_benchmark.py bge-small bge-base [--json results/bench/embedders.json]
 
-Each model runs in its own subprocess so peak memory is the model's own. Measured on real windows of
+Each model runs in its own subprocess so peak memory is the model's own. Run it in a foreground
+terminal: Windows 11 throttles background processes (EcoQoS), which slowed embedding about 4x here. Measured on real windows of
 the corpus (the default 160-word windows) and real eval questions. Downloads a model on first use
 (into RDA_MODEL_CACHE); quality is measured separately by scripts/retrieval_experiments.py embedders.
 """
@@ -33,7 +34,13 @@ def peak_memory_mb() -> float:
 
         c = Counters()
         c.cb = ctypes.sizeof(c)
-        ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb)
+        current = ctypes.windll.kernel32.GetCurrentProcess
+        current.restype = wintypes.HANDLE  # a 64-bit pseudo-handle; the default int return truncates it
+        info = ctypes.windll.psapi.GetProcessMemoryInfo
+        info.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        info.restype = wintypes.BOOL
+        if not info(current(), ctypes.byref(c), c.cb):
+            raise OSError(ctypes.get_last_error())
         return c.PeakWorkingSetSize / 1e6
     import resource
 
@@ -54,23 +61,32 @@ def measure(key: str) -> dict:
     _ = emb.model
     load_s = time.perf_counter() - t
     texts = [w for p in list(load_passages("fda_manufacturing").values())[:80] for w in windows(p)][:96]
+    qs = [q for _, q in questions("insurance")][:30]
+
+    def query_times() -> list[float]:
+        out = []
+        for q in qs:
+            t = time.perf_counter()
+            emb.query(q)
+            out.append(time.perf_counter() - t)
+        return sorted(out)
+
+    emb.query("warm up")
+    fresh = query_times()  # a serving process that loads vectors from the cache and embeds only queries
     emb.documents(texts[:8], batch_size=8)  # warm up
     t = time.perf_counter()
     emb.documents(texts, batch_size=32)
     doc_s = time.perf_counter() - t
-    qs = [q for _, q in questions("insurance")][:30]
-    times = []
-    for q in qs:
-        t = time.perf_counter()
-        emb.query(q)
-        times.append(time.perf_counter() - t)
-    times.sort()
+    # After a large batch the same queries run several times slower in onnxruntime (measured, not
+    # explained here): a process that ingests and serves at once should use separate model instances.
+    after = query_times()
     hf = spec.model.replace("/", "--")
     size = sum(f.stat().st_size for d in Path(model_cache()).glob(f"*{hf.split('--')[-1]}*") for f in d.rglob("*") if f.is_file())
     n_windows = sum(len(windows(p)) for d in ("fda_manufacturing", "insurance") for p in load_passages(d).values())
     return {"embedder": key, "model": spec.model, "dim": spec.dim, "load_s": round(load_s, 2),
-            "docs_per_s": round(len(texts) / doc_s, 2), "query_ms_p50": round(1000 * times[len(times) // 2], 1),
-            "query_ms_p95": round(1000 * times[int(0.95 * (len(times) - 1))], 1),
+            "docs_per_s": round(len(texts) / doc_s, 2), "query_ms_p50": round(1000 * fresh[len(fresh) // 2], 1),
+            "query_ms_p95": round(1000 * fresh[int(0.95 * (len(fresh) - 1))], 1),
+            "query_ms_p50_after_batch": round(1000 * after[len(after) // 2], 1),
             "peak_memory_mb": round(peak_memory_mb(), 0), "baseline_memory_mb": round(base, 0),
             "model_disk_mb": round(size / 1e6, 0), "corpus_windows": n_windows,
             "corpus_vectors_mb": round(n_windows * spec.dim * 4 / 1e6, 2),

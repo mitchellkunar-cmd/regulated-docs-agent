@@ -6,6 +6,8 @@
 services:
   db:
     image: pgvector/pgvector:pg17
+    # Parallel HNSW builds share maintenance_work_mem through /dev/shm; Docker's default is 64 MB.
+    shm_size: 2gb
     environment:
       POSTGRES_DB: rda
       POSTGRES_USER: ${RDA_ADMIN_USER:-rda_admin}

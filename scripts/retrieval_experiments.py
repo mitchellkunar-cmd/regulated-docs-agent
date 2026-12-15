@@ -80,6 +80,9 @@ GROUPS: dict[str, list[tuple[str, str, dict]]] = {
         v("bge-large", "hybrid", embedder="bge-large"),
         v("bge-large-i", "hybrid", embedder="bge-large-i"),
         v("e5-large", "hybrid", embedder="e5-large"),
+        # The same models with the title context (E9's winner), compared against chunking-hybrid's ctx-title.
+        v("bge-small-title", "hybrid", windows={"context": "title"}),
+        v("bge-base-title", "hybrid", embedder="bge-base", windows={"context": "title"}),
     ],
     # Chunking and contextualization, isolated on vector-only retrieval, then confirmed in hybrid.
     "chunking": [

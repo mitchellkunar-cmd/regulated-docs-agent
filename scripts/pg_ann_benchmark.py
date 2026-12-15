@@ -13,7 +13,8 @@ noise. Random high-dimensional vectors are the hard case for HNSW, so recall is 
 latency, build time and size are what this mode is for.
 
 Both go through the real query path (reader role, row-level security, joins, section aggregation)
-and report recall@10 of sections against exact search for several ef_search values. The benchmark
+and report recall@10 of sections against exact search for several ef_search and candidate counts,
+end-to-end latency, and the server-side time of the index scan alone (EXPLAIN ANALYZE). The benchmark
 tenant and its index are removed at the end (--keep to leave them).
 """
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -32,7 +34,8 @@ from rdagent.store import pg
 from rdagent.store.base import Principal
 
 ROOT = Path(__file__).resolve().parents[1]
-EF_VALUES = [10, 20, 40, 80, 160, 320]
+# (hnsw.ef_search, candidate windows taken from the index before aggregating to sections)
+SETTINGS = [(40, 40), (40, 100), (100, 100), (200, 200), (400, 400)]
 K = 10
 
 
@@ -72,7 +75,11 @@ def load(tenant: str, key: str, config: str, vectors: np.ndarray, owner: np.ndar
     return time.perf_counter() - t
 
 
-def run(mode: str, n: int, keep: bool) -> dict:
+def execution_ms(plan: str) -> float:
+    return float(re.search(r"Execution Time: ([\d.]+) ms", plan).group(1))
+
+
+def run(mode: str, n: int, keep: bool, m: int = 32, ef_construction: int = 200) -> dict:
     tenant = f"bench-{uuid.uuid4().hex[:6]}"
     rng = np.random.default_rng(0)
     if mode == "real":
@@ -95,7 +102,7 @@ def run(mode: str, n: int, keep: bool) -> dict:
         queries = [q / np.linalg.norm(q) for q in queries]
     key, config = f"bench-{mode}@{dim}", "bench"
     out: dict = {"mode": mode, "sections": int(owner.max()) + 1, "windows": len(vectors), "dim": dim,
-                 "queries": len(queries), "k": K}
+                 "queries": len(queries), "k": K, "m": m, "ef_construction": ef_construction}
     with pg.connect("admin", autocommit=True) as admin:
         pg.ensure_tenant(admin, tenant, tenant, ["bench"])
         pg.register_model(admin, key, "benchmark", dim, {"benchmark": mode})
@@ -114,35 +121,35 @@ def run(mode: str, n: int, keep: bool) -> dict:
         with pg.connect("admin", autocommit=True) as admin:
             admin.execute("SET maintenance_work_mem = '1GB'")
             t = time.perf_counter()
-            name = pg.create_ann_index(admin, key, config, dim)
+            name = pg.create_ann_index(admin, key, config, dim, m, ef_construction)
             out["index_build_s"] = time.perf_counter() - t
             out["index_mb"] = admin.execute("SELECT pg_relation_size(%s)", (f"rda.{name}",)).fetchone()[0] / 1e6
             out["table_mb"] = admin.execute("SELECT pg_total_relation_size('rda.embedding_windows')").fetchone()[0] / 1e6
         out["ann"] = []
         with pg.connect("reader") as conn:
             store_pg = pg.PgVectorStore(conn)
-            plan = conn.execute("EXPLAIN " + "SELECT 1").fetchone()  # warm the connection
-            del plan
-            for ef in EF_VALUES:
+            for ef, cand in SETTINGS:
                 recalls, times = [], []
                 for q, truth in zip(queries, exact, strict=True):
                     t = time.perf_counter()
                     got = [h.passage_id for h in store_pg.search(principal, key, config, q, K, exact=False,
-                                                                 ef_search=ef, candidates=max(ef, 4 * K))]
+                                                                 ef_search=ef, candidates=cand)]
                     times.append(time.perf_counter() - t)
                     recalls.append(len(set(got) & set(truth)) / max(1, len(truth)))
-                row = {"ef_search": ef, "recall_at_10": float(np.mean(recalls)), "min_recall": float(np.min(recalls)),
-                       "ms_p50": 1000 * float(np.median(times)), "ms_p95": 1000 * float(np.percentile(times, 95))}
+                # Server-side time of the index scan alone (the rest is round trips and the join).
+                scan = [execution_ms(store_pg.search(principal, key, config, q, K, exact=False, ef_search=ef,
+                                                     candidates=cand, explain="analyze")) for q in queries[:30]]
+                row = {"ef_search": ef, "candidates": cand, "recall_at_10": float(np.mean(recalls)),
+                       "min_recall": float(np.min(recalls)), "zero_recall_queries": int(sum(r == 0 for r in recalls)),
+                       "ms_p50": 1000 * float(np.median(times)), "ms_p95": 1000 * float(np.percentile(times, 95)),
+                       "index_scan_ms_p50": float(np.median(scan))}
                 out["ann"].append(row)
                 print(json.dumps({k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()}), flush=True)
-            # Confirm the planner actually used the HNSW index.
-            conn.execute("SELECT set_config('rda.tenant', %s, false), set_config('rda.groups', 'bench', false)", (tenant,))
-            from pgvector import Vector
-
-            plan = "\n".join(r[0] for r in conn.execute(
-                f"EXPLAIN SELECT window_pk FROM rda.embedding_windows w WHERE w.model_key = '{key}' AND w.config = '{config}' "
-                f"ORDER BY (w.embedding::vector({dim})) <#> %s::vector({dim}) LIMIT 40", (Vector(queries[0]),)).fetchall())
-            out["uses_hnsw_index"] = "ann_" in plan
+            # Confirm the planner used the HNSW index for the very query that was timed.
+            plan = store_pg.search(principal, key, config, queries[0], K, exact=False, ef_search=40,
+                                   candidates=100, explain=True)
+            out["uses_hnsw_index"] = "Index Scan using ann_" in plan
+            out["plan"] = re.sub(r"'\[[^\]]*\]'", "'[query vector]'", plan)
     finally:
         if not keep:
             with pg.connect("admin", autocommit=True) as admin:
@@ -159,13 +166,19 @@ def main() -> None:
     ap.add_argument("mode", choices=["real", "synthetic"])
     ap.add_argument("n", nargs="?", type=int, default=10_000, help="sections (synthetic mode)")
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--m", type=int, default=32)
+    ap.add_argument("--ef-construction", type=int, default=200)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
-    res = run(args.mode, args.n, args.keep)
+    res = run(args.mode, args.n, args.keep, args.m, args.ef_construction)
     print(json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in res.items() if k != "ann"}))
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(res, indent=2), encoding="utf-8")
+        old = json.loads(args.json.read_text(encoding="utf-8")) if args.json.exists() else []
+        old = old if isinstance(old, list) else [old]
+        same = (res["mode"], res["sections"], res["m"], res["ef_construction"])
+        rows = [r for r in old if (r.get("mode"), r.get("sections"), r.get("m"), r.get("ef_construction")) != same]
+        args.json.write_text(json.dumps([*rows, res], indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

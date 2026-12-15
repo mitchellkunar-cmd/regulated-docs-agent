@@ -281,3 +281,83 @@ against 0.6 to 20 ms in memory.
 
 **Decision.** The database is a storage and access-control backend, not a quality change.
 Evaluation and CI keep using exact in-memory search.
+
+## E9 (2026-12-14): window size, overlap, aggregation and contextual embeddings
+
+**Question.** Do other window sizes, overlap, section scoring, or extra context in each embedded
+window (the document title, document metadata, the definitions of terms the window uses) retrieve
+better? Isolated on vector-only retrieval first, then the winners confirmed in hybrid. bge-small, dev,
+evidence answerer.
+
+**Vector only** (`results/experiments/chunking__*.md`, and the `__only-...` files for the definitions
+variants; answers correct, R@5, MRR):
+
+| Variant | FDA (34) | Insurance (21) |
+|---|---|---|
+| Baseline: 160-word windows, 120 stride, heading line | 26, 86.2, 0.840 | 13, 66.7, 0.353 |
+| 80 / 60 | 26, 86.2, 0.854 | 14, 58.3, 0.363 |
+| 120 / 60 | 27, 89.7, 0.849 | 13, 61.1, 0.405 |
+| 256 / 192 | 24, 79.3, 0.800 | 12, 61.1, 0.393 |
+| 320 / 240 | 26, 86.2, 0.791 | 13, 66.7, 0.430 |
+| 160 / 80 | 26, 86.2, 0.850 | 13, 61.1, 0.421 |
+| Section scores the mean of its best two windows | 26, 87.9, 0.802 | 15, 66.7, 0.400 |
+| **Document title line** | **28, 87.9, 0.913** | **16, 78.7, 0.648** |
+| Title, type, jurisdiction, applicability, version | 26, 84.5, 0.871 | 13, 69.4, 0.621 |
+| Heading + definitions of terms used | 23, 74.1, 0.717 | 12, 61.1, 0.320 |
+| Title + definitions of terms used | 26, 82.8, 0.804 | 17, 80.6, 0.681 |
+
+**Hybrid** (`results/experiments/chunking-hybrid__*.md`):
+
+| Variant | FDA (34) | Insurance (21) | Wrong answers to questions to decline |
+|---|---|---|---|
+| Baseline | 27, R@5 86.2, MRR 0.804 | 15, 75.9, 0.638 | FDA 3 of 5, insurance 0 of 3 |
+| **Title** | **29** (+fda-006, fda-040), 91.4, 0.871 | **17** (+ins-022, ins-032), 80.6, 0.747 | unchanged |
+| Title + definitions | 27, 86.2, 0.789 | 19 (+ins-020, 022, 029, 032), 91.7, 0.765 | unchanged |
+| 120 / 60 windows | 28, 93.1, 0.823 | 15, 75.9, 0.671 | unchanged |
+| Boost prefilter | 27, 87.9, 0.804 | 16, 87.0, 0.696 | unchanged |
+| Title + boost | 29, 91.4, 0.871 | 17, 80.6, 0.704 | unchanged |
+
+- **The title line is the one change that helps both domains, in both retrievers, with no loss in
+  hybrid.** The insurance collection holds three near-identical SFIP forms; a window that says "the
+  building" doesn't say which form it is from until the title is in the text. R@1 for vector-only
+  insurance goes from 11.1 to 35.2.
+- Window size and overlap move single questions both ways; no setting is better on both domains.
+- Metadata in the text (type, jurisdiction, version) hurts: those words are shared by many documents
+  and pull unrelated windows together. Metadata belongs in filters.
+- Definitions help where the defined terms carry the meaning (insurance policies: "Covered Property",
+  "Actual Cash Value") and hurt where they are generic (21 CFR 210.3's "Batch" and "Drug product"
+  attached to most CGMP sections). A per-domain setting would fit dev, but with 21 insurance questions
+  that is the kind of choice E5 showed doesn't hold on test, so it is reported, not adopted.
+- Hybrid with the title context (29 and 17) is ahead of structured search on dev (28 and 16).
+
+**Decision.** Title context becomes the recommended embedding configuration for vector and hybrid
+(`{"retriever": {"windows": {"context": "title"}}}`). The default stays the baseline windows until it
+is confirmed outside dev, because the saved runs and caches are keyed to it. Definitions context stays
+available as an experiment.
+
+## E10 (2026-12-14): a cross-encoder relevance score as an abstention signal
+
+**Question.** The evidence answerer answers 8 of 9 test questions it should decline (E5). E0 found that
+neither word overlap nor the top retrieval score separates answerable from unanswerable questions. Does
+a cross-encoder, which reads question and passage together, do better? No new model: ms-marco MiniLM
+is already used by hybrid-rerank.
+
+**Method** (`scripts/sufficiency_probe.py`, `results/bench/sufficiency_probe_dev.json`; dev only):
+structured search's top 5 sections, every window scored against the question, best score per
+question. Declining below a threshold:
+
+| Threshold | FDA: declined of 5 to decline / wrongly declined of 29 answerable | Insurance: of 3 / of 18 |
+|---|---|---|
+| -6 | 0 / 0 | 2 / 1 |
+| -4 | 1 / 0 | 2 / 4 |
+| -2 | 3 / 2 | 2 / 6 |
+| -1 | 4 / 2 | 2 / 8 |
+| 0 | 4 / 3 | 3 / 9 |
+
+One FDA question to decline (fda-062) scores 5.28, above the median answerable question (4.24).
+Insurance answerable questions score low in general (median 0.18), because policy language is far
+from the question's wording.
+
+**Decision.** Not adopted. No threshold works for both domains, and choosing one from 8 dev questions
+to decline would repeat E5. Deciding whether retrieved text answers the question needs the grounded
+answerer's judgment, which is the model-backed run still waiting on approval.

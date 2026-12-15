@@ -151,8 +151,14 @@ def _ident(prefix: str, *parts: str) -> str:
     return prefix + hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
-def create_ann_index(conn, key: str, config: str, dim: int, m: int = 16, ef_construction: int = 64) -> str:
-    """An HNSW index (inner product) on one model and window config's vectors. Returns its name."""
+def create_ann_index(conn, key: str, config: str, dim: int, m: int = 32, ef_construction: int = 200) -> str:
+    """An HNSW index (inner product) on one model and window config's vectors. Returns its name.
+
+    m=32, ef_construction=200 rather than pgvector's 16 and 64: regulatory text has many near-
+    duplicate windows (the same clause in several policy forms, editions and window contexts), and on
+    the real bge-small vectors the defaults left 13 of 131 queries with none of the exact top 10
+    (recall@10 0.83 at 40 candidates; 0.989, worst query 0.5, with these settings and 100 candidates).
+    """
     from psycopg import sql
 
     name = _ident("ann_", key, config, str(m), str(ef_construction))
@@ -317,7 +323,10 @@ class PgVectorStore:
 
     def search(self, principal: Principal, model_key: str, config: str, query: np.ndarray, k: int,
                flt: SearchFilter | None = None, *, exact: bool = True, ef_search: int | None = None,
-               candidates: int | None = None) -> list[SectionHit]:
+               candidates: int | None = None, explain: bool | str = False) -> list[SectionHit] | str:
+        """Top k sections. With explain=True, returns the query plan instead of the results (same
+        transaction settings and SQL), to check that approximate search uses the HNSW index;
+        explain="analyze" runs the query and returns the plan with timings."""
         from pgvector import Vector
         from psycopg import sql
 
@@ -325,10 +334,12 @@ class PgVectorStore:
         q = Vector(np.asarray(query, dtype=np.float32))
         params.update(q=q, k=k, model=model_key, config=config)
         with self.conn.transaction():
-            self.conn.execute("SELECT set_config('rda.tenant', %s, true), set_config('rda.groups', %s, true)",
-                              (principal.tenant, ",".join(sorted(principal.groups))))
+            # JIT compilation costs more than these short queries save (measured ~1 s against ~1 ms).
+            self.conn.execute("SELECT set_config('rda.tenant', %s, true), set_config('rda.groups', %s, true), "
+                              "set_config('jit', 'off', true)", (principal.tenant, ",".join(sorted(principal.groups))))
+            prefix = ("EXPLAIN (ANALYZE, BUFFERS) " if explain == "analyze" else "EXPLAIN ") if explain else ""
             if exact:
-                rows = self.conn.execute(f"""
+                rows = self.conn.execute(prefix + f"""
                     SELECT s.passage_id, s.doc_id, max(-(w.embedding <#> %(q)s)) AS score
                     FROM rda.embedding_windows w
                     JOIN rda.sections s ON s.section_pk = w.section_pk
@@ -340,28 +351,43 @@ class PgVectorStore:
                     LIMIT %(k)s""", params).fetchall()
             else:
                 dim = len(query)
-                self.conn.execute(sql.SQL("SET LOCAL hnsw.ef_search = {}").format(sql.Literal(int(ef_search or 40))))
-                self.conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
+                # Two statements. (1) Candidate windows from the HNSW index. Row-level security adds
+                # tenant and document predicates the planner can't estimate (they call
+                # visible_docs()), so left alone it picks a btree scan plus a sort: exact search in
+                # disguise (measured: scripts/pg_ann_benchmark.py). Making sorts look expensive for
+                # this one statement steers it to the index's order; the security predicates still
+                # filter every row the index returns, and iterative scan continues until enough pass.
+                self.conn.execute("SELECT set_config('hnsw.ef_search', %s, true), "
+                                  "set_config('hnsw.iterative_scan', 'relaxed_order', true), "
+                                  "set_config('enable_sort', 'off', true)", (str(int(ef_search or 40)),))
                 params["cand"] = int(candidates or max(4 * k, 100))
                 doc_cond = "AND w.doc_id = ANY(%(doc_ids)s)" if "doc_ids" in params else ""
                 # Literals (not parameters) for model and config, so the planner can match the
                 # partial HNSW index's WHERE clause.
-                query_sql = sql.SQL("""
-                    WITH cand AS MATERIALIZED (
-                        SELECT w.section_pk, -((w.embedding::vector({dim})) <#> %(q)s::vector({dim})) AS sim
-                        FROM rda.embedding_windows w
-                        WHERE w.model_key = {model} AND w.config = {config} {doc_cond}
-                        ORDER BY (w.embedding::vector({dim})) <#> %(q)s::vector({dim})
-                        LIMIT %(cand)s)
+                cand_sql = sql.SQL(prefix + """
+                    SELECT w.section_pk, -((w.embedding::vector({dim})) <#> %(q)s::vector({dim})) AS sim
+                    FROM rda.embedding_windows w
+                    WHERE w.model_key = {model} AND w.config = {config} {doc_cond}
+                    ORDER BY (w.embedding::vector({dim})) <#> %(q)s::vector({dim})
+                    LIMIT %(cand)s""").format(dim=sql.Literal(dim), model=sql.Literal(model_key),
+                                              config=sql.Literal(config), doc_cond=sql.SQL(doc_cond))
+                cand = self.conn.execute(cand_sql, params).fetchall()
+                if explain:
+                    return "\n".join(r[0] for r in cand)
+                self.conn.execute("SELECT set_config('enable_sort', 'on', true)")
+                # (2) Sections of those windows, under the same security predicates and filters,
+                # scored by their best candidate window.
+                params.update(pks=[r[0] for r in cand], sims=[float(r[1]) for r in cand])
+                rows = self.conn.execute(f"""
                     SELECT s.passage_id, s.doc_id, max(c.sim) AS score
-                    FROM cand c
+                    FROM unnest(%(pks)s::bigint[], %(sims)s::float8[]) AS c(section_pk, sim)
                     JOIN rda.sections s ON s.section_pk = c.section_pk
                     JOIN rda.document_versions v ON v.version_id = s.version_id
                     JOIN rda.documents d ON d.tenant_id = s.tenant_id AND d.doc_id = s.doc_id
                     WHERE {cond}
                     GROUP BY s.passage_id, s.doc_id
                     ORDER BY score DESC, s.passage_id COLLATE "C"
-                    LIMIT %(k)s""").format(dim=sql.Literal(dim), model=sql.Literal(model_key),
-                                           config=sql.Literal(config), doc_cond=sql.SQL(doc_cond), cond=sql.SQL(cond))
-                rows = self.conn.execute(query_sql, params).fetchall()
+                    LIMIT %(k)s""", params).fetchall()
+        if explain:
+            return "\n".join(r[0] for r in rows)
         return [SectionHit(pid, doc, float(score)) for pid, doc, score in rows]

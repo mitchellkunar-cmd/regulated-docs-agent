@@ -173,3 +173,30 @@ def test_versions_as_of_retire_purge_and_audit(tenants):
             "SELECT action FROM rda.audit_log WHERE tenant_id = %s AND details->>'doc_id' = 'doc-v' ORDER BY event_id", (alpha,)).fetchall()]
         assert "insert documents" in actions and "update document_versions" in actions and "delete documents" in actions
         assert admin.execute("SELECT count(*) FROM rda.sections WHERE tenant_id = %s AND doc_id = 'doc-v'", (alpha,)).fetchone()[0] == 0
+
+
+@needs_db
+def test_approximate_search_uses_hnsw_and_still_enforces_row_level_security(tenants):
+    alpha, beta = tenants
+    angles = np.linspace(0, 1.5, 12)
+    load(alpha, "doc-a", ["claims"], [rec(f"doc-a#{i}", f"a {i}") for i in range(6)],
+         [unit(np.cos(t), np.sin(t)) for t in angles[:6]])
+    load(alpha, "doc-l", ["legal"], [rec(f"doc-l#{i}", f"l {i}") for i in range(3)],
+         [unit(np.cos(t), np.sin(t)) for t in angles[6:9]])
+    # The other tenant's vectors are the closest to the query: they must never come back.
+    load(beta, "doc-b", ["claims"], [rec(f"doc-b#{i}", f"b {i}") for i in range(3)], [unit(1, 0.001 * i) for i in range(3)])
+    with pg.connect("admin", autocommit=True) as admin:
+        name = pg.create_ann_index(admin, MODEL, "cfg", 2)
+    try:
+        with pg.connect("reader") as conn:
+            store = pg.PgVectorStore(conn)
+            who = Principal(alpha, frozenset({"claims"}))
+            plan = store.search(who, MODEL, "cfg", unit(1, 0), 5, exact=False, explain=True)
+            assert f"Index Scan using {name}" in plan
+            approx = store.search(who, MODEL, "cfg", unit(1, 0), 5, exact=False, ef_search=40, candidates=20)
+            exact = store.search(who, MODEL, "cfg", unit(1, 0), 5)
+        assert {h.doc_id for h in approx} == {"doc-a"}
+        assert [h.passage_id for h in approx] == [h.passage_id for h in exact]
+    finally:
+        with pg.connect("admin", autocommit=True) as admin:
+            admin.execute(f'DROP INDEX IF EXISTS rda."{name}"')
