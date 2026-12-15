@@ -32,6 +32,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from rdagent.answer.providers import provider_from_name
 from rdagent.evals.dataset import EVALS, load_eval_set, load_splits, subset
 from rdagent.evals.runner import RUNS, run_eval
 from rdagent.evals.system import Answer
@@ -44,6 +45,7 @@ OUT = ROOT / "results" / "bench" / "pipeline_compare"
 DOMAINS = ("fda_manufacturing", "insurance")
 SPLITS = ("dev", "adversarial")
 SPEND_FILE = ".cache/spend/phase-p4.json"
+REWRITES = ROOT / "results" / "bench" / "query_rewrites.jsonl"
 BASE = "hybrid(ctx-title)+grounded"
 MODEL = "claude-haiku-5-5"
 
@@ -133,22 +135,46 @@ def _save(tag: str, rows: list[dict[str, Any]]) -> None:
     path.write_text(json.dumps(old + rows, indent=2), encoding="utf-8")
 
 
-def cmd_live(configs: list[str], repeats: int, cap: float, tag: str, extra: dict[str, Any]) -> None:
-    for rep in range(repeats):
+def _only(es, cases: set[str] | None):
+    """The eval set restricted to the named case ids (routing runs a strong model on a subset)."""
+    if not cases:
+        return es
+    import dataclasses
+
+    return dataclasses.replace(es, cases=[c for c in es.cases if c.id in cases])
+
+
+def cmd_live(configs: list[str], repeats: int, cap: float, tag: str, extra: dict[str, Any],
+             cases: set[str] | None = None, label: str = "", first: int = 0) -> None:
+    for rep in range(first, first + repeats):
         for config in configs:
             for domain in DOMAINS:
                 for split in SPLITS:
-                    system = build_system(name(config), domain, options(config, cap, extra))
-                    result = run_eval(system, eval_set(domain, split), split=split)
-                    _save(tag, [{"config": config, "mode": "live", "repeat": rep, "domain": domain, "split": split,
+                    es = _only(eval_set(domain, split), cases)
+                    if not es.cases:
+                        continue
+                    opts = options(config, cap, extra)
+                    multi_query = opts.pop("multi_query", None)
+                    system = build_system(BASE, domain, opts)
+                    if multi_query:  # P5: original query + guarded rewrites, fused (query_expansion.py)
+                        from rdagent.systems.query_expansion import MultiQueryRetrieval, Rewriter
+
+                        rw = Rewriter(provider_from_name(MODEL, effort="low", spend_cap_usd=cap,
+                                                         spend_file=SPEND_FILE), MODEL, REWRITES)
+                        system.retriever = MultiQueryRetrieval(system.retriever, rw, multi_query)
+                    system.name = name(config) + label
+                    result = run_eval(system, es, split=split)
+                    _save(tag, [{"config": config + label, "mode": "live", "repeat": rep, "domain": domain, "split": split,
                                  "run": result.run_dir.name}])
                     o = result.summary["overall"]
                     print(f"{config} rep{rep} {domain} {split}: {o['answer_correct_n']}/{o['n']} "
                           f"${o['total_cost_usd']} -> {result.run_dir.name}")
 
 
-def cmd_replay(configs: list[str], source: str, cap: float, tag: str, extra: dict[str, Any]) -> None:
-    sources = [r for r in json.loads(_ledger(source).read_text(encoding="utf-8")) if r["config"] == "A"]
+def cmd_replay(configs: list[str], source: str, cap: float, tag: str, extra: dict[str, Any],
+               repeats: set[int] | None = None) -> None:
+    sources = [r for r in json.loads(_ledger(source).read_text(encoding="utf-8"))
+               if r["config"] == "A" and r["mode"] == "live" and (repeats is None or r["repeat"] in repeats)]
     for src in sources:
         for config in configs:
             system = build_system(BASE, src["domain"], options(config, cap, extra))
@@ -196,7 +222,7 @@ def case_metrics(row: dict, trace: dict, recorded_latency: float | None) -> dict
     return {"correct": bool(sc["answer_correct"]), "answerable": row["answerable"],
             "false_answer": bool(sc.get("false_answer")), "false_decline": bool(sc.get("false_abstention")),
             "facts": sc.get("facts_covered"), "cp": sc.get("citation_precision"), "cr": sc.get("citation_recall"),
-            "claims": sc.get("claims", 0), "claims_unsupported": sc.get("claims_unsupported", 0),
+            "claims": sc.get("claims") or 0, "claims_unsupported": sc.get("claims_unsupported") or 0,
             "category": row["category"], "cost": row["totals"]["cost_usd"], "latency": lat,
             "calls": model_calls(trace), "error": row["status"] != "ok"}
 
@@ -309,23 +335,30 @@ def main() -> None:
         if c != "record":
             p.add_argument("configs", nargs="+", choices=list(CONFIGS))
         p.add_argument("--repeats", type=int, default=1)
+        p.add_argument("--first-repeat", type=int, default=0, help="index of the first repeat (continue a series)")
         p.add_argument("--spend-cap", type=float, default=5.0,
                        help="cumulative ceiling in the phase spend file (a local estimate, not provider-enforced)")
         p.add_argument("--tag", default="phase4")
         p.add_argument("--options", default="{}", help="extra answerer options as JSON")
+        p.add_argument("--cases", help="comma-separated case ids to run (default: all)")
+        p.add_argument("--label", default="", help="suffix for the configuration name, e.g. -sonnet")
         if c == "replay":
             p.add_argument("--from", dest="source", default="phase4")
+            p.add_argument("--source-repeats", help="comma-separated A repeats to replay (default: all)")
     r = sub.add_parser("report")
     r.add_argument("tags", nargs="*", default=["phase4"])
     args = ap.parse_args()
     if args.cmd == "report":
         return cmd_report(args.tags)
     extra = json.loads(args.options)
+    cases = set(args.cases.split(",")) if args.cases else None
     if args.cmd == "record":
-        return cmd_live(["A"], args.repeats, args.spend_cap, args.tag, extra)
+        return cmd_live(["A"], args.repeats, args.spend_cap, args.tag, extra, cases, args.label, args.first_repeat)
     if args.cmd == "live":
-        return cmd_live(args.configs, args.repeats, args.spend_cap, args.tag, extra)
-    return cmd_replay(args.configs, args.source, args.spend_cap, args.tag, extra)
+        return cmd_live(args.configs, args.repeats, args.spend_cap, args.tag, extra, cases, args.label,
+                        args.first_repeat)
+    reps = {int(x) for x in args.source_repeats.split(",")} if args.source_repeats else None
+    return cmd_replay(args.configs, args.source, args.spend_cap, args.tag, extra, reps)
 
 
 if __name__ == "__main__":

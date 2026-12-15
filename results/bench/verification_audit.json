@@ -1,0 +1,21 @@
+{
+  "rejected_claims": 29,
+  "in_answers_lost_under_v1": 11,
+  "judge_usd": 0.09833,
+  "judges": {
+    "judge_local-nli": {
+      "independence": "independent",
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "supported": 26,
+      "supported_in_lost_answers": 10,
+      "of": 29
+    },
+    "judge_anthropic": {
+      "independence": "same-family",
+      "model": "claude-sonnet-5-5",
+      "supported": 24,
+      "supported_in_lost_answers": 9,
+      "of": 29
+    }
+  }
+}
