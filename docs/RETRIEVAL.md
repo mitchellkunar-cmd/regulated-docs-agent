@@ -58,7 +58,7 @@ step. Kept as defaults, with switches (`dedupe`, `max_per_doc`, `allocate`, `nei
 
 | Switch | Options | Finding |
 |---|---|---|
-| `dedupe` (hybrid) | `cross-doc` (default), `same-doc`, `applicability`, `off` | no answer changes; off loses ins-025, because the client's form preference lives in dedupe |
+| `dedupe` (hybrid) | `cross-doc` (default), `same-doc`, `applicability`, `off` | no answer changes; off loses ins-025, because the scenario's form preference lives in dedupe |
 | `max_per_doc` | 3 (default), any int, `dynamic`, `None` | off or dynamic raises R@10, loses ins-025 in hybrid |
 | `allocate` | 1 (default), n | round-robin of each named document's top n: no change |
 | `neighbors` | 0 (default), n | adjacent sections at half score: hurts R@3 |
@@ -151,7 +151,7 @@ python -m rdagent.evals run --system "hybrid(ctx-title)+evidence" \
   loses that document under a hard prefilter; the boost prefilter avoids that but was designed on dev.
 - Definitions are scoped to their document and to CFR parts their section names; other cross-document
   definitions are not modeled.
-- The client's preferred policy form lives inside near-duplicate collapse; it belongs in tenant
+- The insured's preferred policy form lives inside near-duplicate collapse; it belongs in tenant
   metadata (which forms a tenant holds).
 - Scale results beyond the real corpus are computational only (synthetic text and random vectors);
   they say nothing about retrieval quality at that size.

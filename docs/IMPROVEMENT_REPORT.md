@@ -304,7 +304,7 @@ Not ready:
 4. **Variance.** One run per configuration on test; dev runs miss different questions run to run.
 5. **No service layer.** No API, authentication, rate limiting, monitoring or load testing. p95
    latency is 18 to 21 s per question.
-6. **Data handling.** These documents are public. A client's documents would need a data-handling
+6. **Data handling.** These documents are public. An organization's own documents would need a data-handling
    review before any were sent to a hosted model; the local-model path (Ollama) exists but has not
    been measured.
 

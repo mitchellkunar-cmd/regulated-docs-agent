@@ -5,7 +5,7 @@
 id: insurance
 name: Commercial property coverage review
 engagement: >
-  Same client, different team. After a loss at the plant (a flood, a fire, or an equipment failure
+  The same illustrative manufacturer, a different team. After a loss at the plant (a flood, a fire, or an equipment failure
   that spoils temperature-sensitive product), finance and risk need source-cited answers on what the
   policies cover, what they exclude, and what the policies require them to do to file a claim.
 document_types:
@@ -33,7 +33,7 @@ document_aliases:
   ny-fire-policy: ["New York"]
   ca-fire-policy: ["California"]
   synthetic-package-policy: ["package policy"]
-# The client is a commercial manufacturer, so of the three federal flood policy forms, the one it holds
+# The scenario's insured is a commercial manufacturer, so of the three federal flood policy forms, the one it holds
 # is the General Property Form. Where the three forms repeat a clause, that's the copy to keep.
 preferred_documents: [sfip-general-property]
 # Plain words finance and risk ask with, mapped to policy vocabulary. Prompted by dev-split misses

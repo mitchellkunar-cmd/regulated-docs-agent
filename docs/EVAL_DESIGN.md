@@ -30,7 +30,7 @@ Two domains, 113 questions:
 
 Each case records:
 
-- **The question,** written the way the client's quality, finance or risk team would ask it.
+- **The question,** written the way the scenario's quality, finance or risk team would ask it.
 - **Category and difficulty.**
 - **Gold citations:** passage ids such as `21-cfr-211#211.192`.
 - **Required facts:** short phrases a correct answer must state. Each one appears word for word in a gold passage.

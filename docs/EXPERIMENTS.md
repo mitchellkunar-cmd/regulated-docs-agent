@@ -255,7 +255,7 @@ points):
   The multi-document losses (ins-021, ins-025; fda-040 in hybrid) are lost by the answer step, which
   cites too few of the retrieved sections.
 - Turning dedupe off changes no answer but drops insurance multi-document citation coverage from 100%
-  to 83.3%: ins-025. The client's form preference (`preferred_documents`) lives inside the dedupe
+  to 83.3%: ins-025. The scenario's form preference (`preferred_documents`) lives inside the dedupe
   step; without it the RCBAP copy of a clause outranks the general-property copy the question needs.
   The preference belongs in tenant metadata (which policy forms a tenant holds), not in dedupe.
 - A hard prefilter depends on entity resolution: fda-038 names two firms and only one routes, so the

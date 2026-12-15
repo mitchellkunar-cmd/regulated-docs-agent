@@ -5,8 +5,8 @@ name: FDA-regulated drug manufacturing quality and compliance
 engagement: >
   The quality and regulatory team at an FDA-regulated (GMP) drug manufacturer wants to ask
   source-cited questions across FDA regulations, guidance and enforcement history before an
-  inspection, without anyone reading hundreds of documents by hand. No client documents or data
-  are used; every source is public.
+  inspection, without anyone reading hundreds of documents by hand. This is an illustrative
+  scenario; every source is public.
 document_types:
   - id: cfr
     description: Code of Federal Regulations, 21 CFR Parts 210 and 211 (drug cGMP)
