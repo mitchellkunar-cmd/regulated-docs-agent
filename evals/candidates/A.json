@@ -1,0 +1,174 @@
+{
+ "candidate": "A",
+ "role": "default",
+ "system": "hybrid(ctx-title)+grounded",
+ "options": {
+  "retriever": {
+   "windows": {
+    "context": "title"
+   }
+  },
+  "model": "claude-haiku-5-5",
+  "provider_options": {
+   "effort": "medium"
+  }
+ },
+ "answerer": {
+  "answerer": "grounded",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "timeout_s": 180.0,
+  "max_retries": 2,
+  "refusal_fallback": false,
+  "max_passages": 8,
+  "per_document": 2,
+  "extra_ratio": 0.5,
+  "max_passage_chars": 6000,
+  "max_context_chars": 40000,
+  "max_tokens": 16000,
+  "max_model_calls": 3,
+  "follow_up": true,
+  "check_references": true,
+  "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+ },
+ "answerer_sha256": "f680418fb8ef0fa0ce021a50abb8e1a1dd192c46fa65d15d663059eac29329bc",
+ "retriever": {
+  "structured": {
+   "k": 5,
+   "cite": 2,
+   "k1": 1.2,
+   "b": 0.75,
+   "title_weight": 3,
+   "heading_weight": 2,
+   "route_bonus": 0.6,
+   "max_per_doc": 3,
+   "min_overlap": 0.5,
+   "model": "none",
+   "allocate": 1,
+   "neighbors": 0,
+   "prefilter": false,
+   "passages": 391,
+   "aliases": 69,
+   "query_synonyms": {
+    "smell": [
+     "organoleptic"
+    ],
+    "taste": [
+     "organoleptic"
+    ],
+    "visual check": [
+     "organoleptic examination"
+    ],
+    "sensory": [
+     "organoleptic"
+    ],
+    "certificate of analysis": [
+     "report of analysis"
+    ],
+    "coa": [
+     "report of analysis"
+    ],
+    "vendor": [
+     "supplier"
+    ],
+    "rework": [
+     "reprocessing"
+    ],
+    "keep records": [
+     "retained",
+     "maintained"
+    ],
+    "record retention": [
+     "retained"
+    ],
+    "expiry": [
+     "expiration"
+    ],
+    "shelf life": [
+     "expiration dating"
+    ],
+    "flood": [
+     "natural disasters"
+    ],
+    "hurricane": [
+     "natural disasters"
+    ],
+    "storm": [
+     "natural disasters"
+    ],
+    "deviation": [
+     "discrepancy",
+     "investigation"
+    ],
+    "out of spec": [
+     "specifications"
+    ],
+    "sop": [
+     "written procedures"
+    ],
+    "lab": [
+     "laboratory"
+    ],
+    "repeat offender": [
+     "repeat violations"
+    ]
+   }
+  },
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "window": 160,
+  "stride": 120,
+  "rrf_k": 60,
+  "depth": 100,
+  "prefilter": "none",
+  "duplicates": {
+   "mode": "cross-doc",
+   "measure": "jaccard of word 5-grams",
+   "threshold": 0.8,
+   "common_phrase_cutoff": 40,
+   "depth": 50,
+   "preferred_documents": [],
+   "pairs": 219
+  },
+  "embedding": {
+   "key": "bge-small",
+   "model": "BAAI/bge-small-en-v1.5",
+   "dim": 384,
+   "query_prefix": "",
+   "doc_prefix": "",
+   "windows": {
+    "window": 160,
+    "stride": 120,
+    "context": "title"
+   },
+   "aggregate": "max",
+   "windows_n": 1204,
+   "vector_bytes": 1849344
+  },
+  "model": "none",
+  "libraries": {
+   "fastembed": "0.9.1",
+   "onnxruntime": "1.32.0",
+   "numpy": "2.5.5"
+  }
+ },
+ "retriever_sha256": "8a2cae3001a3c8c8b65bbfa9efd16a05d7023f5a866b803c88affcadf9274d91",
+ "scorer": "v1",
+ "frozen_at_commit": "1c3dbef9c6700eef855a9b3dd8ad5929a918454c",
+ "evidence_runs": [
+  "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997",
+  "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf",
+  "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9",
+  "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f",
+  "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083",
+  "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5",
+  "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c",
+  "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f",
+  "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d",
+  "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc",
+  "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f",
+  "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622"
+ ],
+ "evidence_archive": "results/frozen/2026-12-15-phase4",
+ "note": "Frozen in phase 5. Validation runs must use exactly this configuration; a change is a new candidate. Spending caps are set per run and are not part of the behavior config."
+}
