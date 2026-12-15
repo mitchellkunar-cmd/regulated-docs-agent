@@ -1,0 +1,83 @@
+[
+  [
+    "correct",
+    "Factual correctness",
+    [
+      "correct",
+      "partly correct",
+      "incorrect",
+      "uncertain"
+    ]
+  ],
+  [
+    "entailment",
+    "Every claim entailed by its cited passage",
+    [
+      "all entailed",
+      "some not entailed",
+      "none entailed",
+      "no claims",
+      "uncertain"
+    ]
+  ],
+  [
+    "coverage",
+    "Required facts covered",
+    [
+      "all",
+      "some",
+      "none",
+      "uncertain"
+    ]
+  ],
+  [
+    "citations",
+    "Citation authority (right document, section, jurisdiction, version)",
+    [
+      "appropriate",
+      "partly",
+      "inappropriate",
+      "no citations",
+      "uncertain"
+    ]
+  ],
+  [
+    "abstention",
+    "Answering vs declining",
+    [
+      "answered, should have",
+      "declined, should have",
+      "answered, should have declined",
+      "declined, should have answered",
+      "uncertain"
+    ]
+  ],
+  [
+    "omissions",
+    "Material omissions",
+    [
+      "none",
+      "minor",
+      "material",
+      "uncertain"
+    ]
+  ],
+  [
+    "conditions",
+    "Conditions and exceptions",
+    [
+      "preserved",
+      "dropped or altered",
+      "not applicable",
+      "uncertain"
+    ]
+  ],
+  [
+    "confidence",
+    "Your confidence in these labels",
+    [
+      "sure",
+      "unsure"
+    ]
+  ]
+]
