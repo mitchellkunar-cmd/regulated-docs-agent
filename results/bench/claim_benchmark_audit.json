@@ -1,0 +1,38 @@
+{
+  "hash_split_E18": {
+    "passages": 39,
+    "passages_in_both_halves": 38,
+    "source_sentences": 64,
+    "sentences_in_both_halves": 58,
+    "evaluation_items": 209,
+    "evaluation_items_with_a_related_calibration_item": 182,
+    "counts": {
+      "calibration": {
+        "supported": 51,
+        "unsupported": 148
+      },
+      "evaluation": {
+        "supported": 59,
+        "unsupported": 150
+      }
+    }
+  },
+  "group_split_E21": {
+    "passages": 39,
+    "passages_in_both_halves": 0,
+    "source_sentences": 64,
+    "sentences_in_both_halves": 0,
+    "evaluation_items": 201,
+    "evaluation_items_with_a_related_calibration_item": 0,
+    "counts": {
+      "calibration": {
+        "supported": 56,
+        "unsupported": 151
+      },
+      "evaluation": {
+        "supported": 54,
+        "unsupported": 147
+      }
+    }
+  }
+}

@@ -70,6 +70,9 @@ def main() -> None:
     ap.add_argument("--llm", help="model id for the LLM verifier (paid)")
     ap.add_argument("--spend-cap", type=float)
     ap.add_argument("--windows", type=lambda x: [int(v) for v in x.split(",")], default=[1, 2, 3])
+    ap.add_argument("--split", choices=["hash", "group"], default="hash",
+                    help="hash: items' own ids (E18); group: by source passage (E21)")
+    ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--target", type=float, default=0.05, help="max unsupported acceptance on calibration")
     args = ap.parse_args()
 
@@ -86,6 +89,12 @@ def main() -> None:
     # "lexical-deployed" is the checker as the answerer runs it (passage title only, no document name).
     ev = {i["id"]: [premise(i["passage_id"])] for i in items}
     ev_deployed = {i["id"]: [evidence_text(passages[i["passage_id"]])] for i in items}
+    if args.split == "group":
+        # every item from one source passage in the same half (E21: the hash split put items made
+        # from the same passage, and the same sentence, in both halves)
+        for i in items:
+            h = int(hashlib.sha256(i["passage_id"].encode()).hexdigest(), 16)
+            i["half"] = "calibration" if h % 2 == 0 else "evaluation"
     cal = [i for i in items if i["half"] == "calibration"]
     evl = [i for i in items if i["half"] == "evaluation"]
     report: dict = {"items": len(items), "calibration": len(cal), "evaluation": len(evl),
@@ -172,7 +181,17 @@ def main() -> None:
             "latency": latency(lat), "usd_total": round(usd, 6),
             "usd_per_claim": round(usd / len(items), 6) if usd else 0.0,
         }
-    OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    report["split"] = args.split
+    args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    scores = args.out.with_name(args.out.stem + "_items.jsonl")
+    with scores.open("w", encoding="utf-8") as f:
+        for i in items:
+            row = {"id": i["id"], "half": i["half"], "label": i["label"], "type": i["type"],
+                   "lexical": lex_v[i["id"]].supported, "lexical_deployed": lex_dep[i["id"]], "hard": hard[i["id"]],
+                   **{f"nli_w{w}": round(runs[w][0][i["id"]].score, 5) for w in runs}}
+            if "llm" in decisions:
+                row["llm"] = decisions["llm"][0][i["id"]]
+            f.write(json.dumps(row) + "\n")
     print(f"{len(items)} claims ({report['supported']} supported, {report['unsupported']} unsupported); "
           f"nli window {w_nli} threshold {t_nli}; hybrid window {w_hyb} threshold {t_hyb}")
     for name, r in report["verifiers"].items():
@@ -180,7 +199,7 @@ def main() -> None:
         print(f"{name:16s} eval: unsupported accepted {e['unsupported_accepted']:>7s}  supported rejected "
               f"{e['supported_rejected']:>6s}   all: UA {r['all']['unsupported_accepted']:>7s} SR "
               f"{r['all']['supported_rejected']:>6s}  {r['latency']}  ${r['usd_total']}")
-    print(f"-> {OUT}")
+    print(f"-> {args.out}")
 
 
 if __name__ == "__main__":
