@@ -1,0 +1,104 @@
+{
+  "items": 408,
+  "by_type": {
+    "attributed (supported)": {
+      "n": 27,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "condition (unsupported)": {
+      "n": 4,
+      "flagged": 2,
+      "kinds": {
+        "negation": 2,
+        "exception": 1
+      }
+    },
+    "document (unsupported)": {
+      "n": 38,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "entity (unsupported)": {
+      "n": 12,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "exception (unsupported)": {
+      "n": 6,
+      "flagged": 5,
+      "kinds": {
+        "exception": 5
+      }
+    },
+    "inference (unsupported)": {
+      "n": 72,
+      "flagged": 6,
+      "kinds": {
+        "modality": 2,
+        "negation": 5,
+        "exception": 2
+      }
+    },
+    "jurisdiction (unsupported)": {
+      "n": 4,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "misleading (unsupported)": {
+      "n": 64,
+      "flagged": 18,
+      "kinds": {
+        "modality": 9,
+        "exception": 7,
+        "negation": 4
+      }
+    },
+    "negation (unsupported)": {
+      "n": 39,
+      "flagged": 37,
+      "kinds": {
+        "modality": 17,
+        "negation": 20,
+        "coverage": 2
+      }
+    },
+    "number (unsupported)": {
+      "n": 19,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "obligation (unsupported)": {
+      "n": 24,
+      "flagged": 18,
+      "kinds": {
+        "modality": 18
+      }
+    },
+    "paraphrase (supported)": {
+      "n": 19,
+      "flagged": 6,
+      "kinds": {
+        "exception": 3,
+        "negation": 2,
+        "modality": 1
+      }
+    },
+    "unit (unsupported)": {
+      "n": 16,
+      "flagged": 0,
+      "kinds": {}
+    },
+    "verbatim (supported)": {
+      "n": 64,
+      "flagged": 0,
+      "kinds": {}
+    }
+  },
+  "totals": {
+    "supported_n": 110,
+    "supported_flagged": 6,
+    "unsupported_n": 298,
+    "unsupported_flagged": 86
+  }
+}

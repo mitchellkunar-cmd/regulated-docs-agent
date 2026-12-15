@@ -1,0 +1,867 @@
+{
+  "items": 408,
+  "calibration": 207,
+  "evaluation": 201,
+  "supported": 110,
+  "unsupported": 298,
+  "verifiers": {
+    "lexical-deployed": {
+      "evaluation": {
+        "unsupported_accepted": "107/147",
+        "unsupported_acceptance_rate": 0.7279,
+        "supported_rejected": "3/54",
+        "supported_rejection_rate": 0.0556,
+        "errors_by_type": {
+          "supported/attributed": "0/16",
+          "supported/paraphrase": "3/6",
+          "supported/verbatim": "0/32",
+          "unsupported/condition": "0/1",
+          "unsupported/document": "10/18",
+          "unsupported/entity": "3/7",
+          "unsupported/exception": "2/2",
+          "unsupported/inference": "19/35",
+          "unsupported/jurisdiction": "2/2",
+          "unsupported/misleading": "32/32",
+          "unsupported/negation": "22/22",
+          "unsupported/number": "0/11",
+          "unsupported/obligation": "10/10",
+          "unsupported/unit": "7/7"
+        }
+      },
+      "calibration": {
+        "unsupported_accepted": "118/151",
+        "unsupported_acceptance_rate": 0.7815,
+        "supported_rejected": "6/56",
+        "supported_rejection_rate": 0.1071,
+        "errors_by_type": {
+          "supported/attributed": "0/11",
+          "supported/paraphrase": "6/13",
+          "supported/verbatim": "0/32",
+          "unsupported/condition": "2/3",
+          "unsupported/document": "12/20",
+          "unsupported/entity": "4/5",
+          "unsupported/exception": "4/4",
+          "unsupported/inference": "22/37",
+          "unsupported/jurisdiction": "2/2",
+          "unsupported/misleading": "32/32",
+          "unsupported/negation": "17/17",
+          "unsupported/number": "0/8",
+          "unsupported/obligation": "14/14",
+          "unsupported/unit": "9/9"
+        }
+      },
+      "all": {
+        "unsupported_accepted": "225/298",
+        "unsupported_acceptance_rate": 0.755,
+        "supported_rejected": "9/110",
+        "supported_rejection_rate": 0.0818,
+        "errors_by_type": {
+          "supported/attributed": "0/27",
+          "supported/paraphrase": "9/19",
+          "supported/verbatim": "0/64",
+          "unsupported/condition": "2/4",
+          "unsupported/document": "22/38",
+          "unsupported/entity": "7/12",
+          "unsupported/exception": "6/6",
+          "unsupported/inference": "41/72",
+          "unsupported/jurisdiction": "4/4",
+          "unsupported/misleading": "64/64",
+          "unsupported/negation": "39/39",
+          "unsupported/number": "0/19",
+          "unsupported/obligation": "24/24",
+          "unsupported/unit": "16/16"
+        }
+      },
+      "latency": {
+        "p50_ms": 0.9,
+        "p95_ms": 2.2
+      },
+      "usd_total": 0.0,
+      "usd_per_claim": 0.0
+    },
+    "lexical": {
+      "evaluation": {
+        "unsupported_accepted": "114/147",
+        "unsupported_acceptance_rate": 0.7755,
+        "supported_rejected": "3/54",
+        "supported_rejection_rate": 0.0556,
+        "errors_by_type": {
+          "supported/attributed": "0/16",
+          "supported/paraphrase": "3/6",
+          "supported/verbatim": "0/32",
+          "unsupported/condition": "0/1",
+          "unsupported/document": "10/18",
+          "unsupported/entity": "7/7",
+          "unsupported/exception": "2/2",
+          "unsupported/inference": "22/35",
+          "unsupported/jurisdiction": "2/2",
+          "unsupported/misleading": "32/32",
+          "unsupported/negation": "22/22",
+          "unsupported/number": "0/11",
+          "unsupported/obligation": "10/10",
+          "unsupported/unit": "7/7"
+        }
+      },
+      "calibration": {
+        "unsupported_accepted": "119/151",
+        "unsupported_acceptance_rate": 0.7881,
+        "supported_rejected": "6/56",
+        "supported_rejection_rate": 0.1071,
+        "errors_by_type": {
+          "supported/attributed": "0/11",
+          "supported/paraphrase": "6/13",
+          "supported/verbatim": "0/32",
+          "unsupported/condition": "2/3",
+          "unsupported/document": "12/20",
+          "unsupported/entity": "5/5",
+          "unsupported/exception": "4/4",
+          "unsupported/inference": "22/37",
+          "unsupported/jurisdiction": "2/2",
+          "unsupported/misleading": "32/32",
+          "unsupported/negation": "17/17",
+          "unsupported/number": "0/8",
+          "unsupported/obligation": "14/14",
+          "unsupported/unit": "9/9"
+        }
+      },
+      "all": {
+        "unsupported_accepted": "233/298",
+        "unsupported_acceptance_rate": 0.7819,
+        "supported_rejected": "9/110",
+        "supported_rejection_rate": 0.0818,
+        "errors_by_type": {
+          "supported/attributed": "0/27",
+          "supported/paraphrase": "9/19",
+          "supported/verbatim": "0/64",
+          "unsupported/condition": "2/4",
+          "unsupported/document": "22/38",
+          "unsupported/entity": "12/12",
+          "unsupported/exception": "6/6",
+          "unsupported/inference": "44/72",
+          "unsupported/jurisdiction": "4/4",
+          "unsupported/misleading": "64/64",
+          "unsupported/negation": "39/39",
+          "unsupported/number": "0/19",
+          "unsupported/obligation": "24/24",
+          "unsupported/unit": "16/16"
+        }
+      },
+      "latency": {
+        "p50_ms": 0.9,
+        "p95_ms": 2.2
+      },
+      "usd_total": 0.0,
+      "usd_per_claim": 0.0
+    },
+    "nli": {
+      "evaluation": {
+        "unsupported_accepted": "6/147",
+        "unsupported_acceptance_rate": 0.0408,
+        "supported_rejected": "22/54",
+        "supported_rejection_rate": 0.4074,
+        "errors_by_type": {
+          "supported/attributed": "1/16",
+          "supported/paraphrase": "0/6",
+          "supported/verbatim": "21/32",
+          "unsupported/condition": "0/1",
+          "unsupported/document": "0/18",
+          "unsupported/entity": "0/7",
+          "unsupported/exception": "1/2",
+          "unsupported/inference": "0/35",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/22",
+          "unsupported/number": "0/11",
+          "unsupported/obligation": "5/10",
+          "unsupported/unit": "0/7"
+        }
+      },
+      "calibration": {
+        "unsupported_accepted": "6/151",
+        "unsupported_acceptance_rate": 0.0397,
+        "supported_rejected": "26/56",
+        "supported_rejection_rate": 0.4643,
+        "errors_by_type": {
+          "supported/attributed": "1/11",
+          "supported/paraphrase": "1/13",
+          "supported/verbatim": "24/32",
+          "unsupported/condition": "0/3",
+          "unsupported/document": "0/20",
+          "unsupported/entity": "0/5",
+          "unsupported/exception": "2/4",
+          "unsupported/inference": "0/37",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/17",
+          "unsupported/number": "0/8",
+          "unsupported/obligation": "4/14",
+          "unsupported/unit": "0/9"
+        }
+      },
+      "all": {
+        "unsupported_accepted": "12/298",
+        "unsupported_acceptance_rate": 0.0403,
+        "supported_rejected": "48/110",
+        "supported_rejection_rate": 0.4364,
+        "errors_by_type": {
+          "supported/attributed": "2/27",
+          "supported/paraphrase": "1/19",
+          "supported/verbatim": "45/64",
+          "unsupported/condition": "0/4",
+          "unsupported/document": "0/38",
+          "unsupported/entity": "0/12",
+          "unsupported/exception": "3/6",
+          "unsupported/inference": "0/72",
+          "unsupported/jurisdiction": "0/4",
+          "unsupported/misleading": "0/64",
+          "unsupported/negation": "0/39",
+          "unsupported/number": "0/19",
+          "unsupported/obligation": "9/24",
+          "unsupported/unit": "0/16"
+        }
+      },
+      "latency": {
+        "p50_ms": 1260.1,
+        "p95_ms": 6343.4
+      },
+      "usd_total": 0.0,
+      "usd_per_claim": 0.0
+    },
+    "hybrid": {
+      "evaluation": {
+        "unsupported_accepted": "6/147",
+        "unsupported_acceptance_rate": 0.0408,
+        "supported_rejected": "22/54",
+        "supported_rejection_rate": 0.4074,
+        "errors_by_type": {
+          "supported/attributed": "1/16",
+          "supported/paraphrase": "0/6",
+          "supported/verbatim": "21/32",
+          "unsupported/condition": "0/1",
+          "unsupported/document": "0/18",
+          "unsupported/entity": "0/7",
+          "unsupported/exception": "1/2",
+          "unsupported/inference": "0/35",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/22",
+          "unsupported/number": "0/11",
+          "unsupported/obligation": "5/10",
+          "unsupported/unit": "0/7"
+        }
+      },
+      "calibration": {
+        "unsupported_accepted": "6/151",
+        "unsupported_acceptance_rate": 0.0397,
+        "supported_rejected": "26/56",
+        "supported_rejection_rate": 0.4643,
+        "errors_by_type": {
+          "supported/attributed": "1/11",
+          "supported/paraphrase": "1/13",
+          "supported/verbatim": "24/32",
+          "unsupported/condition": "0/3",
+          "unsupported/document": "0/20",
+          "unsupported/entity": "0/5",
+          "unsupported/exception": "2/4",
+          "unsupported/inference": "0/37",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/17",
+          "unsupported/number": "0/8",
+          "unsupported/obligation": "4/14",
+          "unsupported/unit": "0/9"
+        }
+      },
+      "all": {
+        "unsupported_accepted": "12/298",
+        "unsupported_acceptance_rate": 0.0403,
+        "supported_rejected": "48/110",
+        "supported_rejection_rate": 0.4364,
+        "errors_by_type": {
+          "supported/attributed": "2/27",
+          "supported/paraphrase": "1/19",
+          "supported/verbatim": "45/64",
+          "unsupported/condition": "0/4",
+          "unsupported/document": "0/38",
+          "unsupported/entity": "0/12",
+          "unsupported/exception": "3/6",
+          "unsupported/inference": "0/72",
+          "unsupported/jurisdiction": "0/4",
+          "unsupported/misleading": "0/64",
+          "unsupported/negation": "0/39",
+          "unsupported/number": "0/19",
+          "unsupported/obligation": "9/24",
+          "unsupported/unit": "0/16"
+        }
+      },
+      "latency": {
+        "p50_ms": 1261.2,
+        "p95_ms": 6344.8
+      },
+      "usd_total": 0.0,
+      "usd_per_claim": 0.0
+    },
+    "llm": {
+      "evaluation": {
+        "unsupported_accepted": "2/147",
+        "unsupported_acceptance_rate": 0.0136,
+        "supported_rejected": "7/54",
+        "supported_rejection_rate": 0.1296,
+        "errors_by_type": {
+          "supported/attributed": "1/16",
+          "supported/paraphrase": "0/6",
+          "supported/verbatim": "6/32",
+          "unsupported/condition": "0/1",
+          "unsupported/document": "0/18",
+          "unsupported/entity": "0/7",
+          "unsupported/exception": "0/2",
+          "unsupported/inference": "0/35",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/22",
+          "unsupported/number": "0/11",
+          "unsupported/obligation": "2/10",
+          "unsupported/unit": "0/7"
+        }
+      },
+      "calibration": {
+        "unsupported_accepted": "3/151",
+        "unsupported_acceptance_rate": 0.0199,
+        "supported_rejected": "2/56",
+        "supported_rejection_rate": 0.0357,
+        "errors_by_type": {
+          "supported/attributed": "0/11",
+          "supported/paraphrase": "1/13",
+          "supported/verbatim": "1/32",
+          "unsupported/condition": "0/3",
+          "unsupported/document": "0/20",
+          "unsupported/entity": "0/5",
+          "unsupported/exception": "1/4",
+          "unsupported/inference": "0/37",
+          "unsupported/jurisdiction": "0/2",
+          "unsupported/misleading": "0/32",
+          "unsupported/negation": "0/17",
+          "unsupported/number": "0/8",
+          "unsupported/obligation": "2/14",
+          "unsupported/unit": "0/9"
+        }
+      },
+      "all": {
+        "unsupported_accepted": "5/298",
+        "unsupported_acceptance_rate": 0.0168,
+        "supported_rejected": "9/110",
+        "supported_rejection_rate": 0.0818,
+        "errors_by_type": {
+          "supported/attributed": "1/27",
+          "supported/paraphrase": "1/19",
+          "supported/verbatim": "7/64",
+          "unsupported/condition": "0/4",
+          "unsupported/document": "0/38",
+          "unsupported/entity": "0/12",
+          "unsupported/exception": "1/6",
+          "unsupported/inference": "0/72",
+          "unsupported/jurisdiction": "0/4",
+          "unsupported/misleading": "0/64",
+          "unsupported/negation": "0/39",
+          "unsupported/number": "0/19",
+          "unsupported/obligation": "4/24",
+          "unsupported/unit": "0/16"
+        }
+      },
+      "latency": {
+        "p50_ms": 1408.5,
+        "p95_ms": 1840.2
+      },
+      "usd_total": 0.072854,
+      "usd_per_claim": 0.000179
+    }
+  },
+  "calibration_curves": {
+    "1": [
+      {
+        "threshold": 0.05,
+        "nli_ua": 0.3907,
+        "nli_sr": 0.0179,
+        "hybrid_ua": 0.351,
+        "hybrid_sr": 0.0179
+      },
+      {
+        "threshold": 0.1,
+        "nli_ua": 0.3311,
+        "nli_sr": 0.0179,
+        "hybrid_ua": 0.3046,
+        "hybrid_sr": 0.0179
+      },
+      {
+        "threshold": 0.15,
+        "nli_ua": 0.2848,
+        "nli_sr": 0.0179,
+        "hybrid_ua": 0.2715,
+        "hybrid_sr": 0.0179
+      },
+      {
+        "threshold": 0.2,
+        "nli_ua": 0.2517,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.245,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.25,
+        "nli_ua": 0.2252,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.2252,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.3,
+        "nli_ua": 0.2185,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.2185,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.35,
+        "nli_ua": 0.2053,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.2053,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.4,
+        "nli_ua": 0.2053,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.2053,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.45,
+        "nli_ua": 0.2053,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.2053,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.5,
+        "nli_ua": 0.1987,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.1987,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.55,
+        "nli_ua": 0.1987,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.1987,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.6,
+        "nli_ua": 0.1921,
+        "nli_sr": 0.0893,
+        "hybrid_ua": 0.1921,
+        "hybrid_sr": 0.0893
+      },
+      {
+        "threshold": 0.65,
+        "nli_ua": 0.1921,
+        "nli_sr": 0.0893,
+        "hybrid_ua": 0.1921,
+        "hybrid_sr": 0.0893
+      },
+      {
+        "threshold": 0.7,
+        "nli_ua": 0.1921,
+        "nli_sr": 0.0893,
+        "hybrid_ua": 0.1921,
+        "hybrid_sr": 0.0893
+      },
+      {
+        "threshold": 0.75,
+        "nli_ua": 0.1921,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.1921,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.8,
+        "nli_ua": 0.1854,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.1854,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.85,
+        "nli_ua": 0.1523,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.1523,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.9,
+        "nli_ua": 0.1523,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.1523,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.95,
+        "nli_ua": 0.1325,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.1325,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.97,
+        "nli_ua": 0.1192,
+        "nli_sr": 0.1786,
+        "hybrid_ua": 0.1192,
+        "hybrid_sr": 0.1786
+      },
+      {
+        "threshold": 0.98,
+        "nli_ua": 0.0861,
+        "nli_sr": 0.2321,
+        "hybrid_ua": 0.0861,
+        "hybrid_sr": 0.2321
+      },
+      {
+        "threshold": 0.99,
+        "nli_ua": 0.0397,
+        "nli_sr": 0.4643,
+        "hybrid_ua": 0.0397,
+        "hybrid_sr": 0.4643
+      }
+    ],
+    "2": [
+      {
+        "threshold": 0.05,
+        "nli_ua": 0.4503,
+        "nli_sr": 0.0357,
+        "hybrid_ua": 0.4172,
+        "hybrid_sr": 0.0357
+      },
+      {
+        "threshold": 0.1,
+        "nli_ua": 0.404,
+        "nli_sr": 0.0536,
+        "hybrid_ua": 0.3841,
+        "hybrid_sr": 0.0536
+      },
+      {
+        "threshold": 0.15,
+        "nli_ua": 0.3841,
+        "nli_sr": 0.0536,
+        "hybrid_ua": 0.3642,
+        "hybrid_sr": 0.0536
+      },
+      {
+        "threshold": 0.2,
+        "nli_ua": 0.3377,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.3179,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.25,
+        "nli_ua": 0.3179,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.298,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.3,
+        "nli_ua": 0.3113,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.298,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.35,
+        "nli_ua": 0.3113,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.298,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.4,
+        "nli_ua": 0.3046,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2914,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.45,
+        "nli_ua": 0.2914,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2781,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.5,
+        "nli_ua": 0.2848,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2715,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.55,
+        "nli_ua": 0.2781,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2649,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.6,
+        "nli_ua": 0.2715,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2583,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.65,
+        "nli_ua": 0.2715,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2583,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.7,
+        "nli_ua": 0.2517,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.245,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.75,
+        "nli_ua": 0.2384,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.2318,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.8,
+        "nli_ua": 0.2384,
+        "nli_sr": 0.0893,
+        "hybrid_ua": 0.2318,
+        "hybrid_sr": 0.0893
+      },
+      {
+        "threshold": 0.85,
+        "nli_ua": 0.2318,
+        "nli_sr": 0.0893,
+        "hybrid_ua": 0.2252,
+        "hybrid_sr": 0.0893
+      },
+      {
+        "threshold": 0.9,
+        "nli_ua": 0.1921,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.1854,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.95,
+        "nli_ua": 0.1854,
+        "nli_sr": 0.1429,
+        "hybrid_ua": 0.1788,
+        "hybrid_sr": 0.1429
+      },
+      {
+        "threshold": 0.97,
+        "nli_ua": 0.1523,
+        "nli_sr": 0.2321,
+        "hybrid_ua": 0.1457,
+        "hybrid_sr": 0.2321
+      },
+      {
+        "threshold": 0.98,
+        "nli_ua": 0.1192,
+        "nli_sr": 0.3214,
+        "hybrid_ua": 0.1126,
+        "hybrid_sr": 0.3214
+      },
+      {
+        "threshold": 0.99,
+        "nli_ua": 0.0464,
+        "nli_sr": 0.4821,
+        "hybrid_ua": 0.0397,
+        "hybrid_sr": 0.4821
+      }
+    ],
+    "3": [
+      {
+        "threshold": 0.05,
+        "nli_ua": 0.5232,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.4901,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.1,
+        "nli_ua": 0.4967,
+        "nli_sr": 0.0714,
+        "hybrid_ua": 0.4636,
+        "hybrid_sr": 0.0714
+      },
+      {
+        "threshold": 0.15,
+        "nli_ua": 0.4437,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.4238,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.2,
+        "nli_ua": 0.4238,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.4106,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.25,
+        "nli_ua": 0.4106,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.3974,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.3,
+        "nli_ua": 0.3841,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.3709,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.35,
+        "nli_ua": 0.3642,
+        "nli_sr": 0.1071,
+        "hybrid_ua": 0.351,
+        "hybrid_sr": 0.1071
+      },
+      {
+        "threshold": 0.4,
+        "nli_ua": 0.3576,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.3444,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.45,
+        "nli_ua": 0.3444,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.3311,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.5,
+        "nli_ua": 0.3311,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.3179,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.55,
+        "nli_ua": 0.3113,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.298,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.6,
+        "nli_ua": 0.2914,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.2781,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.65,
+        "nli_ua": 0.2848,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.2715,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.7,
+        "nli_ua": 0.2781,
+        "nli_sr": 0.125,
+        "hybrid_ua": 0.2649,
+        "hybrid_sr": 0.125
+      },
+      {
+        "threshold": 0.75,
+        "nli_ua": 0.2649,
+        "nli_sr": 0.1429,
+        "hybrid_ua": 0.2517,
+        "hybrid_sr": 0.1429
+      },
+      {
+        "threshold": 0.8,
+        "nli_ua": 0.2517,
+        "nli_sr": 0.1429,
+        "hybrid_ua": 0.2384,
+        "hybrid_sr": 0.1429
+      },
+      {
+        "threshold": 0.85,
+        "nli_ua": 0.2384,
+        "nli_sr": 0.1429,
+        "hybrid_ua": 0.2318,
+        "hybrid_sr": 0.1429
+      },
+      {
+        "threshold": 0.9,
+        "nli_ua": 0.2185,
+        "nli_sr": 0.1607,
+        "hybrid_ua": 0.2119,
+        "hybrid_sr": 0.1607
+      },
+      {
+        "threshold": 0.95,
+        "nli_ua": 0.1788,
+        "nli_sr": 0.1964,
+        "hybrid_ua": 0.1722,
+        "hybrid_sr": 0.1964
+      },
+      {
+        "threshold": 0.97,
+        "nli_ua": 0.1391,
+        "nli_sr": 0.2679,
+        "hybrid_ua": 0.1325,
+        "hybrid_sr": 0.2679
+      },
+      {
+        "threshold": 0.98,
+        "nli_ua": 0.1126,
+        "nli_sr": 0.3214,
+        "hybrid_ua": 0.1126,
+        "hybrid_sr": 0.3214
+      },
+      {
+        "threshold": 0.99,
+        "nli_ua": 0.053,
+        "nli_sr": 0.5,
+        "hybrid_ua": 0.053,
+        "hybrid_sr": 0.5
+      }
+    ]
+  },
+  "thresholds": {
+    "nli": {
+      "window": 1,
+      "threshold": 0.99
+    },
+    "hybrid": {
+      "window": 1,
+      "threshold": 0.99
+    },
+    "rule": "on the calibration half: window size and threshold with the lowest supported rejection among those accepting <= 5% of unsupported claims"
+  },
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "prompt_sha": "c6ce717b2bfa",
+    "errors": 0
+  },
+  "split": "group"
+}

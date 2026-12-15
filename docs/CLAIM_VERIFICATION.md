@@ -39,8 +39,9 @@ item was made, not from any verifier. All passages are dev-split gold. Built by
 
 The construction was audited. All 110 negation, obligation, number, unit and exception items were
 read by hand. Five whose label was uncertain were excluded, and their ids and reasons are in the
-builder. Items are split by a hash of their id into a calibration half (window size and threshold
-are chosen there) and an evaluation half (reported).
+builder. E18 split items by a hash of their id into a calibration half (window size and threshold
+are chosen there) and an evaluation half (reported). That split leaked (see Results); E21 splits by
+source passage instead.
 
 **Limits of this benchmark.**
 
@@ -50,30 +51,83 @@ are chosen there) and an evaluation half (reported).
 - A "document" item is unsupported *by its passage*, even where another form says the same thing.
   It tests attribution, not truth.
 
-## Results (`results/bench/claim_verifiers.json`, E18)
+## Results (E18, re-split in E21)
 
-Evaluation half: 150 unsupported, 59 supported.
+**Denominators.** Every count below states its half. The earlier version of this section mixed
+them: the headline table was the evaluation half (209 items), while the error-by-type list counted
+all 408 items. Both are now labeled. Reproduce with `scripts/claim_denominators.py`
+(`results/bench/claim_verification_denominators.json`).
 
-| Verifier | Unsupported accepted | Supported rejected | Latency p50 / p95 | Cost |
+**Split leakage (E21).** E18 split items by a hash of their own id. Items made from the same source
+passage, often from the same sentence, landed in both halves:
+
+- 38 of 39 source passages, and 58 of 64 source sentences, appear in both halves.
+- 182 of 209 evaluation items have a related calibration item.
+
+The calibration half therefore saw near-copies of the evaluation half, which flatters any setting
+chosen on it (only the NLI window and threshold are). E21 re-splits by source passage
+(`--split group`), with 0 shared passages. See `scripts/claim_benchmark_audit.py`
+(`results/bench/claim_benchmark_audit.json`). The LLM and lexical verdicts do not depend on the split;
+NLI's chosen setting does (window 2 on the hash split, window 1 on the grouped split, both at 0.99).
+
+Unsupported accepted / supported rejected:
+
+| Verifier | Hash split, calibration (148 / 51) | Hash split, evaluation (150 / 59) | **Grouped, calibration (151 / 56)** | **Grouped, evaluation (147 / 54)** | All 408 (298 / 110) |
+|---|---|---|---|---|---|
+| lexical (as deployed) | 116 / 4 | 109 / 5 | 118 / 6 | **107 / 3** | 225 / 9 |
+| NLI (hash: window 2; grouped: window 1; threshold 0.99) | 7 / 21 | 7 / 28 | 6 / 26 | **6 / 22** | 14 / 49 (hash setting), 12 / 48 (grouped) |
+| LLM (Haiku 5.5, low effort) | 2 / 2 | 3 / 7 | 3 / 2 | **2 / 7** | 5 / 9 |
+
+The conclusion does not change without the leakage: on the grouped evaluation half, lexical accepts
+107 of 147 unsupported claims (73%), NLI rejects 22 of 54 supported claims (41%), and the LLM verifier
+accepts 2 of 147 (1%) and rejects 7 of 54 (13%).
+
+Latency p50 / p95: lexical 0.5–0.9 / 1–2 ms; NLI 1.3–1.6 / 4.7–6.3 s on CPU; LLM 1.4 / 1.8 s. Cost:
+lexical and NLI 0; LLM $0.073 for 408 claims ($0.00018 each). E21 reused the cached LLM verdicts
+(`results/bench/claim_llm_cache.jsonl`) and spent nothing.
+
+Accepted, by item type, **all 408 items** (NLI at the grouped split's setting):
+
+| Type (label) | Items | lexical | NLI | LLM |
 |---|---|---|---|---|
-| lexical (as deployed) | **109/150 (73%)** | 5/59 (8%) | 0.5 / 1 ms | 0 |
-| NLI (window 2, threshold 0.99) | 7/150 (5%) | **28/59 (47%)** | 1.6 / 4.7 s | 0 |
-| hybrid | 6/150 (4%) | 28/59 (47%) | 1.6 / 4.7 s | 0 |
-| LLM (Haiku 5.5, low effort) | **3/150 (2%)** | **7/59 (12%)** | 1.4 / 1.8 s | $0.073 for 408 claims ($0.00018 each) |
+| verbatim (supported) | 64 | 64 | 19 | 57 |
+| attributed (supported) | 27 | 27 | 25 | 26 |
+| paraphrase (supported) | 19 | 10 | 18 | 18 |
+| negation | 39 | 39 | 0 | 0 |
+| obligation | 24 | 24 | 9 | 4 |
+| number | 19 | 0 | 0 | 0 |
+| unit | 16 | 16 | 0 | 0 |
+| exception | 6 | 6 | 3 | 1 |
+| entity | 12 | 7 | 0 | 0 |
+| jurisdiction | 4 | 4 | 0 | 0 |
+| document | 38 | 22 | 0 | 0 |
+| inference | 72 | 41 | 0 | 0 |
+| misleading | 64 | 64 | 0 | 0 |
+| condition | 4 | 2 | 0 | 0 |
 
-Errors by item type, across all 408:
+For supported types a higher count is better; for every other type, lower is better.
 
-- **lexical.** It accepts every negation (39/39), obligation (24/24), unit (16/16), exception
-  (6/6), entity (12/12) and misleading-quotation (64/64) item. It catches every changed number
-  (0/19 accepted), its one strength.
-- **NLI.** It catches nearly all perturbations. It accepts 6 of 24 obligation changes (may ↔ must
-  is subtle to a small model). To stay at about 5% unsupported acceptance it needs a threshold of
-  0.99, which rejects 45 of 64 *verbatim* sentences. The quantized small model is not confident
-  enough on long regulatory sentences.
+- **lexical.** It accepts every negation, obligation, unit, exception, jurisdiction and
+  misleading-quotation item. It catches every changed number (0 of 19 accepted), its one strength.
+- **NLI.** It catches nearly all perturbations but accepts 9 of 24 obligation changes. At threshold
+  0.99 it rejects 45 of 64 *verbatim* sentences: the quantized small model is not confident enough on
+  long regulatory sentences.
 - **LLM.** It accepts 4 of 24 obligation changes and 1 of 6 exception drops. It rejects 7 of 64
   verbatim sentences, 1 of 27 attributed and 1 of 19 paraphrases.
 
-Window size and threshold were chosen on the calibration half: windows of 1, 2 and 3 sentences,
+The weak spot shared by NLI and the LLM, obligation and exception changes, is what the deterministic
+modality signals target (`src/rdagent/answer/modality.py`, E22). Over all 408 items they flag:
+
+- 18 of 24 obligation items;
+- 37 of 39 negation items;
+- 5 of 6 exception items;
+- 86 of 298 unsupported items in all;
+- 6 of 110 supported items (all paraphrases).
+
+They are passed to the verifier as notes, never used as rejections
+(`results/bench/modality_signals.json`).
+
+The NLI window and threshold were chosen on the calibration half: windows of 1, 2 and 3 sentences,
 each at thresholds 0.05 to 0.99. The rule is the lowest supported rejection among settings that
 accept at most 5% of unsupported claims.
 

@@ -1,0 +1,193 @@
+{
+  "verifiers": [
+    "lexical_deployed",
+    "nli",
+    "llm"
+  ],
+  "nli_settings": {
+    "hash": [
+      "nli_w2",
+      0.99
+    ],
+    "group": [
+      "nli_w1",
+      0.99
+    ]
+  },
+  "splits": {
+    "hash": {
+      "calibration": {
+        "lexical_deployed": {
+          "unsupported_accepted": "116/148",
+          "supported_rejected": "4/51"
+        },
+        "nli": {
+          "unsupported_accepted": "7/148",
+          "supported_rejected": "21/51"
+        },
+        "llm": {
+          "unsupported_accepted": "2/148",
+          "supported_rejected": "2/51"
+        }
+      },
+      "evaluation": {
+        "lexical_deployed": {
+          "unsupported_accepted": "109/150",
+          "supported_rejected": "5/59"
+        },
+        "nli": {
+          "unsupported_accepted": "7/150",
+          "supported_rejected": "28/59"
+        },
+        "llm": {
+          "unsupported_accepted": "3/150",
+          "supported_rejected": "7/59"
+        }
+      },
+      "all": {
+        "lexical_deployed": {
+          "unsupported_accepted": "225/298",
+          "supported_rejected": "9/110"
+        },
+        "nli": {
+          "unsupported_accepted": "14/298",
+          "supported_rejected": "49/110"
+        },
+        "llm": {
+          "unsupported_accepted": "5/298",
+          "supported_rejected": "9/110"
+        }
+      }
+    },
+    "group": {
+      "calibration": {
+        "lexical_deployed": {
+          "unsupported_accepted": "118/151",
+          "supported_rejected": "6/56"
+        },
+        "nli": {
+          "unsupported_accepted": "6/151",
+          "supported_rejected": "26/56"
+        },
+        "llm": {
+          "unsupported_accepted": "3/151",
+          "supported_rejected": "2/56"
+        }
+      },
+      "evaluation": {
+        "lexical_deployed": {
+          "unsupported_accepted": "107/147",
+          "supported_rejected": "3/54"
+        },
+        "nli": {
+          "unsupported_accepted": "6/147",
+          "supported_rejected": "22/54"
+        },
+        "llm": {
+          "unsupported_accepted": "2/147",
+          "supported_rejected": "7/54"
+        }
+      },
+      "all": {
+        "lexical_deployed": {
+          "unsupported_accepted": "225/298",
+          "supported_rejected": "9/110"
+        },
+        "nli": {
+          "unsupported_accepted": "12/298",
+          "supported_rejected": "48/110"
+        },
+        "llm": {
+          "unsupported_accepted": "5/298",
+          "supported_rejected": "9/110"
+        }
+      }
+    }
+  },
+  "by_type_all_408": {
+    "attributed (supported)": {
+      "n": 27,
+      "lexical_deployed": 27,
+      "nli": 25,
+      "llm": 26
+    },
+    "condition (unsupported)": {
+      "n": 4,
+      "lexical_deployed": 2,
+      "nli": 0,
+      "llm": 0
+    },
+    "document (unsupported)": {
+      "n": 38,
+      "lexical_deployed": 22,
+      "nli": 0,
+      "llm": 0
+    },
+    "entity (unsupported)": {
+      "n": 12,
+      "lexical_deployed": 7,
+      "nli": 0,
+      "llm": 0
+    },
+    "exception (unsupported)": {
+      "n": 6,
+      "lexical_deployed": 6,
+      "nli": 3,
+      "llm": 1
+    },
+    "inference (unsupported)": {
+      "n": 72,
+      "lexical_deployed": 41,
+      "nli": 0,
+      "llm": 0
+    },
+    "jurisdiction (unsupported)": {
+      "n": 4,
+      "lexical_deployed": 4,
+      "nli": 0,
+      "llm": 0
+    },
+    "misleading (unsupported)": {
+      "n": 64,
+      "lexical_deployed": 64,
+      "nli": 0,
+      "llm": 0
+    },
+    "negation (unsupported)": {
+      "n": 39,
+      "lexical_deployed": 39,
+      "nli": 0,
+      "llm": 0
+    },
+    "number (unsupported)": {
+      "n": 19,
+      "lexical_deployed": 0,
+      "nli": 0,
+      "llm": 0
+    },
+    "obligation (unsupported)": {
+      "n": 24,
+      "lexical_deployed": 24,
+      "nli": 9,
+      "llm": 4
+    },
+    "paraphrase (supported)": {
+      "n": 19,
+      "lexical_deployed": 10,
+      "nli": 18,
+      "llm": 18
+    },
+    "unit (unsupported)": {
+      "n": 16,
+      "lexical_deployed": 16,
+      "nli": 0,
+      "llm": 0
+    },
+    "verbatim (supported)": {
+      "n": 64,
+      "lexical_deployed": 64,
+      "nli": 19,
+      "llm": 57
+    }
+  }
+}
