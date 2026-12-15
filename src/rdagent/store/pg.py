@@ -346,13 +346,24 @@ class PgVectorStore:
                               "set_config('jit', 'off', true)", (principal.tenant, ",".join(sorted(principal.groups))))
             prefix = ("EXPLAIN (ANALYZE, BUFFERS) " if explain == "analyze" else "EXPLAIN ") if explain else ""
             if exact:
+                # Score windows down to one row per section before joining, so the vectors never
+                # travel through the joins. Hash joins are forced for this statement: the tenant
+                # predicates (current_setting) make the planner estimate one row everywhere and pick
+                # nested loops that compare every window with every document (measured: 5.5 s at
+                # 60k windows, past the 120 s timeout at 300k).
+                self.conn.execute("SELECT set_config('enable_nestloop', 'off', true)")
                 rows = self.conn.execute(prefix + f"""
-                    SELECT s.passage_id, s.doc_id, max(-(w.embedding <#> %(q)s)) AS score
-                    FROM rda.embedding_windows w
-                    JOIN rda.sections s ON s.section_pk = w.section_pk
+                    WITH sims AS MATERIALIZED (
+                        SELECT w.section_pk, -(w.embedding <#> %(q)s) AS sim
+                        FROM rda.embedding_windows w
+                        WHERE w.model_key = %(model)s AND w.config = %(config)s),
+                    scored AS (SELECT section_pk, max(sim) AS score FROM sims GROUP BY section_pk)
+                    SELECT s.passage_id, s.doc_id, max(sc.score) AS score
+                    FROM scored sc
+                    JOIN rda.sections s ON s.section_pk = sc.section_pk
                     JOIN rda.document_versions v ON v.version_id = s.version_id
                     JOIN rda.documents d ON d.tenant_id = s.tenant_id AND d.doc_id = s.doc_id
-                    WHERE w.model_key = %(model)s AND w.config = %(config)s AND {cond}
+                    WHERE {cond}
                     GROUP BY s.passage_id, s.doc_id
                     ORDER BY score DESC, s.passage_id COLLATE "C"
                     LIMIT %(k)s""", params).fetchall()
