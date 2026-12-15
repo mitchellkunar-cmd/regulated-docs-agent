@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+# CI makes no paid model calls: no API key is configured, and every check runs offline against the
+# committed corpus, the frozen runs and local models.
 
 permissions:
   contents: read
@@ -15,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the publication scan reads the full history
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -26,6 +32,27 @@ jobs:
         run: python -m rdagent.evals verify
       - name: Verify the audit ledger
         run: python -m rdagent.evals audit
+      - name: Verify the frozen evidence archives against their manifests
+        run: |
+          python scripts/freeze_baseline.py --name 2026-12-15 --check
+          python scripts/freeze_baseline.py --name 2026-12-15-phase4 --check
+      - name: Verify the frozen candidate configurations (A and E)
+        run: python scripts/freeze_candidates.py --check
+      - name: Scan files and history for secrets and personal data
+        run: python scripts/publication_scan.py --history
+      - name: Build the package
+        run: pip wheel . --no-deps -w "$RUNNER_TEMP/dist"
+      - name: Check the demo app's JavaScript
+        run: node --check src/rdagent/app/static/app.js
+      - name: Start the demo app (recorded mode) and request its pages
+        run: |
+          python -m rdagent.app --port 8765 > "$RUNNER_TEMP/app.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/api/info > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8765/ | grep -q "<title>"
+          curl -sf http://127.0.0.1:8765/api/info | python -c "import json,sys; d=json.load(sys.stdin); assert d['mode']=='demo', d"
+          curl -sf http://127.0.0.1:8765/api/evaluation > /dev/null
+          curl -sf http://127.0.0.1:8765/api/review/datasets > /dev/null
+          kill %1
       - name: Cache the local models and passage embeddings
         uses: actions/cache@v4
         with:
@@ -46,6 +73,15 @@ jobs:
           for system in vector hybrid hybrid-rerank; do
             python -m rdagent.evals run --system "$system" --split dev --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
+      - name: Rebuild the candidates' retriever and check its hash
+        run: python scripts/freeze_candidates.py --check --full
+      # Informational until its findings have been triaged: a vulnerable transitive pin should not
+      # fail the build on a public repository before it has been reviewed.
+      - name: Audit dependencies for known vulnerabilities (informational)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit --skip-editable
       - name: Keep the run records
         if: always()
         uses: actions/upload-artifact@v4
