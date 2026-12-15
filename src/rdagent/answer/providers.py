@@ -39,6 +39,8 @@ class Completion:
     output_tokens: int
     model: str  # the name prices are looked up by
     stop_reason: str = "end_turn"
+    cache_write_tokens: int = 0  # included in input_tokens
+    cache_read_tokens: int = 0  # included in input_tokens
 
 
 class ModelProvider(Protocol):
@@ -49,13 +51,19 @@ class ModelProvider(Protocol):
     def complete(self, system: str, user: str, schema: dict[str, Any], max_tokens: int) -> Completion: ...
 
 
+# Models with a server-side refusal fallback. Claude Haiku 5.5 has none: with fallbacks="default" a
+# declined request stays declined, and a list of fallback models is rejected, so it isn't sent.
+SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1",
+                          "claude-fable-5-2")
+
+
 class AnthropicProvider:
     """Claude via the Messages API with a JSON-schema output format."""
 
     def __init__(self, model: str = "claude-opus-5-5", *, effort: str = "medium", timeout_s: float = 180.0,
-                 max_retries: int = 2, fallbacks: bool = True) -> None:
+                 max_retries: int = 2, fallbacks: bool | None = None) -> None:
         self.model, self.effort, self.timeout_s, self.max_retries = model, effort, timeout_s, max_retries
-        self.fallbacks = fallbacks
+        self.fallbacks = model in SERVER_FALLBACK_MODELS if fallbacks is None else fallbacks
         self._client = None
 
     def config(self) -> dict[str, Any]:
@@ -103,11 +111,11 @@ class AnthropicProvider:
             raise ModelError("the model declined the request")
         if response.stop_reason == "max_tokens":
             raise ModelError(f"the answer was cut off at max_tokens={max_tokens}")
-        text = next((b.text for b in response.content if b.type == "text"), "")
+        text = next((b.text for b in response.content if b.type == "text"), "")  # thinking blocks come first
         usage = response.usage
-        tokens_in = (usage.input_tokens + (usage.cache_read_input_tokens or 0)
-                     + (usage.cache_creation_input_tokens or 0))
-        return Completion(text, tokens_in, usage.output_tokens, self.model, response.stop_reason)
+        write, read = usage.cache_creation_input_tokens or 0, usage.cache_read_input_tokens or 0
+        return Completion(text, usage.input_tokens + write + read, usage.output_tokens, self.model,
+                          response.stop_reason, write, read)
 
 
 class OllamaProvider:
@@ -160,8 +168,39 @@ class ScriptedProvider:
         return Completion(text, len(system + user) // 4, len(text) // 4, self.model)
 
 
-def provider_from_name(name: str, **kwargs: Any) -> ModelProvider:
-    """"claude-opus-5-5" (or any Claude model id) -> Anthropic; "ollama/<model>" -> local."""
+class CappedProvider:
+    """Wraps a provider with a hard spending cap (rdagent/answer/budget.py): a call that could take
+    spend past the cap is refused before anything is sent."""
+
+    def __init__(self, inner: ModelProvider, cap) -> None:
+        self.inner, self.cap, self.model = inner, cap, inner.model
+
+    def config(self) -> dict[str, Any]:
+        return {**self.inner.config(), "spend_cap_usd": self.cap.cap_usd}
+
+    def complete(self, system: str, user: str, schema: dict[str, Any], max_tokens: int) -> Completion:
+        from rdagent.answer.budget import actual_usd, worst_case_usd
+
+        prompt_chars = len(system) + len(user) + len(json.dumps(schema))
+        self.cap.reserve(worst_case_usd(self.model, prompt_chars, max_tokens))
+        done = self.inner.complete(system, user, schema, max_tokens)
+        uncached = done.input_tokens - done.cache_write_tokens - done.cache_read_tokens
+        self.cap.record(actual_usd(self.model, uncached, done.cache_write_tokens, done.cache_read_tokens,
+                                   done.output_tokens))
+        return done
+
+
+def provider_from_name(name: str, *, spend_cap_usd: float | None = None, spend_file: str | None = None,
+                       **kwargs: Any) -> ModelProvider:
+    """"claude-opus-5-5" (or any Claude model id) -> Anthropic; "ollama/<model>" -> local. With
+    spend_cap_usd, calls are refused once they could take spend (kept in spend_file) past the cap."""
+    inner: ModelProvider
     if name.startswith("ollama/"):
-        return OllamaProvider(name.removeprefix("ollama/"), **kwargs)
-    return AnthropicProvider(name, **kwargs)
+        inner = OllamaProvider(name.removeprefix("ollama/"), **kwargs)
+    else:
+        inner = AnthropicProvider(name, **kwargs)
+    if spend_cap_usd is None:
+        return inner
+    from rdagent.answer.budget import SpendingCap
+
+    return CappedProvider(inner, SpendingCap.for_model(inner.model, spend_cap_usd, spend_file))

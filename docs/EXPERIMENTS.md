@@ -444,3 +444,45 @@ releases, so this is an observed benchmark, not pristine validation; nothing was
 Structured search stays the zero-dependency option with the best FDA recall and citation precision,
 at a tenth of the latency. The code defaults (heading context) are not changed, so every earlier run
 stays reproducible; the recommended configuration is named by its options.
+
+## E13 (2026-12-15): pgvector approximate search, and what row-level security did to query plans
+
+**Question.** What do HNSW indexes trade between recall and latency here, and does the database stay
+usable at 100k sections? `scripts/pg_ann_benchmark.py`; Docker Desktop on this laptop, PostgreSQL 17,
+pgvector 1.0.0.
+
+**Four problems, found by measuring, all fixed:**
+
+| Found | Cause | Fix |
+|---|---|---|
+| "Approximate" recall was 1.0 at every ef_search | row-level security predicates can't be estimated, so the planner used a btree scan plus a sort: exact search | candidate statement with `enable_sort` off for that statement; `explain=True` and a test check the plan |
+| An approximate query took ~1 s | the inflated cost estimate triggered JIT compilation of a 2 ms query | JIT off for search transactions |
+| Exact search past the 120 s timeout at 300k windows | `doc_id = ANY(array)` compares every row with every visible document id | migration 002: `doc_id IN (SELECT visible_doc_ids())`, a hashed semi-join |
+| Exact search 5.5 s at 60k windows | estimated one row per table, so nested loops (12M join-filter rows), and 1.5 KB vectors carried into an on-disk sort | similarities computed first, one row per section, then hash joins |
+
+Exact search still matches NumPy on 524 of 524 question-and-filter combinations after every change.
+The tenant isolation tests pass unchanged.
+
+**Real vectors** (`real`: all 14,031 distinct bge-small vectors in the embedding cache, i.e. the real
+windows under every window size and context tried in E9, as one-window sections; 131 real questions):
+
+| Index | ef_search, candidates | Recall@10 | Queries with zero recall | Index scan p50 | End to end p50 |
+|---|---|---|---|---|---|
+| m=16, ef_construction=64 (pgvector default) | 40, 40 | 0.904 | 4 | 0.7 ms | 6.8 ms |
+| | 200, 200 | 0.989 | 0 | 1.8 ms | 9.3 ms |
+| **m=32, ef_construction=200** | **40, 100** | **0.990** | **0** | 1.9 ms | 7.9 ms |
+| | 400, 400 | 0.998 | 0 | 4.7 ms | 12.8 ms |
+
+60% of these vectors have a near-twin above 0.98 similarity (the same clause in several forms,
+editions and window contexts), which is what thins the default graph. Index build 5.2 s, 30 MB.
+(Exact search in this table's runs predates the exact-query fix; after it, the real corpus takes
+11 to 17 ms per query exact.)
+
+**Synthetic, 100k sections / 300k windows** (computational only; random vectors): exact search
+0.64 s p50; HNSW build 12 minutes, 637 MB index, 2.1 GB table with vectors; approximate search 6 to
+52 ms index scan, 22 to 60 ms end to end, depending on ef_search. Recall on random vectors (0.19 to
+0.51) is not a quality number: the queries are effectively random points, and their exact top 10 is
+a set of near-ties.
+
+**Decision.** Exact search stays the evaluation and CI path. For a service, HNSW with m=32,
+ef_construction=200, ef_search 40 and 100 candidates: recall@10 0.99 on the real vectors.

@@ -8,9 +8,11 @@ window size and context tried in the chunking experiments: real text, real embed
 one-window sections of a benchmark tenant; queries are the real eval and adversarial questions.
 Recall here is representative of this corpus's geometry, at a modest size.
 
-`synthetic N`: N sections of 3 windows of random unit vectors; queries are data vectors plus a little
-noise. Random high-dimensional vectors are the hard case for HNSW, so recall is pessimistic; the
-latency, build time and size are what this mode is for.
+`synthetic N`: N sections of 3 windows of random unit vectors; queries are data vectors plus Gaussian
+noise of 0.05 per dimension, which at 384 dimensions is about as long as the vector itself, so queries
+are effectively random points. Random vectors have no neighborhood structure: the "exact top 10" of a
+random query is a set of near-ties, and recall against it says little about recall on real
+embeddings (use `real` for that). This mode is for latency, build time and size at scale.
 
 Both go through the real query path (reader role, row-level security, joins, section aggregation)
 and report recall@10 of sections against exact search for several ef_search and candidate counts,

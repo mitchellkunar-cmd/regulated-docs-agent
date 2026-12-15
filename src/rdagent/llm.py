@@ -9,7 +9,9 @@ same client works against it or directly against Anthropic.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
+from pathlib import Path
 
 import anthropic
 
@@ -30,10 +32,47 @@ def model_config_from_env() -> ModelConfig:
         if not key:
             raise RuntimeError("RDA_GATEWAY_URL is set but RDA_GATEWAY_API_KEY is missing")
         return ModelConfig(os.environ.get("RDA_MODEL", "claude-opus-5-5"), gateway, key, True)
-    # No key in the environment is fine: the SDK then uses its own lookup (ANTHROPIC_AUTH_TOKEN, or a
-    # profile from `ant auth login`), and fails at the first call if there is no credential at all.
-    key = os.environ.get("ANTHROPIC_API_KEY", "")
+    # No key in the environment: the repo's gitignored .env, then the SDK's own lookup
+    # (ANTHROPIC_AUTH_TOKEN, or a profile from `ant auth login`), which fails at the first call if
+    # there is no credential at all. The key is never logged or written anywhere.
+    key = (os.environ.get("ANTHROPIC_API_KEY", "") or _dotenv("ANTHROPIC_API_KEY")
+           or _key_from_file(os.environ.get("ANTHROPIC_API_KEY_FILE", "")))
     return ModelConfig(os.environ.get("RDA_MODEL", "claude-opus-5-5"), None, key, False)
+
+
+def _dotenv(name: str) -> str:
+    path = Path(__file__).resolve().parents[2] / ".env"
+    if not path.exists():
+        return ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip() == name and not key.lstrip().startswith("#"):
+            return value.strip().strip('"').strip("'")
+    return ""
+
+
+_KEY = re.compile(r"sk-ant-[A-Za-z0-9_\-]{20,}")
+
+
+def _key_from_file(path: str) -> str:
+    """The first Anthropic key in a text file or a Word document (ANTHROPIC_API_KEY_FILE). Only the
+    key is taken; nothing from the file is logged or kept."""
+    if not path:
+        return ""
+    file = Path(path)
+    if not file.exists():
+        raise RuntimeError("ANTHROPIC_API_KEY_FILE points to a file that doesn't exist")
+    if file.suffix.lower() == ".docx":
+        import zipfile
+
+        with zipfile.ZipFile(file) as z:
+            text = re.sub(r"<[^>]+>", "", z.read("word/document.xml").decode("utf-8", "replace"))
+    else:
+        text = file.read_text(encoding="utf-8", errors="replace")
+    found = _KEY.search(text)
+    if not found:
+        raise RuntimeError("no Anthropic API key (sk-ant-...) found in ANTHROPIC_API_KEY_FILE")
+    return found.group(0)
 
 
 def make_client(cfg: ModelConfig) -> anthropic.Anthropic:
