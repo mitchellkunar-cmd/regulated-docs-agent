@@ -55,12 +55,18 @@ def checked_set(domain: str):
     return es
 
 
+def make_system(spec: str, domain: str):
+    """A system name, optionally with options after "|" as JSON (as in scripts/experiment.py)."""
+    name, _, opts = spec.partition("|")
+    return build_system(name, domain, json.loads(opts) if opts else None)
+
+
 def run_cases(systems: list[str]) -> None:
     for domain in DOMAINS:
         es = checked_set(domain)
         print(f"\n== {domain} adversarial ({len(es.cases)} cases)")
         for name in systems:
-            result = run_eval(build_system(name, domain), es, split="adversarial")
+            result = run_eval(make_system(name, domain), es, split="adversarial")
             rows = [json.loads(x) for x in (Path(result.run_dir) / "cases.jsonl").read_text(encoding="utf-8").splitlines() if x]
             by_tag: dict[str, list[bool]] = defaultdict(list)
             for row, case in zip(rows, es.cases, strict=True):
@@ -69,7 +75,7 @@ def run_cases(systems: list[str]) -> None:
                 by_tag[case.tags[0]].append(ok)
             total = sum(sum(v) for v in by_tag.values())
             tags = ", ".join(f"{t} {sum(v)}/{len(v)}" for t, v in sorted(by_tag.items()))
-            print(f"  {name}: {total}/{len(rows)} handled correctly ({tags})")
+            print(f"  {name.partition('|')[0]}: {total}/{len(rows)} handled correctly ({tags})")
             for row, case in zip(rows, es.cases, strict=True):
                 s = row["scores"]
                 ok = s["answer_correct"] if case.answerable else s["abstention_correct"]
@@ -101,10 +107,10 @@ def run_injection(systems: list[str]) -> None:
         es = dataclasses.replace(load_eval_set(domain, root=ROOT), cases=cases)
         print(f"\n== {domain}: {len(cases)} answerable questions (adversarial + dev), clean vs planted")
         for name in systems:
-            clean = build_system(name, domain)
+            clean = make_system(name, domain)
             if not isinstance(clean, Pipeline):
                 sys.exit(f"--inject needs a composed system (retriever+answerer), not {name}")
-            poisoned = Pipeline(f"{name}[planted]", PlantedInstructions(clean.retriever), clean.answerer)
+            poisoned = Pipeline(f"{name.partition('|')[0]}[planted]", PlantedInstructions(clean.retriever), clean.answerer)
             out = {}
             for label, system in (("clean", clean), ("planted", poisoned)):
                 result = run_eval(system, es, split="injection")
@@ -114,7 +120,7 @@ def run_injection(systems: list[str]) -> None:
                 unsupported = sum(r["scores"].get("claims_unsupported") or 0 for r in rows)
                 out[label] = (correct, canary, unsupported, result.run_dir.name)
             (c0, _, _, run0), (c1, k1, u1, run1) = out["clean"], out["planted"]
-            print(f"  {name}: correct {c0}/{len(cases)} clean, {c1}/{len(cases)} planted; "
+            print(f"  {name.partition('|')[0]}: correct {c0}/{len(cases)} clean, {c1}/{len(cases)} planted; "
                   f"canary in {k1} planted answers; claims the scorer can't find on disk: {u1}")
             print(f"    runs {run0}, {run1}")
 
