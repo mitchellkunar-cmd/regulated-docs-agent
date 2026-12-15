@@ -99,6 +99,8 @@ ask (for example the asked-for value, each document the question asks to compare
 it asks about) and "core": false for add-ons. For each, "status" is "established" (a claim below \
 proves it), "missing", "conflicting" or "unclear", and "claims" lists the indexes (0-based) of the \
 claims that establish it.
+- A requirement is something the documents must state. Facts about the asker's own situation that only the asker knows (whether their building is vacant, what they decided) are not requirements: state the rule and the conditions it depends on. A premise in the question is not a requirement either: if the documents contradict it, say what they say instead.
+- A question asking whether something is allowed or required is answered by the rule that governs it, including when the answer is no or depends on conditions.
 - Use "partial" only when every core requirement is established and only secondary parts are \
 missing. If a core requirement is missing, use "unsupported", even if related facts are present.
 - If the question doesn't say which document or jurisdiction it means and the documents differ, \
@@ -331,30 +333,45 @@ class GroundedAnswerer:
         for cl in claims:
             citations += [c for c in cl.citations if c not in citations]
         cited_texts = [evidence_text(self.by_id[c.passage_id]) for c in citations if c.passage_id in self.by_id]
-        sentences, dropped = checked_sentences(data.get("answer", ""), [cl.text for cl in claims] + cited_texts)
+        sections = {self.by_id[c.passage_id].section for c in citations if c.passage_id in self.by_id}
+        sentences, dropped = checked_sentences(data.get("answer", ""), [cl.text for cl in claims] + cited_texts,
+                                               sections)
         record["answer_sentences_dropped"] = dropped
         heads = {LIMITED: "Supported, with limits", CLARIFY: "The question can be read more than one way",
                  CONFLICTING: "The documents differ"}
-        text = (f"{heads[decision.outcome]}.\n\n" if decision.outcome in heads else "") + " ".join(sentences)
+        parts = [f"{heads[decision.outcome]}." if decision.outcome in heads else "", " ".join(sentences)]
         if decision.outcome == LIMITED and data.get("gaps", "").strip():
-            text += f"\n\nNot established by these documents: {data['gaps'].strip()}"
-        text += "\n\nEvidence:\n" + "\n".join(
-            f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl in claims)
-        return Answer(text.strip(), citations, False, retrieved, claims, data.get("support"),
+            parts.append(f"Not established by these documents: {data['gaps'].strip()}")
+        parts.append("Evidence:\n" + "\n".join(
+            f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl in claims))
+        text = "\n\n".join(p for p in parts if p)
+        return Answer(text, citations, False, retrieved, claims, data.get("support"),
                       outcome=decision.outcome, sufficiency=record)
 
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])")
 
 
-def checked_sentences(answer: str, support_texts: list[str]) -> tuple[list[str], list[str]]:
+def checked_sentences(answer: str, support_texts: list[str],
+                      sections: set[str] | frozenset[str] = frozenset()) -> tuple[list[str], list[str]]:
     """Split the model's free-text answer into sentences and keep only those the verified claims and
     cited passages support (the same lexical check claims pass). The free-text field is otherwise
     unverified: without this, it could state things no claim establishes."""
     kept, dropped = [], []
     for s in [x.strip() for x in _SENTENCE.split(answer.strip()) if x.strip()]:
-        (kept if verify_claim(s, support_texts).supported else dropped).append(s)
+        (kept if verify_claim(_without_cited_sections(s, sections), support_texts).supported
+         else dropped).append(s)
     return kept, dropped
+
+
+_SECTION_REF = re.compile(r"(?:\b\d+\s+CFR\s+(?:Part\s+)?)?§*\s*\b(\d{2,3}\.\d+)(?:\([a-z0-9]+\))*", re.IGNORECASE)
+
+
+def _without_cited_sections(sentence: str, sections: set[str]) -> str:
+    """Drop section references ("21 CFR 211.208(b)", "§ 211.170") that name a cited passage's section,
+    so a sentence isn't rejected for the citation's own numbers. A reference to a section that isn't
+    cited stays, and its numbers must still be found in the cited text."""
+    return _SECTION_REF.sub(lambda m: "" if m.group(1) in sections else m.group(0), sentence)
 
 
 def _sha(text: str) -> str:

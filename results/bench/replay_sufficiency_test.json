@@ -1,0 +1,433 @@
+[
+ {
+  "run": "20261215T023507Z-hybrid(ctx-title)+grounded-fda_manufacturing-test-552a62",
+  "counts": {
+   "n": 35,
+   "outcome:supported": 28,
+   "correct_before": 26,
+   "correct_after": 27,
+   "answers_checked": 31,
+   "answer_sentences": 97,
+   "answer_sentences_unsupported": 23,
+   "answers_with_unsupported_sentence": 15,
+   "outcome:supported_with_limitations": 2,
+   "outcome:declined (recorded)": 4,
+   "outcome:unreliable_extraction": 1
+  },
+  "changed": [
+   {
+    "case": "fda-067",
+    "answerable": false,
+    "was_correct": false,
+    "now_correct": true,
+    "outcome": "unreliable_extraction",
+    "reasons": [
+     "core requirement not established: a duration value",
+     "source extraction: the value appears redacted in the source ((b)(4) or similar)"
+    ]
+   }
+  ],
+  "unsupported_sentences": [
+   {
+    "case": "fda-001",
+    "sentence": "Under 21 CFR 211.192, a batch or component that fails a specification must be thoroughly investigated, and the investigation must extend to other batches and products that may have been associated with the failure, with a written record that includes conclusions and followup."
+   },
+   {
+    "case": "fda-001",
+    "sentence": "Shipment does not change the investigation duty: 211.192 applies whether or not the batch has already been distributed."
+   },
+   {
+    "case": "fda-002",
+    "sentence": "The passages say an investigation must reach beyond the failed batch to other batches or products that may be affected."
+   },
+   {
+    "case": "fda-002",
+    "sentence": "The passages do not set one fixed scope rule for every failure."
+   },
+   {
+    "case": "fda-003",
+    "sentence": "Under 21 CFR 211.192, a written record of a batch failure investigation must be made and must include the conclusions and followup."
+   },
+   {
+    "case": "fda-007",
+    "sentence": "An equipment failure in cold storage that exposes products to extreme temperatures therefore falls within the rule."
+   },
+   {
+    "case": "fda-007",
+    "sentence": "The passage does not mention cold storage specifically, so whether a particular temperature excursion counts as an 'extreme' is not defined here."
+   },
+   {
+    "case": "fda-011",
+    "sentence": "Under 21 CFR 211.204, records of returned drug products must be maintained and must include the name and label potency of the drug product dosage form, lot number (or control number or batch number), reason for the return, quantity returned, date of disposition, and ultimate disposition of the returned drug product."
+   },
+   {
+    "case": "fda-013",
+    "sentence": "Under 21 CFR 211.142, written procedures describing the warehousing of drug products must be established and followed."
+   },
+   {
+    "case": "fda-013",
+    "sentence": "The passage is the regulation's text, so it does not say how a particular firm's procedures should be written."
+   },
+   {
+    "case": "fda-015",
+    "sentence": "The passages also list exemptions, so whether your product is exempt depends on its type."
+   },
+   {
+    "case": "fda-020",
+    "sentence": "Under 21 CFR 211.100(b), operators must follow the written production and process control procedures, and the work must be documented at the time it is performed."
+   },
+   {
+    "case": "fda-020",
+    "sentence": "Under 21 CFR 211.192, any unexplained discrepancy in a batch must be thoroughly investigated, and the production records must be reviewed and approved by the quality control unit before release."
+   },
+   {
+    "case": "fda-021",
+    "sentence": "The passages do not give a complete minimum test list for every component."
+   },
+   {
+    "case": "fda-044",
+    "sentence": "Under 21 CFR 211.22(a), the quality control unit must be responsible for approving or rejecting drug products manufactured, processed, packed, or held under contract by another company."
+   },
+   {
+    "case": "fda-044",
+    "sentence": "The passages do not set out what a quality agreement must contain or how a contract firm should oversee the brand owner's products beyond this."
+   },
+   {
+    "case": "fda-047",
+    "sentence": "The stability testing program under 21 CFR 211.166(a) must specify storage conditions for samples retained for testing and requires testing the drug product in the same container-closure system in which it is marketed."
+   },
+   {
+    "case": "fda-050",
+    "sentence": "Under 21 CFR 211.180(f), the responsible officials of the firm must be told about a salvaging investigation under 211.208, but only if they are not personally involved in or immediately aware of it."
+   },
+   {
+    "case": "fda-050",
+    "sentence": "They must be notified in writing, and the firm must have procedures to assure this."
+   },
+   {
+    "case": "fda-055",
+    "sentence": "18, 2025, but does not include the amended text."
+   },
+   {
+    "case": "fda-057",
+    "sentence": "21 CFR 211.110(a) lists in-process controls and tests to be conducted on samples of in-process materials, including, where appropriate: tablet or capsule weight variation; disintegration time; adequacy of mixing to assure uniformity and homogeneity; dissolution time and rate; clarity, completeness, or pH of solutions; and bioburden testing."
+   },
+   {
+    "case": "fda-057",
+    "sentence": "The list is introduced as including, but not limited to, these items."
+   },
+   {
+    "case": "fda-067",
+    "sentence": "The Lexia warning letter says the firm assigned an expiry period to its OTC topical pain relief product, but the actual length of that period is redacted as \"(b)(4)\" in every passage, so the passages do not state it."
+   }
+  ]
+ },
+ {
+  "run": "20261215T023836Z-hybrid(ctx-title)+grounded-insurance-test-0e92e5",
+  "counts": {
+   "n": 23,
+   "outcome:supported": 15,
+   "correct_before": 22,
+   "correct_after": 22,
+   "answers_checked": 20,
+   "answer_sentences": 65,
+   "answer_sentences_unsupported": 15,
+   "answers_with_unsupported_sentence": 11,
+   "outcome:supported_with_limitations": 5,
+   "outcome:declined (recorded)": 3
+  },
+  "changed": [],
+  "unsupported_sentences": [
+   {
+    "case": "ins-001",
+    "sentence": "The three-week shutdown therefore falls within these exclusions, and the passages give no basis for paying lost revenue."
+   },
+   {
+    "case": "ins-003",
+    "sentence": "The passages do not say these steps must be finished before the adjuster arrives, so the timing relative to the adjuster is not established."
+   },
+   {
+    "case": "ins-005",
+    "sentence": "Possibly, if the conditions are met."
+   },
+   {
+    "case": "ins-009",
+    "sentence": "So a warm-up of cold storage caused by the flood knocking out power is covered only if the flood physically damaged the cooling or power equipment at the described location."
+   },
+   {
+    "case": "ins-009",
+    "sentence": "The passages do not establish whether that happened, or whether the stored goods are covered property."
+   },
+   {
+    "case": "ins-012",
+    "sentence": "Lost production while a plant is rebuilt is a loss from interruption of manufacture, so the standard form does not pay for it."
+   },
+   {
+    "case": "ins-012",
+    "sentence": "The passages do not address whether any separate endorsement or coverage could add that loss."
+   },
+   {
+    "case": "ins-016",
+    "sentence": "The passages do not show the Declarations, so whether this is a covered loss cannot be confirmed."
+   },
+   {
+    "case": "ins-019",
+    "sentence": "Separately, exclusion 4(a) names this failure, but only when the violation existed before the policy period."
+   },
+   {
+    "case": "ins-026",
+    "sentence": "Under both policies, the two appraisers first try to select a competent and disinterested umpire."
+   },
+   {
+    "case": "ins-026",
+    "sentence": "California's appraisal clause uses the same umpire-selection mechanism."
+   },
+   {
+    "case": "ins-026",
+    "sentence": "The passages do not show California restricting the umpire selection itself."
+   },
+   {
+    "case": "ins-028",
+    "sentence": "Debris removal and the other SFIP coverages listed in 44 CFR 61.3(b) and (c) are included within the building and contents limits, not added on top of them."
+   },
+   {
+    "case": "ins-037",
+    "sentence": "Under 44 CFR 61.5(d), the minimum deductible for policies covering post-FIRM buildings (and pre-FIRM buildings charged full risk rates) with building coverage greater than $100,000 is $1,250."
+   },
+   {
+    "case": "ins-043",
+    "sentence": "The passages do not give a clear single rate for that case."
+   }
+  ]
+ },
+ {
+  "run": "20261215T024151Z-hybrid(ctx-title)+grounded(no-refs)-fda_manufacturing-test-aef050",
+  "counts": {
+   "n": 35,
+   "outcome:supported": 29,
+   "correct_before": 27,
+   "correct_after": 28,
+   "answers_checked": 31,
+   "answer_sentences": 98,
+   "answer_sentences_unsupported": 24,
+   "answers_with_unsupported_sentence": 17,
+   "outcome:supported_with_limitations": 1,
+   "outcome:declined (recorded)": 4,
+   "outcome:unreliable_extraction": 1
+  },
+  "changed": [
+   {
+    "case": "fda-067",
+    "answerable": false,
+    "was_correct": false,
+    "now_correct": true,
+    "outcome": "unreliable_extraction",
+    "reasons": [
+     "core requirement not established: a duration value",
+     "source extraction: the value appears redacted in the source ((b)(4) or similar)"
+    ]
+   }
+  ],
+  "unsupported_sentences": [
+   {
+    "case": "fda-001",
+    "sentence": "Part 211 requires that the failure of a batch or any of its components to meet its specifications be thoroughly investigated, and this applies whether or not the batch has already been distributed."
+   },
+   {
+    "case": "fda-001",
+    "sentence": "So yes, the shipment matters for the investigation: it does not exempt the batch from investigation, though the passages do not say what must be done about product already in commerce."
+   },
+   {
+    "case": "fda-002",
+    "sentence": "The passages do not set a fixed distance beyond the failed batch."
+   },
+   {
+    "case": "fda-002",
+    "sentence": "The scope is judged case by case, and the passages do not define a rule for it."
+   },
+   {
+    "case": "fda-003",
+    "sentence": "Under 21 CFR 211.192, the written record of a failure investigation must include the conclusions and the followup."
+   },
+   {
+    "case": "fda-007",
+    "sentence": "On that reading, a temperature excursion caused by failed cold-storage equipment falls within the rule, though the passage does not name cold storage specifically."
+   },
+   {
+    "case": "fda-011",
+    "sentence": "Under 21 CFR 211.204, records of returned drug products must include the name and label potency of the drug product dosage form, the lot number (or control number or batch number), the reason for the return, the quantity returned, the date of disposition, and the ultimate disposition of the returned drug product."
+   },
+   {
+    "case": "fda-013",
+    "sentence": "Under 21 CFR 211.142, written warehousing procedures for drug products must be established and followed."
+   },
+   {
+    "case": "fda-013",
+    "sentence": "The passages set out these minimum elements and do not review your firm's own procedures."
+   },
+   {
+    "case": "fda-015",
+    "sentence": "The passages do not address whether your specific product falls under an exemption."
+   },
+   {
+    "case": "fda-020",
+    "sentence": "Under 21 CFR 211.100(b), written production and process control procedures must be followed and documented at the time of performance."
+   },
+   {
+    "case": "fda-020",
+    "sentence": "So when an operator departs from the batch record, that departure must be written down and given a justification."
+   },
+   {
+    "case": "fda-024",
+    "sentence": "The passages do not say whether the firm's own internal retention policy could be longer."
+   },
+   {
+    "case": "fda-042",
+    "sentence": "Beyond the CGMP violations, FDA's letters to both firms list enforcement and follow-up steps."
+   },
+   {
+    "case": "fda-044",
+    "sentence": "Under 21 CFR 211.22(a), the quality control unit must be responsible for approving or rejecting drug products manufactured, processed, packed, or held under contract by another company."
+   },
+   {
+    "case": "fda-044",
+    "sentence": "The passages do not address what brand owners must do."
+   },
+   {
+    "case": "fda-045",
+    "sentence": "The Unilever warning letter directs the firm to engage a consultant qualified as set forth in that section."
+   },
+   {
+    "case": "fda-050",
+    "sentence": "The responsible officials of the firm must be told about an investigation under 21 CFR 211.208 (drug product salvaging), but only if they are not personally involved in or immediately aware of it."
+   },
+   {
+    "case": "fda-050",
+    "sentence": "The notice must be in writing, and the firm must have procedures in place to ensure it happens."
+   },
+   {
+    "case": "fda-050",
+    "sentence": "The passages do not set a deadline or specify what the notice must contain."
+   },
+   {
+    "case": "fda-053",
+    "sentence": "Under 21 CFR 211.137(a), a drug product must bear an expiration date determined by appropriate stability testing described in \u00a7 211.166, so that it meets applicable standards of identity, strength, quality, and purity at the time of use."
+   },
+   {
+    "case": "fda-055",
+    "sentence": "Under 21 CFR 211.170(a)(2), for an active ingredient in a radioactive drug product (except nonradioactive reagent kits), the reserve sample is kept for three months after the expiration date of the last lot containing the ingredient if the drug product's expiration dating period is 30 days or less, or for six months after that expiration date if the dating period is more than 30 days."
+   },
+   {
+    "case": "fda-057",
+    "sentence": "Because the list is not exhaustive, other controls may also apply."
+   },
+   {
+    "case": "fda-067",
+    "sentence": "The Lexia warning letter says the firm assigned an expiry period to its OTC topical pain relief product, but the length of that period is redacted in the passage as \"(b)(4)\", so the passages do not state it."
+   }
+  ]
+ },
+ {
+  "run": "20261215T024557Z-hybrid(ctx-title)+grounded(no-refs)-insurance-test-12b7f8",
+  "counts": {
+   "n": 23,
+   "outcome:supported": 13,
+   "correct_before": 22,
+   "correct_after": 22,
+   "answers_checked": 20,
+   "answer_sentences": 64,
+   "answer_sentences_unsupported": 21,
+   "answers_with_unsupported_sentence": 15,
+   "outcome:supported_with_limitations": 6,
+   "outcome:conflicting_evidence": 1,
+   "outcome:declined (recorded)": 3
+  },
+  "changed": [],
+  "unsupported_sentences": [
+   {
+    "case": "ins-001",
+    "sentence": "The three-week shutdown would therefore not be paid as lost revenue under these exclusions."
+   },
+   {
+    "case": "ins-003",
+    "sentence": "The insured must also prepare an inventory of damaged property with attached bills and receipts, though no deadline is given for that step."
+   },
+   {
+    "case": "ins-003",
+    "sentence": "The passage does not say when the adjuster arrives or whether these steps must be finished before the adjuster visits."
+   },
+   {
+    "case": "ins-004",
+    "sentence": "The passages don't include the policy you actually hold, and the Stock definition is excerpted, so this answer depends on the form and endorsements in your own policy."
+   },
+   {
+    "case": "ins-005",
+    "sentence": "Possibly, if conditions are met."
+   },
+   {
+    "case": "ins-009",
+    "sentence": "A flood that knocked out power off-site, without physically damaging cooling equipment at the described location, would not bring the cooling failure within coverage."
+   },
+   {
+    "case": "ins-009",
+    "sentence": "Whether this claim is covered depends on whether the cold storage cooling equipment itself was physically damaged by flood, which the passages do not establish."
+   },
+   {
+    "case": "ins-012",
+    "sentence": "Lost production during a rebuild is therefore not covered under that standard form on the passages provided."
+   },
+   {
+    "case": "ins-012",
+    "sentence": "The passages do not address endorsements that might add such coverage."
+   },
+   {
+    "case": "ins-019",
+    "sentence": "Section 7 also expressly excludes that failure when it is a known violation that existed before the policy period."
+   },
+   {
+    "case": "ins-019",
+    "sentence": "The passages do not say whether the failure would be covered if it was not known or did not exist before the policy period, or whether it caused contamination, mislabeling, or tampering, so a full answer cannot be given."
+   },
+   {
+    "case": "ins-024",
+    "sentence": "The two policies give different answers."
+   },
+   {
+    "case": "ins-024",
+    "sentence": "The passages do not expressly confirm that flood applies to Part B business income or define Period of Restoration."
+   },
+   {
+    "case": "ins-026",
+    "sentence": "Under both the New York and California standard fire policy appraisal clauses, the two appraisers first try to choose a competent and disinterested umpire."
+   },
+   {
+    "case": "ins-028",
+    "sentence": "Debris removal, and the other SFIP coverages listed in 44 CFR 61.3(b) and (c), are included within the building and contents limits, not added on top of them."
+   },
+   {
+    "case": "ins-030",
+    "sentence": "The coverage applies only if the breakdown is an Accident, so the 'Not an Accident' list in Part C (for example, wear and tear, routine-maintenance conditions, or a known unrepaired breakdown) would remove it from Part C."
+   },
+   {
+    "case": "ins-031",
+    "sentence": "The package policy says its flood coverage is excess of any NFIP policy, so the two provisions point the same way: the NFIP policy pays first."
+   },
+   {
+    "case": "ins-031",
+    "sentence": "The NFIP rule is conditioned on the other policy actually containing an excess provision, and the package policy's flood clause is quoted without that exact wording."
+   },
+   {
+    "case": "ins-034",
+    "sentence": "The Schedule of Limits and Deductibles states both figures, and Section 7 sets the coverage conditions and reporting requirements that apply to recall claims."
+   },
+   {
+    "case": "ins-037",
+    "sentence": "Under 44 CFR 61.5(d), the minimum deductible for policies covering post-FIRM buildings (and pre-FIRM buildings charged full risk rates) with building coverage greater than $100,000 is $1,250."
+   },
+   {
+    "case": "ins-043",
+    "sentence": "The passages do not say that a non-residential building falls in this category, and the rates apply to Pre-FIRM and emergency-program properties, so the answer is only a tentative match."
+   }
+  ]
+ }
+]

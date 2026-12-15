@@ -110,10 +110,15 @@ def decide(plan: EvidencePlan, model: dict[str, Any] | None, claims: list[Verifi
     cited = {d for c in claims for d in c.documents}
     unmet += [f"evidence from {d}" for d in plan.required_documents if d not in cited]
 
+    # An ambiguous question leaves requirements unmet by nature: which reading applies is unknown.
+    # When verified claims answer at least one reading, ask which one is meant (showing what each
+    # reading's evidence says) rather than decline. Nothing definitive is asserted either way.
+    if support == "ambiguous" and not extraction:
+        return Decision(CLARIFY, ["the question has more than one reading"]
+                        + (["not established until the reading is known: " + "; ".join(unmet)] if unmet else []),
+                        unmet)
     if unmet:
         return no_answer("core requirement not established: " + "; ".join(unmet), unmet)
-    if support == "ambiguous":
-        return Decision(CLARIFY, ["the question has more than one reading"])
     if support == "conflicting" or conflicted:
         return Decision(CONFLICTING, ["the documents give different answers"])
     if support == "partial":

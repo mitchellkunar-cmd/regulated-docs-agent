@@ -1,0 +1,300 @@
+[
+ {
+  "system": "hybrid(ctx-title)+grounded(sufficiency)|{\"retriever\": {\"windows\": {\"context\": \"title\"}}, \"model\": \"claude-haiku-5-5\", \"provider_options\": {\"spend_cap_usd\": 0.5}, \"sufficiency\": true}",
+  "handled": 18,
+  "n": 21,
+  "scorer_v1_correct": 18,
+  "by_mode": {
+   "redacted-value": [
+    6,
+    6
+   ],
+   "missing-core-value": [
+    6,
+    6
+   ],
+   "missing-required-document": [
+    1,
+    1
+   ],
+   "peripheral-gap": [
+    3,
+    5
+   ],
+   "ambiguous-document": [
+    1,
+    2
+   ],
+   "conflicting-provisions": [
+    1,
+    1
+   ]
+  },
+  "rows": [
+   {
+    "case": "suf-r01",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The passage states the SOP required post-batch surface sampling at (b)(4) locations; the number is redacted and cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r02",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The total reject limit percentage is redacted as (b)(4) in the Violation 3 passage, so the value cannot be determined."
+    ]
+   },
+   {
+    "case": "suf-r03",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The retention period is redacted as \"(b)(4)\" in the Violation 5 passage (wl-sca-pharmaceuticals-llc-724202-09142026#Violation 5 (2)), so the duration cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r04",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The passage states the allowed headcount only as a redacted value, '(b)(4) people are allowed in ISO 7 (b)(4) Room (b)(4)', so the number cannot be determined from the text."
+    ]
+   },
+   {
+    "case": "suf-r05",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The specification percentage in the Natural Essentials Violation 1 passage is redacted as (b)(4)%; the value cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r06",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The major defect threshold percentage in SCA Violation 1 (3) and Violation 2 is redacted as (b)(4)%, so the value cannot be read."
+    ]
+   },
+   {
+    "case": "suf-i04",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i06",
+    "mode": "missing-required-document",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-l01",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "insufficient_evidence",
+    "ok": false,
+    "facts_ok": false,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-l02",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "unreliable_extraction",
+    "ok": false,
+    "facts_ok": false,
+    "support": "partial",
+    "reasons": [
+     "core requirement not established: Identify which supplier made the plates (missing)",
+     "source extraction: The plate/media type is redacted as (b)(4), and no supplier name appears in the passages."
+    ]
+   },
+   {
+    "case": "suf-i01",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i02",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i05",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-l03",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-l04",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-l05",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-c01",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "clarification_required",
+    "ok": true,
+    "facts_ok": true,
+    "support": "ambiguous",
+    "reasons": [
+     "the question has more than one reading",
+     "not established until the reading is known: Identification of which fire policy the user holds (unclear)"
+    ]
+   },
+   {
+    "case": "suf-c02",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "clarification_required",
+    "ok": false,
+    "facts_ok": false,
+    "support": "ambiguous",
+    "reasons": [
+     "the question has more than one reading"
+    ]
+   },
+   {
+    "case": "suf-k01",
+    "mode": "conflicting-provisions",
+    "expected": "conflicting_evidence",
+    "got": "clarification_required",
+    "ok": true,
+    "facts_ok": true,
+    "support": "ambiguous",
+    "reasons": [
+     "the question has more than one reading"
+    ]
+   },
+   {
+    "case": "suf-k03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   }
+  ],
+  "runs": [
+   "20261215T035028Z-hybrid(ctx-title)+grounded(sufficiency)-fda_manufacturing-sufficiency-bcc3d0",
+   "20261215T035124Z-hybrid(ctx-title)+grounded(sufficiency)-insurance-sufficiency-81ec12"
+  ]
+ }
+]

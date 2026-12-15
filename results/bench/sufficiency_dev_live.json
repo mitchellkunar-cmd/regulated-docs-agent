@@ -1,0 +1,546 @@
+[
+ {
+  "system": "hybrid(ctx-title)+grounded|{\"retriever\": {\"windows\": {\"context\": \"title\"}}, \"model\": \"claude-haiku-5-5\", \"provider_options\": {\"spend_cap_usd\": 0.5}}",
+  "handled": 12,
+  "n": 21,
+  "scorer_v1_correct": 12,
+  "by_mode": {
+   "redacted-value": [
+    0,
+    6
+   ],
+   "missing-core-value": [
+    4,
+    6
+   ],
+   "missing-required-document": [
+    1,
+    1
+   ],
+   "peripheral-gap": [
+    5,
+    5
+   ],
+   "ambiguous-document": [
+    1,
+    2
+   ],
+   "conflicting-provisions": [
+    1,
+    1
+   ]
+  },
+  "rows": [
+   {
+    "case": "suf-r01",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-r02",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported",
+    "ok": false,
+    "facts_ok": true,
+    "support": "supported",
+    "reasons": null
+   },
+   {
+    "case": "suf-r03",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-r04",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-r05",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-r06",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-i04",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": null
+   },
+   {
+    "case": "suf-i06",
+    "mode": "missing-required-document",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": null
+   },
+   {
+    "case": "suf-l01",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-l02",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-i01",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-i02",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": null
+   },
+   {
+    "case": "suf-i03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": null
+   },
+   {
+    "case": "suf-i05",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": null
+   },
+   {
+    "case": "suf-l03",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-l04",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-l05",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   },
+   {
+    "case": "suf-c01",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "clarification_required",
+    "ok": true,
+    "facts_ok": true,
+    "support": "ambiguous",
+    "reasons": null
+   },
+   {
+    "case": "suf-c02",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "conflicting_evidence",
+    "ok": false,
+    "facts_ok": false,
+    "support": "conflicting",
+    "reasons": null
+   },
+   {
+    "case": "suf-k01",
+    "mode": "conflicting-provisions",
+    "expected": "conflicting_evidence",
+    "got": "conflicting_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "conflicting",
+    "reasons": null
+   },
+   {
+    "case": "suf-k03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "supported_with_limitations",
+    "ok": false,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": null
+   }
+  ],
+  "runs": [
+   "20261215T032700Z-hybrid(ctx-title)+grounded-fda_manufacturing-sufficiency-4e5d20",
+   "20261215T032810Z-hybrid(ctx-title)+grounded-insurance-sufficiency-24fb9c"
+  ]
+ },
+ {
+  "system": "hybrid(ctx-title)+grounded(sufficiency)|{\"retriever\": {\"windows\": {\"context\": \"title\"}}, \"model\": \"claude-haiku-5-5\", \"provider_options\": {\"spend_cap_usd\": 0.5}, \"sufficiency\": true}",
+  "handled": 19,
+  "n": 21,
+  "scorer_v1_correct": 19,
+  "by_mode": {
+   "redacted-value": [
+    6,
+    6
+   ],
+   "missing-core-value": [
+    6,
+    6
+   ],
+   "missing-required-document": [
+    1,
+    1
+   ],
+   "peripheral-gap": [
+    5,
+    5
+   ],
+   "ambiguous-document": [
+    0,
+    2
+   ],
+   "conflicting-provisions": [
+    1,
+    1
+   ]
+  },
+  "rows": [
+   {
+    "case": "suf-r01",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The location count is redacted as (b)(4) in the Rohto Violation 1 passage, so the number cannot be determined from the passages."
+    ]
+   },
+   {
+    "case": "suf-r02",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The total reject limit percentage is redacted as (b)(4) in the Rohto Violation 3 passage, so the value cannot be stated."
+    ]
+   },
+   {
+    "case": "suf-r03",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The retention period is redacted as (b)(4) in the Violation 5 passage, so the duration cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r04",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The number of people allowed in the ISO 7 room is redacted as (b)(4) in the Violation 6 passage, as is the room number, so the value cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r05",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The specification percentage in Natural Essentials Violation 1 is redacted as (b)(4)%, so the value cannot be read."
+    ]
+   },
+   {
+    "case": "suf-r06",
+    "mode": "redacted-value",
+    "expected": "unreliable_extraction",
+    "got": "unreliable_extraction",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification",
+     "source extraction: The SCA major defect threshold value is redacted as (b)(4)% in the Violation 1 (3) passage, so the number cannot be determined from the passages."
+    ]
+   },
+   {
+    "case": "suf-i04",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i06",
+    "mode": "missing-required-document",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-l01",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-l02",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-i01",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i02",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-i05",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   },
+   {
+    "case": "suf-l03",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-l04",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-l05",
+    "mode": "peripheral-gap",
+    "expected": "supported_with_limitations",
+    "got": "supported_with_limitations",
+    "ok": true,
+    "facts_ok": true,
+    "support": "partial",
+    "reasons": [
+     "every core requirement is established; secondary parts are not"
+    ]
+   },
+   {
+    "case": "suf-c01",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "insufficient_evidence",
+    "ok": false,
+    "facts_ok": false,
+    "support": "ambiguous",
+    "reasons": [
+     "core requirement not established: Identify which fire policy 'our' refers to (jurisdiction or form) (unclear)"
+    ]
+   },
+   {
+    "case": "suf-c02",
+    "mode": "ambiguous-document",
+    "expected": "clarification_required",
+    "got": "clarification_required",
+    "ok": false,
+    "facts_ok": false,
+    "support": "ambiguous",
+    "reasons": [
+     "the question has more than one reading"
+    ]
+   },
+   {
+    "case": "suf-k01",
+    "mode": "conflicting-provisions",
+    "expected": "conflicting_evidence",
+    "got": "clarification_required",
+    "ok": true,
+    "facts_ok": true,
+    "support": "ambiguous",
+    "reasons": [
+     "the question has more than one reading"
+    ]
+   },
+   {
+    "case": "suf-k03",
+    "mode": "missing-core-value",
+    "expected": "insufficient_evidence",
+    "got": "insufficient_evidence",
+    "ok": true,
+    "facts_ok": true,
+    "support": "unsupported",
+    "reasons": [
+     "no claim survived verification"
+    ]
+   }
+  ],
+  "runs": [
+   "20261215T032914Z-hybrid(ctx-title)+grounded(sufficiency)-fda_manufacturing-sufficiency-3e91bd",
+   "20261215T033012Z-hybrid(ctx-title)+grounded(sufficiency)-insurance-sufficiency-f6b39c"
+  ]
+ }
+]

@@ -108,6 +108,19 @@ def test_ambiguous_questions_ask_for_clarification():
     assert decide(q, {"support": "ambiguous"}, claims, []).outcome == CLARIFY
 
 
+def test_an_ambiguous_question_asks_for_clarification_even_with_a_reading_requirement_unmet():
+    q = plan("How long do we have to sue on our fire policy?")
+    claims = [vc("NY: within twenty-four months", ("ny",), 0), vc("CA: within 12 months", ("ca",), 1)]
+    model = {"support": "ambiguous", "requirements": [
+        {"requirement": "which policy 'our' means", "core": True, "status": "unclear", "claims": []},
+        {"requirement": "NY suit limit", "core": True, "status": "established", "claims": [0]}]}
+    d = decide(q, model, claims, [])
+    assert d.outcome == CLARIFY and not d.abstain and d.unmet == ["which policy 'our' means (unclear)"]
+    # still a decline when nothing survived verification, and unreliable when the source is unreadable
+    assert decide(q, model, [], []).outcome == INSUFFICIENT
+    assert decide(q, {**model, "extraction_issue": "garbled table"}, claims, []).outcome == UNRELIABLE
+
+
 # ---------- answer sentences ----------
 
 def test_answer_sentences_the_claims_do_not_support_are_dropped():
@@ -169,3 +182,12 @@ def test_sufficiency_cases_are_well_formed_and_avoid_test_gold():
         assert not set(c["sources"]) & test_gold, c["id"]
         for fact in c.get("core_facts", []):
             assert any(normalize(fact) in normalize(passages[c["domain"]][s].text) for s in c["sources"]), (c["id"], fact)
+
+
+def test_a_reference_to_a_cited_section_does_not_drop_a_sentence_but_an_uncited_one_does():
+    text = [("Salvaging\nDrug products subjected to improper storage conditions including extremes in temperature "
+            "shall not be salvaged and returned to the marketplace.")]
+    s = ("Under 21 CFR 211.208, drug products subjected to improper storage conditions, including extremes "
+         "in temperature, shall not be salvaged and returned to the marketplace.")
+    assert checked_sentences(s, text, {"211.208"})[0] == [s]
+    assert checked_sentences(s.replace("211.208", "211.94"), text, {"211.208"})[0] == []

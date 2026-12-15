@@ -1,6 +1,8 @@
 """Run system variants on the DEV split and compare them to a reference, with counts.
 
     python scripts/experiment.py --reference structured structured+evidence "structured+evidence(no-refs)" ...
+    python scripts/experiment.py --frozen-reference hybrid(ctx-title)+grounded VARIANT   # compare to the
+        frozen baseline's recorded dev run instead of running the reference again (no model calls for it)
 
 A variant is a system name, optionally with answerer options after "|" as JSON:
     'structured+evidence(ratio-0.6)|{"extra_ratio": 0.6}'
@@ -31,6 +33,19 @@ def run(spec: str, domain: str) -> tuple[str, dict, dict]:
     rows = {json.loads(x)["case_id"]: json.loads(x)
             for x in (Path(result.run_dir) / "cases.jsonl").read_text(encoding="utf-8").splitlines() if x}
     return result.run_dir.name, result.summary["overall"], rows
+
+
+def frozen(name: str, domain: str) -> tuple[str, dict, dict]:
+    """The latest frozen dev run of a system, read only."""
+    root = Path(__file__).resolve().parents[1] / "results" / "frozen"
+    for manifest in sorted(root.glob("*/*/run.json"), reverse=True):
+        run = json.loads(manifest.read_text(encoding="utf-8"))
+        if run["system"]["name"] == name and run["eval_set"] == {**run["eval_set"], "domain": domain, "split": "dev"}:
+            summary = json.loads((manifest.parent / "summary.json").read_text(encoding="utf-8"))
+            rows = {json.loads(x)["case_id"]: json.loads(x)
+                    for x in (manifest.parent / "cases.jsonl").read_text(encoding="utf-8").splitlines() if x}
+            return manifest.parent.name, summary["overall"], rows
+    raise SystemExit(f"no frozen dev run of {name} for {domain}")
 
 
 def pct(v: float | None) -> str:
@@ -64,14 +79,21 @@ def line(spec: str, o: dict, rows: dict, ref_rows: dict | None) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reference", required=True)
+    ap.add_argument("--reference")
+    ap.add_argument("--frozen-reference", help="system name whose dev run in results/frozen/ is the reference")
     ap.add_argument("variants", nargs="+")
     ap.add_argument("--domain", default="all", choices=["all", *DOMAINS])
     args = ap.parse_args()
+    if not (args.reference or args.frozen_reference):
+        ap.error("give --reference or --frozen-reference")
     for domain in DOMAINS if args.domain == "all" else (args.domain,):
         print(f"\n== {domain} (dev)")
-        run_id, o, ref = run(args.reference, domain)
-        print(line(args.reference + " [reference]", o, ref, None) + f"\n    run {run_id}")
+        if args.frozen_reference:
+            run_id, o, ref = frozen(args.frozen_reference, domain)
+            print(line(args.frozen_reference + " [frozen reference]", o, ref, None) + f"\n    run {run_id}")
+        else:
+            run_id, o, ref = run(args.reference, domain)
+            print(line(args.reference + " [reference]", o, ref, None) + f"\n    run {run_id}")
         for spec in args.variants:
             run_id, o, rows = run(spec, domain)
             print(line(spec, o, rows, ref) + f"\n    run {run_id}", flush=True)
