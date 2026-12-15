@@ -8,66 +8,66 @@
     "k": 10,
     "m": 16,
     "ef_construction": 64,
-    "load_s": 1.2324653000105172,
-    "exact_ms_p50": 230.42580002220348,
-    "exact_ms_p95": 325.3415999934077,
-    "index_build_s": 2.0809343999717385,
+    "load_s": 0.9813982000341639,
+    "exact_ms_p50": 54.57310000201687,
+    "exact_ms_p95": 1033.441400009906,
+    "index_build_s": 1.5978407000075094,
     "index_mb": 28.639232,
-    "table_mb": 65.78176,
+    "table_mb": 92.889088,
     "ann": [
       {
         "ef_search": 40,
         "candidates": 40,
-        "recall_at_10": 0.8702290076335878,
+        "recall_at_10": 0.9038167938931299,
         "min_recall": 0.0,
-        "zero_recall_queries": 8,
-        "ms_p50": 35.16099997796118,
-        "ms_p95": 61.33150000823662,
-        "index_scan_ms_p50": 2.072
+        "zero_recall_queries": 4,
+        "ms_p50": 6.749899999704212,
+        "ms_p95": 16.716400015866384,
+        "index_scan_ms_p50": 0.733
       },
       {
         "ef_search": 40,
         "candidates": 100,
-        "recall_at_10": 0.950381679389313,
+        "recall_at_10": 0.9564885496183207,
         "min_recall": 0.0,
-        "zero_recall_queries": 3,
-        "ms_p50": 57.26079997839406,
-        "ms_p95": 75.7729499891866,
-        "index_scan_ms_p50": 4.468999999999999
+        "zero_recall_queries": 2,
+        "ms_p50": 7.443999988026917,
+        "ms_p95": 10.747699998319149,
+        "index_scan_ms_p50": 1.2095
       },
       {
         "ef_search": 100,
         "candidates": 100,
-        "recall_at_10": 0.9458015267175574,
+        "recall_at_10": 0.9442748091603054,
         "min_recall": 0.0,
         "zero_recall_queries": 3,
-        "ms_p50": 45.40800000540912,
-        "ms_p95": 66.63654997828417,
-        "index_scan_ms_p50": 2.8465
+        "ms_p50": 7.154399994760752,
+        "ms_p95": 12.481599987950176,
+        "index_scan_ms_p50": 1.0859999999999999
       },
       {
         "ef_search": 200,
         "candidates": 200,
-        "recall_at_10": 0.9786259541984734,
-        "min_recall": 0.0,
-        "zero_recall_queries": 1,
-        "ms_p50": 53.55720000807196,
-        "ms_p95": 90.00784999807365,
-        "index_scan_ms_p50": 4.4265
+        "recall_at_10": 0.9885496183206107,
+        "min_recall": 0.5,
+        "zero_recall_queries": 0,
+        "ms_p50": 9.31789999594912,
+        "ms_p95": 13.268249982502311,
+        "index_scan_ms_p50": 1.7665
       },
       {
         "ef_search": 400,
         "candidates": 400,
-        "recall_at_10": 0.983969465648855,
-        "min_recall": 0.0,
-        "zero_recall_queries": 1,
-        "ms_p50": 68.8417999772355,
-        "ms_p95": 95.54599999682978,
-        "index_scan_ms_p50": 7.9585
+        "recall_at_10": 0.9946564885496184,
+        "min_recall": 0.5,
+        "zero_recall_queries": 0,
+        "ms_p50": 11.666000005789101,
+        "ms_p95": 17.18200001050718,
+        "index_scan_ms_p50": 2.9735
       }
     ],
     "uses_hnsw_index": true,
-    "plan": "Limit  (cost=505.38..9025.02 rows=100 width=24)\n  InitPlan 1\n    ->  Result  (cost=0.00..0.26 rows=1 width=32)\n  ->  Index Scan using ann_3806e0fef6703a51 on embedding_windows w  (cost=505.12..28705.15 rows=331 width=24)\n        Order By: ((embedding)::vector(384) <#> '[query vector]'::vector(384))\n        Filter: ((tenant_id = current_setting('rda.tenant'::text, true)) AND (doc_id = ANY ((InitPlan 1).col1)))"
+    "plan": "Limit  (cost=512.88..1019.37 rows=100 width=24)\n  ->  Index Scan using ann_3806e0fef6703a51 on embedding_windows w  (cost=512.88..28653.37 rows=5556 width=24)\n        Order By: ((embedding)::vector(384) <#> '[query vector]'::vector(384))\n        Filter: ((ANY (doc_id = (hashed SubPlan 1).col1)) AND (tenant_id = current_setting('rda.tenant'::text, true)))\n        SubPlan 1\n          ->  ProjectSet  (cost=0.00..5.27 rows=1000 width=32)\n                ->  Result  (cost=0.00..0.01 rows=1 width=0)"
   },
   {
     "mode": "real",
@@ -78,32 +78,32 @@
     "k": 10,
     "m": 32,
     "ef_construction": 200,
-    "load_s": 1.0371379000134766,
-    "exact_ms_p50": 232.8611999982968,
-    "exact_ms_p95": 2240.134299994679,
-    "index_build_s": 5.835357400006615,
-    "index_mb": 29.720576,
-    "table_mb": 95.707136,
+    "load_s": 0.6980225999723189,
+    "exact_ms_p50": 100.37930001271889,
+    "exact_ms_p95": 918.9065500104334,
+    "index_build_s": 5.2030225999769755,
+    "index_mb": 29.638656,
+    "table_mb": 122.732544,
     "ann": [
       {
         "ef_search": 40,
         "candidates": 40,
-        "recall_at_10": 0.9511450381679389,
-        "min_recall": 0.1,
-        "zero_recall_queries": 0,
-        "ms_p50": 35.086799995042384,
-        "ms_p95": 61.62365002091974,
-        "index_scan_ms_p50": 2.0825
+        "recall_at_10": 0.9442748091603055,
+        "min_recall": 0.0,
+        "zero_recall_queries": 1,
+        "ms_p50": 7.102400006260723,
+        "ms_p95": 11.154550011269748,
+        "index_scan_ms_p50": 1.0390000000000001
       },
       {
         "ef_search": 40,
         "candidates": 100,
-        "recall_at_10": 0.9885496183206107,
+        "recall_at_10": 0.9900763358778625,
         "min_recall": 0.5,
         "zero_recall_queries": 0,
-        "ms_p50": 46.602899965364486,
-        "ms_p95": 79.7792999946978,
-        "index_scan_ms_p50": 4.501
+        "ms_p50": 7.915600028354675,
+        "ms_p95": 9.481850021984428,
+        "index_scan_ms_p50": 1.896
       },
       {
         "ef_search": 100,
@@ -111,19 +111,19 @@
         "recall_at_10": 0.9885496183206107,
         "min_recall": 0.5,
         "zero_recall_queries": 0,
-        "ms_p50": 44.302300026174635,
-        "ms_p95": 59.030150034232065,
-        "index_scan_ms_p50": 3.569
+        "ms_p50": 8.021900022868067,
+        "ms_p95": 10.7533999835141,
+        "index_scan_ms_p50": 1.702
       },
       {
         "ef_search": 200,
         "candidates": 200,
-        "recall_at_10": 0.9916030534351146,
+        "recall_at_10": 0.9938931297709923,
         "min_recall": 0.5,
         "zero_recall_queries": 0,
-        "ms_p50": 40.89409997686744,
-        "ms_p95": 90.88480001082644,
-        "index_scan_ms_p50": 3.6765
+        "ms_p50": 9.881900041364133,
+        "ms_p95": 13.44624999910593,
+        "index_scan_ms_p50": 2.4585
       },
       {
         "ef_search": 400,
@@ -131,12 +131,12 @@
         "recall_at_10": 0.9984732824427481,
         "min_recall": 0.8,
         "zero_recall_queries": 0,
-        "ms_p50": 86.49610000429675,
-        "ms_p95": 218.8328499905765,
-        "index_scan_ms_p50": 9.210999999999999
+        "ms_p50": 12.833999993745238,
+        "ms_p95": 17.76845002314076,
+        "index_scan_ms_p50": 4.7145
       }
     ],
     "uses_hnsw_index": true,
-    "plan": "Limit  (cost=826.74..12834.80 rows=100 width=24)\n  InitPlan 1\n    ->  Result  (cost=0.00..0.26 rows=1 width=32)\n  ->  Index Scan using ann_7da59edd220841ad on embedding_windows w  (cost=826.48..40573.15 rows=331 width=24)\n        Order By: ((embedding)::vector(384) <#> '[query vector]'::vector(384))\n        Filter: ((tenant_id = current_setting('rda.tenant'::text, true)) AND (doc_id = ANY ((InitPlan 1).col1)))"
+    "plan": "Limit  (cost=831.96..1545.66 rows=100 width=24)\n  ->  Index Scan using ann_7da59edd220841ad on embedding_windows w  (cost=831.96..40485.36 rows=5556 width=24)\n        Order By: ((embedding)::vector(384) <#> '[query vector]'::vector(384))\n        Filter: ((ANY (doc_id = (hashed SubPlan 1).col1)) AND (tenant_id = current_setting('rda.tenant'::text, true)))\n        SubPlan 1\n          ->  ProjectSet  (cost=0.00..5.27 rows=1000 width=32)\n                ->  Result  (cost=0.00..0.01 rows=1 width=0)"
   }
 ]

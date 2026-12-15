@@ -361,3 +361,52 @@ from the question's wording.
 **Decision.** Not adopted. No threshold works for both domains, and choosing one from 8 dev questions
 to decline would repeat E5. Deciding whether retrieved text answers the question needs the grounded
 answerer's judgment, which is the model-backed run still waiting on approval.
+
+## E11 (2026-12-14): stronger embedding models
+
+**Question.** Does a larger embedding model retrieve better enough to justify its cost? Candidates
+in order of cost, each run only if the previous one earned it: bge-small with BGE's query
+instruction (no download), bge-base (0.21 GB), then bge-large (1.2 GB) and multilingual-e5-large
+(2.2 GB). Same windows (160/120), same questions, same answerer; everything L2-normalized and scored
+by inner product. Formatting checked against each model's card and fastembed's implementation:
+fastembed adds no prefix for any model, so the BGE query instruction and E5's "query: " /
+"passage: " prefixes are added by `EmbedderSpec`; BGE uses CLS pooling, E5 mean pooling; all truncate
+at 512 tokens (the longest window is 253).
+
+**Quality** (dev; answers correct, R@5, MRR; `results/experiments/embedders*__only-*.md`):
+
+| Model | Vector FDA (34) | Vector insurance (21) | Hybrid FDA | Hybrid insurance |
+|---|---|---|---|---|
+| bge-small (baseline) | 26, 86.2, 0.840 | 13, 66.7, 0.353 | 27, 86.2, 0.804 | 15, 75.9, 0.638 |
+| bge-small + instruction | 26, 86.2, 0.860 | 13, 52.8, 0.339 | 27, 86.2, 0.791 | 16, 81.5, 0.614 |
+| bge-base | 26, 87.9, 0.866 | 11, 47.2, 0.274 | 28, 87.9, 0.839 | 14, 73.2, 0.566 |
+| bge-base + instruction | 26, 86.2, 0.799 | 9, 44.4, 0.278 | | |
+| bge-small, title context (E9) | 28, 87.9, 0.913 | 16, 78.7, 0.648 | 29, 91.4, 0.871 | 17, 80.6, 0.747 |
+| bge-base, title context | | | 30, 94.8, 0.859 | 18, 86.1, 0.697 |
+
+**Cost** (`scripts/embedding_benchmark.py`, `results/bench/embedders.json`; this laptop's CPU, real
+160-word windows averaging 172 tokens, one process per model):
+
+| Model | Dim | Disk | Peak memory | Windows per second | Query p50 | Query p50 after a batch | Corpus (1,736 windows) | Vectors |
+|---|---|---|---|---|---|---|---|---|
+| bge-small | 384 | 67 MB | 461 MB | 4.0 | 11 ms | 80 ms | ~7 min | 2.7 MB |
+| bge-base | 768 | 219 MB | 934 MB | 1.2 | 29 ms | 302 ms | ~25 min | 5.3 MB |
+
+- The instruction prefix changes nothing that matters.
+- bge-base alone is no better: on FDA one question each way in vector search and one gained in hybrid;
+  on insurance it is worse in both (vector 11 against 13, hybrid 14 against 15),
+  where the three SFIP forms are near-identical and a bigger model doesn't tell them apart either.
+- With the title context, bge-base is one question ahead in each domain (30 and 18 against 29 and 17),
+  at 3.5 times the embedding time and twice the memory and vector size. One question per domain is
+  within what dev noise does (E5: dev gains were about twice the test gains).
+- **Stopped there.** bge-large and e5-large were not downloaded: the step from small to base bought
+  at most one question per domain, and only with the context fix that helps the small model more.
+  BGE-M3 isn't available in fastembed's dense models; it would need PyTorch and about 2.3 GB, for a
+  model whose advantages (multilingual, 8k context, sparse and multi-vector outputs) this English
+  corpus of short windows doesn't use.
+- Query latency rises several-fold right after a large embedding batch in the same model instance
+  (onnxruntime). A process that ingests and serves at once should use separate instances.
+
+**Decision.** Keep bge-small. Context (E9) moved results more than model size. bge-base with title
+context is the next candidate to confirm on a fresh held-out set, not adopted on one question per
+domain.
