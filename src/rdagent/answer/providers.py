@@ -182,11 +182,19 @@ class CappedProvider:
         from rdagent.answer.budget import actual_usd, worst_case_usd
 
         prompt_chars = len(system) + len(user) + len(json.dumps(schema))
-        self.cap.reserve(worst_case_usd(self.model, prompt_chars, max_tokens))
-        done = self.inner.complete(system, user, schema, max_tokens)
+        rid = self.cap.reserve(worst_case_usd(self.model, prompt_chars, max_tokens), self.model)
+        try:
+            done = self.inner.complete(system, user, schema, max_tokens)
+        except ModelError as exc:
+            # a refusal or truncation was billed; a timeout or API error may have been: charge in full
+            self.cap.fail(rid, sent=True, model=self.model)
+            raise exc
+        except BaseException:
+            self.cap.fail(rid, sent=True, model=self.model)
+            raise
         uncached = done.input_tokens - done.cache_write_tokens - done.cache_read_tokens
-        self.cap.record(actual_usd(self.model, uncached, done.cache_write_tokens, done.cache_read_tokens,
-                                   done.output_tokens))
+        self.cap.settle(rid, actual_usd(self.model, uncached, done.cache_write_tokens, done.cache_read_tokens,
+                                        done.output_tokens), self.model)
         return done
 
 
