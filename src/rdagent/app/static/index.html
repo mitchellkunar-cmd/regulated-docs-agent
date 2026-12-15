@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulated Documents Agent: research prototype</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Regulated Documents Agent</h1>
+    <p class="sub">Source-grounded answers over FDA drug-manufacturing regulations and insurance policies</p>
+  </div>
+  <div class="mode" id="mode" aria-live="polite"></div>
+</header>
+<p class="disclaimer" id="disclaimer">Research prototype. The results shown are development benchmarks, not independent validation, and nothing here is approved for regulatory or coverage decisions.</p>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="research" aria-selected="true">Research workspace</button>
+  <button role="tab" data-tab="compare" aria-selected="false">Compare A and E</button>
+  <button role="tab" data-tab="evaluation" aria-selected="false">Evaluation</button>
+  <button role="tab" data-tab="review" aria-selected="false">Human review</button>
+  <button role="tab" data-tab="about" aria-selected="false">About</button>
+</nav>
+<main>
+  <section id="tab-research" class="tab" role="tabpanel"></section>
+  <section id="tab-compare" class="tab" role="tabpanel" hidden></section>
+  <section id="tab-evaluation" class="tab" role="tabpanel" hidden></section>
+  <section id="tab-review" class="tab" role="tabpanel" hidden></section>
+  <section id="tab-about" class="tab" role="tabpanel" hidden></section>
+</main>
+<noscript><p class="disclaimer">This page needs JavaScript (served from this machine; no third-party scripts).</p></noscript>
+</body>
+</html>

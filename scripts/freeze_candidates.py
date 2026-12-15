@@ -33,9 +33,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
-import pipeline_compare as pc  # noqa: E402
+import pipeline_compare as pc
 
-from rdagent.evals.scoring import SCORER_VERSION  # noqa: E402
+from rdagent.evals.scoring import SCORER_VERSION
 
 OUT = ROOT / "evals" / "candidates"
 LEDGER = ROOT / "results" / "bench" / "pipeline_compare" / "phase4.json"
