@@ -27,6 +27,11 @@ class StubStructured:
     def query_terms(self, q):
         return q.lower().split()
 
+    def select(self, ranked, scores, cited, routed, depth):
+        out = [(self.by_id[c], float("inf")) for c in cited]
+        out += [(self.passages[i], float(scores[i])) for i in ranked if self.passages[i].passage_id not in cited]
+        return out[:depth]
+
 
 class StubHybrid:
     """Ranks document a first for every query, b second, c last; routes 'beta' to b."""
