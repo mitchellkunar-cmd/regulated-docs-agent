@@ -1,0 +1,87 @@
+{
+ "questions": 73,
+ "A live": {
+  "correct_per_run": [
+   65,
+   65,
+   60
+  ],
+  "mean_ci": [
+   0.8676,
+   0.7945,
+   0.9315
+  ],
+  "false_answers": 2,
+  "observations": 45,
+  "distinct_questions": 15,
+  "questions_ever_answered": 1,
+  "interval_if_independent": [
+   0.0054,
+   0.1515
+  ],
+  "interval_by_question": [
+   0.0017,
+   0.3195
+  ]
+ },
+ "E replay": {
+  "correct_per_run": [
+   67,
+   65,
+   62
+  ],
+  "mean_ci": [
+   0.8858,
+   0.8174,
+   0.9452
+  ],
+  "false_answers": 0,
+  "observations": 45,
+  "distinct_questions": 15,
+  "questions_ever_answered": 0,
+  "interval_if_independent": [
+   0.0,
+   0.0787
+  ],
+  "interval_by_question": [
+   0.0,
+   0.218
+  ]
+ },
+ "paired": {
+  "repeats": [
+   0,
+   1,
+   2
+  ],
+  "total_correct": {
+   "A live": 190,
+   "E replay": 194
+  },
+  "difference_question_runs": 4,
+  "difference_per_run": 1.33,
+  "bootstrap_diff": {
+   "mean_diff": 0.0183,
+   "lo": -0.0091,
+   "hi": 0.0457,
+   "questions": 73
+  },
+  "question_sign_test": {
+   "better_a": 2,
+   "better_b": 5,
+   "ties": 66,
+   "p_value": 0.453125
+  },
+  "mcnemar_pooled_over_repeats": {
+   "only_a": 2,
+   "only_b": 6,
+   "p_value": 0.289062,
+   "caution": "treats correlated repeats of a question as independent"
+  },
+  "mcnemar_majority": {
+   "only_a": 0,
+   "only_b": 2,
+   "p_value": 0.5
+  }
+ }
+}

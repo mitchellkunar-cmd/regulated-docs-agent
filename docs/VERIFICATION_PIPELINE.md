@@ -4,7 +4,10 @@ Status: **development results on the dev split and the adversarial cases only.**
 run on the held-out test split, and nothing here is evidence of production readiness. Scorer v1 is
 unchanged and is the reported score throughout.
 
-Experiments E21–E28 in [EXPERIMENTS.md](EXPERIMENTS.md). Spend is recorded in
+Experiments E21–E29 in [EXPERIMENTS.md](EXPERIMENTS.md). Corrections made in phase 5 after review
+(the size of E's paired gain, the caution on pooled tests, the separate live run, false answers as an
+observed count, automated judgments, the scope of the retrieval finding, and the second-pass
+fallback) are marked in the text and listed in [CHANGELOG.md](../CHANGELOG.md). Spend is recorded in
 `.cache/spend/phase-p4.json`. That is a local, transactional estimate kept before every call,
 not a limit the provider enforces.
 
@@ -119,12 +122,20 @@ generation.
 | A | 65 | 65 | 60 | – | 1, 0, 1 | 1, 1, 2 | 0.0015–0.0016 | 4.6–5.7 / 13.7–14.1 | 1.1 |
 | E | 67 | 65 | 62 | 68 | 0, 0, 0, 0 | 1, 1, 4, 1 | 0.0029–0.0032 | 12.2–13.9 / 26.7–38.8 | 4.3–4.8 |
 
-Paired on the same generations, E fixes 6 question-runs and breaks 2:
+**Paired replay against A (three repeats, identical generations).** Over the three repeats E has
+194 correct question-runs and A 190: **four more correct question-runs in total, or 1.33 more correct
+answers per run** (of 73). E fixes 6 question-runs and breaks 2:
 
 - fixed: adv-ins-02 twice, fda-039, adv-fda-05, ins-011, ins-017;
 - broken: adv-ins-09 and ins-032, both declined in A's run 3 replay.
 
-Exact McNemar on the 8 discordant pairs gives p = 0.29. On per-question majority outcomes, E has 66
+Exact McNemar on the 8 discordant pairs gives p = 0.29. **Read it cautiously:** the 219 pairs are 73
+questions seen three times, and a question's outcomes across repeats are correlated (adv-ins-02 is
+fixed twice), so the pooled test treats dependent pairs as independent and overstates the evidence.
+At the question level, 5 questions are net better under E and 2 net worse; a two-sided sign test on
+those 7 gives p = 0.45, and the paired difference per question is +1.8 points with a 95% bootstrap
+interval of −0.9 to +4.6 (`scripts/validation_analysis.py --a "A live" --b "E replay"`, saved in
+`results/bench/validation_analysis_phase4.json`). On per-question majority outcomes, E has 66
 of 73 and A 64, p = 0.5. Bootstrap over questions, with each question's runs kept together:
 
 | | Mean | 95% interval |
@@ -132,9 +143,26 @@ of 73 and A 64, p = 0.5. Bootstrap over questions, with each question's runs kep
 | A | 0.868 | 0.795–0.932 |
 | E | 0.886 | 0.817–0.945 |
 
-E never answered a question it should decline (0 of 60 across four runs; A 2 of 45), and it made the
-most complete answers on multi-document questions (6 of 8 in two runs). The gain is not significant
-on 73 development questions. It costs about 1.9× per question and about 2.5× the median latency.
+**The live E run is separate.** It generated its own answers, so it is not paired with any A run: its
+68 of 73 is one more observation of E, not a fourth paired comparison, and the paired figures above
+exclude it.
+
+**False answers.** E answered none of the questions it should decline: 0 of 45 in the paired replays
+and 0 of 15 in the live run (A: 2 of 45). **That is an observed count, not a zero rate.** The 60
+observations are 15 distinct questions, each seen four times. The exact 95% upper bound on the
+false-answer rate is 6.0% if the observations were independent, and 21.8% when only the 15 distinct
+questions are counted; the truth lies between, and a validation set is needed to narrow it. E also
+gave the most complete answers on multi-document questions (6 of 8 in two runs). The gain is not
+significant on 73 development questions. It costs about 1.9× per question and about 2.5× the median
+latency.
+
+**When the sufficiency judge fails.** If the second-pass call errors or returns unreadable output,
+the deterministic plan still applies and can decline. It cannot establish completeness, so since phase
+5 a would-be "supported" answer becomes "supported with limitations". The answer text then says that
+completeness was not checked, and the trace records `assessed: false`. Claims are verified before this
+step, and a verifier error rejects the claim (it fails closed). This fallback never fired in the 316
+recorded second-pass assessments, so no reported number changes
+(`tests/test_second_pass_fallback.py`).
 
 ## Semantic verification (E21, E22, E24)
 
@@ -169,7 +197,11 @@ gate rejected 29 distinct claims at the semantic stage. Two other judges gave se
 
 - Claude Sonnet 5.5 (`verification_audit.py`) judged 24 of the 29 supported. It is the same
   provider family as the gate, so it is not independent on its own.
-- The local NLI judge, which is independent, judged 26 supported.
+- The local NLI judge, which is independent of the gate's provider, judged 26 supported.
+
+These are **automated judgments, not verified labels.** No human has labeled these claims yet
+(`results/bench/verification_audit.csv` awaits a reviewer), and "B mostly rejected supported claims"
+is a working conclusion from two automated judges that agree, not an established fact.
 
 Of the 11 rejected claims in answers B turned from correct to wrong, Sonnet judged 9 supported.
 The real catches are of one kind: a claim that drops a condition the regulation attaches.
@@ -270,12 +302,16 @@ The 13 questions A missed in any run were answered again with the gold passages 
 
 - **Still wrong with gold evidence (7).** These include all 6 questions A missed in every run
   (fda-033, fda-040, fda-051, ins-025, adv-ins-06, adv-ins-07), plus fda-052. Most cover one of two
-  required facts. The persistent failures are in answering (completeness), not retrieval.
+  required facts. For these observed development failures, the bottleneck is answering
+  (completeness), not retrieval.
 - **Correct with gold evidence (6).** adv-fda-05, fda-039, fda-043, ins-011, ins-017 and ins-033.
   Five of them were missed in only 1 of 3 A runs, so run-to-run variation explains them as well as
   retrieval does.
 
-Better retrieval or evidence planning cannot fix the misses that recur; more complete answers can.
+On this development set, better retrieval or evidence planning would not fix the misses that recur;
+more complete answers would. That is a finding about these 73 questions, not a claim that retrieval is
+solved: 5 of the 27 answerable misses lacked a gold passage in the evidence, FDA test misses in
+earlier phases were mostly retrieval misses, and a new validation set may find different failures.
 
 ## FDA retrieval (P5, E28)
 
@@ -350,9 +386,10 @@ SPLADE was not tried. It needs a model download that has not been approved.
 (semantic verification, batched, with signals, plus repair, the second pass and one follow-up
 search) as the **candidate** for the independent validation set
 ([VALIDATION_SPEC.md](VALIDATION_SPEC.md)). E is the only configuration that never did worse than A
-on the same generations in aggregate, and it made no false answers. But its development gain is +2
-questions per run on average and not significant, and the brief forbids picking a default from
-development data alone. Nothing here supports a production-readiness claim.
+on the same generations in aggregate, and it made no observed false answers (0 of 60; not a zero
+rate). But its paired development gain is four question-runs over three repeats (1.33 per run of 73),
+not significant by any of the tests above, and the brief forbids picking a default from development
+data alone. Nothing here supports a production-readiness claim.
 
 Not adopted, and why, are listed above. Open items:
 

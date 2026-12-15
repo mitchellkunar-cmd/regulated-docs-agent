@@ -853,3 +853,22 @@ Rewrite cost $0.0078. SPLADE not tried (download not approved).
 
 **E28b, end to end.** A with guarded rewrites scored 61, 63 and 66 of 73 (mean 63.3). Plain A scored
 65, 65 and 60 (mean 63.3). Not adopted.
+
+## Phase 5 corrections to phase 4 (2026-12-15)
+
+No new experiment. The independent review of the phase 4 package asked for these corrections, made in
+[VERIFICATION_PIPELINE.md](VERIFICATION_PIPELINE.md) and the README:
+
+- **E's paired gain is four question-runs over three repeats** (194 vs 190 correct of 219), 1.33 per
+  run of 73, not "+2 per run" as the phase 4 package said.
+- **The pooled McNemar test (p = 0.29) treats correlated repeats as independent.** A question-level
+  sign test (5 questions net better, 2 net worse) gives p = 0.45.
+- **The live E run (68/73) is not paired** with any A run, and is reported separately.
+- **0 of 60 false answers is an observed count.** The exact 95% upper bound on the rate is 6.0%
+  (independent observations) to 21.8% (15 distinct questions).
+- **The Sonnet and NLI verdicts in E24 and E29 are automated judgments**, not verified labels.
+- **"Retrieval is not the bottleneck"** applies to the observed persistent development failures only.
+- **The second-pass error fallback** now downgrades an unassessed "supported" answer to "supported with
+  limitations", says so in the answer, and records `assessed: false`. It never fired in the 316
+  recorded assessments, so no result changes.
+

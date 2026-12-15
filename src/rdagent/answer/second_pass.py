@@ -26,7 +26,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from rdagent.answer.requirements import EvidencePlan
-from rdagent.answer.sufficiency import Decision, VerifiedClaim, decide
+from rdagent.answer.sufficiency import LIMITED, SUPPORTED, Decision, VerifiedClaim, decide
+
+# Shown with the answer when the sufficiency judge could not run, so an answer whose completeness was
+# never assessed is not presented as if it had been.
+NOT_ASSESSED = "completeness not assessed: the sufficiency check failed ({error})"
 
 SYSTEM = """You check whether a set of verified statements answers a question. You do not answer the
 question yourself and you do not use outside knowledge.
@@ -91,9 +95,14 @@ class SecondPassResult:
     def missing_search(self) -> str:
         return str((self.assessment or {}).get("missing_search") or "").strip()
 
+    @property
+    def assessed(self) -> bool:
+        """False when the judge failed and only the deterministic plan was applied."""
+        return not self.error
+
     def to_trace(self) -> dict[str, Any]:
         return {**self.decision.to_dict(), "assessment": self.assessment, "calls": self.calls,
-                "usd": round(self.usd, 6), "error": self.error}
+                "usd": round(self.usd, 6), "error": self.error, "assessed": self.assessed}
 
 
 def render(question: str, claims: list[tuple[str, list[str]]], docs: dict[str, dict[str, str]],
@@ -136,9 +145,17 @@ class SecondPass:
             done = self.provider.complete(SYSTEM, render(question, claims, docs, plan), SCHEMA, self.max_tokens)
             data = json.loads(done.text)
         except (ModelError, json.JSONDecodeError) as exc:
-            # fail toward the original behavior: the deterministic plan still applies
+            # The deterministic plan still applies (it can decline). What it cannot do is establish
+            # that the answer is complete, so a would-be "supported" answer is downgraded to
+            # "supported with limitations" and says that completeness was not assessed. The claims
+            # themselves were verified before this step; that does not change.
+            error = str(exc) or type(exc).__name__
             d = decide(plan, {"support": "supported"}, verified, evidence_texts)
-            return SecondPassResult(d, None, error=str(exc))
+            if d.outcome == SUPPORTED:
+                d = Decision(LIMITED, [NOT_ASSESSED.format(error=error)])
+            else:
+                d.reasons.append(NOT_ASSESSED.format(error=error))
+            return SecondPassResult(d, None, error=error)
         uncached = done.input_tokens - done.cache_write_tokens - done.cache_read_tokens
         try:
             usd = actual_usd(done.model, uncached, done.cache_write_tokens, done.cache_read_tokens, done.output_tokens)

@@ -484,6 +484,9 @@ class GroundedAnswerer:
         parts = [f"{heads[outcome]}." if outcome in heads else "", " ".join(sentences)]
         if data.get("gaps", "").strip() and (data.get("support") == "partial" or outcome == LIMITED):
             parts.append(f"Not established by these documents: {data['gaps'].strip()}")
+        if sp_trace and sp_trace.get("error"):
+            parts.append("Not checked: whether this answer is complete. The sufficiency check failed, "
+                         "so only the individual claims below were verified.")
         parts.append("Evidence:\n" + "\n".join(
             f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl, _, _ in claims))
         return Answer("\n\n".join(p for p in parts if p), citations, False, retrieved, [c for c, _, _ in claims],

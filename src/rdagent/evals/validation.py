@@ -13,6 +13,9 @@ this repository until a configuration is frozen. This module only:
     frozen_config_hash(config)          one hash over the frozen system configuration
     bootstrap_ci / mcnemar_exact        the protocol's statistics: question-level bootstrap with each
                                         question's runs kept together, and paired exact McNemar
+    paired_bootstrap_diff               the difference between two configurations, resampling questions
+    clustered_sign_test                 a paired test with the question, not the run, as the unit
+    binomial_interval                   exact (Clopper-Pearson) interval, e.g. for 0 false answers in n
 
 Nothing here generates questions, answers or labels.
 """
@@ -123,3 +126,62 @@ def mcnemar_exact(a: Sequence[bool], b: Sequence[bool]) -> dict[str, Any]:
     k = min(only_a, only_b)
     p = min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
     return {"only_a": only_a, "only_b": only_b, "p_value": round(p, 6)}
+
+
+def paired_bootstrap_diff(a_runs: Sequence[Sequence[bool]], b_runs: Sequence[Sequence[bool]],
+                          n_boot: int = 2000, seed: int = 0, level: float = 0.95) -> dict[str, float]:
+    """Mean of (B - A) per question, with a bootstrap interval over questions. Each list holds, per
+    question, that configuration's outcomes across runs; the question is the resampled unit, so
+    repeats of one question are never counted as independent evidence."""
+    if len(a_runs) != len(b_runs):
+        raise ValueError("paired configurations must cover the same questions")
+    d = [sum(b) / len(b) - sum(a) / len(a) for a, b in zip(a_runs, b_runs, strict=True) if a and b]
+    if not d:
+        raise ValueError("no observations")
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(n_boot))
+    return {"mean_diff": round(sum(d) / len(d), 4), "lo": round(means[int((1 - level) / 2 * n_boot)], 4),
+            "hi": round(means[min(n_boot - 1, int((1 + level) / 2 * n_boot))], 4), "questions": len(d)}
+
+
+def clustered_sign_test(a_runs: Sequence[Sequence[bool]], b_runs: Sequence[Sequence[bool]]) -> dict[str, Any]:
+    """Two-sided exact sign test over questions: a question counts once, as better under B, better
+    under A, or tied, by its total correct across paired runs. This is the conservative alternative
+    to a McNemar test pooled over repeats, which treats correlated repeats as independent pairs."""
+    if len(a_runs) != len(b_runs):
+        raise ValueError("paired configurations must cover the same questions")
+    better_b = sum(sum(b) > sum(a) for a, b in zip(a_runs, b_runs, strict=True))
+    better_a = sum(sum(a) > sum(b) for a, b in zip(a_runs, b_runs, strict=True))
+    n = better_a + better_b
+    if n == 0:
+        return {"better_a": 0, "better_b": 0, "ties": len(a_runs), "p_value": 1.0}
+    k = min(better_a, better_b)
+    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+    return {"better_a": better_a, "better_b": better_b, "ties": len(a_runs) - n, "p_value": round(p, 6)}
+
+
+def _binom_cdf(k: int, n: int, p: float) -> float:
+    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+
+
+def binomial_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Exact two-sided Clopper-Pearson interval for k events in n trials. With k = 0 the upper bound
+    is 1 - ((1 - level) / 2) ** (1 / n): observing no false answers never shows a zero rate."""
+    if n <= 0 or not 0 <= k <= n:
+        raise ValueError("need 0 <= k <= n and n > 0")
+    alpha = (1 - level) / 2
+
+    def solve(target: float, kk: int) -> float:  # p with P(X <= kk; n, p) = target (decreasing in p)
+        lo, hi = 0.0, 1.0
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if _binom_cdf(kk, n, mid) > target:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    lower = 0.0 if k == 0 else solve(1 - alpha, k - 1)
+    upper = 1.0 if k == n else solve(alpha, k)
+    return round(lower, 4), round(upper, 4)
+
