@@ -56,7 +56,7 @@ The eval set came first, so every later change is measured against it. The full 
 
 ## Results
 
-The questions are split in half by a fixed hash: **dev** for tuning, **test** held out. Every system was tuned on dev only and run on test only after its settings were fixed. The current (v0.3.0) test runs are audit ledger entries 36 to 43; the keyword baseline's code hasn't changed since its v0.2.0 run. **Test is the honest number.** Recall@5 is the share of a question's answering sections found in the top five search results.
+The questions are split in half by a fixed hash: **dev** for tuning, **test** for checking. Every system was tuned on dev only and run on test only after its settings were fixed. The current (v0.3.0) test runs are audit ledger entries 36 to 43; the keyword baseline's code hasn't changed since its v0.2.0 run. **Test is a historical regression benchmark, not independent validation:** it has been run and read in every release since v0.2.0, every question shares documents with dev, and one author wrote both ([docs/LEAKAGE.md](docs/LEAKAGE.md)). It is more honest than dev, and it still can't certify a system. That needs a new, independently written set ([docs/VALIDATION_SPEC.md](docs/VALIDATION_SPEC.md)). Recall@5 is the share of a question's answering sections found in the top five search results.
 
 | Recall@5 | FDA dev | **FDA test** | Insurance dev | **Insurance test** |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ The questions are split in half by a fixed hash: **dev** for tuning, **test** he
 | Hybrid (structured + vector) | 86.2% | 73.3% | 75.9% | **89.5%** |
 | Hybrid + reranker | 91.4% | 75.0% | 76.9% | 80.7% |
 
-| Held-out (test) | FDA answer accuracy | FDA abstention | Insurance answer accuracy | Insurance abstention |
+| Test (historical benchmark) | FDA answer accuracy | FDA abstention | Insurance answer accuracy | Insurance abstention |
 |---|---|---|---|---|
 | BM25 keyword baseline | 37.1% | 77.1% | 39.1% | 56.5% |
 | Structured search | 60.0% | 82.9% | 34.8% | 56.5% |
@@ -74,7 +74,7 @@ The questions are split in half by a fixed hash: **dev** for tuning, **test** he
 | Hybrid | 57.1% | 80.0% | 34.8% | 39.1% |
 | Hybrid + reranker | 54.3% | 82.9% | 34.8% | 43.5% |
 
-| Held-out latency per question (laptop CPU) | FDA p50 | FDA p95 | Insurance p50 | Insurance p95 | Tokens | Cost |
+| Test latency per question (laptop CPU) | FDA p50 | FDA p95 | Insurance p50 | Insurance p95 | Tokens | Cost |
 |---|---|---|---|---|---|---|
 | BM25 keyword baseline | 0.4 ms | 0.8 ms | 0.2 ms | 0.4 ms | 0 | $0 |
 | Structured search | 0.7 ms | 1.1 ms | 0.4 ms | 0.6 ms | 0 | $0 |
@@ -95,7 +95,7 @@ All five run locally with no API calls, so tokens and cost are zero. Every run s
 
 **The answer step (v0.4, unreleased).** Retrieval and answering are now separate pieces, so any retriever can feed any answerer (`structured+evidence`, `hybrid+evidence`, `structured+grounded`). The failure analysis showed insurance questions were lost mainly to a crude rule, not retrieval: the old answer declined whenever the top passage shared under half the question's words, which turned away 15 of 44 insurance questions the documents answer. The deterministic **evidence answerer** replaces it. It declines only when the question names something the collection doesn't hold (a CFR part or section, a standard, a state, a kind of policy), and it cites every passage scoring within 60% of the top one, up to four, quoting them word for word. Every setting was chosen on dev ([experiment log](docs/EXPERIMENTS.md)), then test was run once:
 
-| Held-out (test) | FDA structured | FDA structured+evidence | Insurance structured | Insurance structured+evidence |
+| Test (historical benchmark) | FDA structured | FDA structured+evidence | Insurance structured | Insurance structured+evidence |
 |---|---|---|---|---|
 | Answer accuracy | 21/35 (60.0%) | **24/35 (68.6%)** | 8/23 (34.8%) | **12/23 (52.2%)** |
 | Answerable questions declined | 3 of 30 | 0 of 30 | 8 of 19 | 0 of 19 |
@@ -111,13 +111,13 @@ All five run locally with no API calls, so tokens and cost are zero. Every run s
 
 **The grounded answerer on a model (Claude Haiku 5.5, under a $2 cap enforced in code).** Same retriever (hybrid with the document title in each embedded window, the configuration chosen on dev in [E12](docs/EXPERIMENTS.md)); nothing was changed after a model run; test run once ([E15](docs/EXPERIMENTS.md)):
 
-| Held-out (test) | FDA hybrid+evidence | **FDA hybrid+grounded** | Insurance hybrid+evidence | **Insurance hybrid+grounded** |
+| Test (historical benchmark) | FDA hybrid+evidence | **FDA hybrid+grounded** | Insurance hybrid+evidence | **Insurance hybrid+grounded** |
 |---|---|---|---|---|
 | Answer accuracy | 24/35 (68.6%) | **26/35 (74.3%)** | 17/23 (73.9%) | **22/23 (95.7%)** |
 | Questions to decline that were answered | 4 of 5 | **1 of 5** | 4 of 4 | **1 of 4** |
 | Answerable questions declined | 0 of 30 | 0 of 30 | 0 of 19 | 0 of 19 |
 | Citation precision | 23.6% | **67.9%** | 26.1% | **72.9%** |
-| Claims not supported by the cited passage | 0 | 0 of 130 | 0 | 0 of 86 |
+| Claims that failed the lexical support checker | 0 | 0 of 130 | 0 | 0 of 86 |
 | p50 / p95 latency | 7 ms / 13 ms | 4.3 s / 17.9 s | 8 ms / 9 ms | 7.0 s / 19.0 s |
 | Cost per question | $0 | $0.0017 | $0 | $0.0019 |
 

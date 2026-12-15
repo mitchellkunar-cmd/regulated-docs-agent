@@ -1,0 +1,338 @@
+{
+ "test_runs_in_ledger": 30,
+ "thresholds": {
+  "jaccard": 0.5,
+  "cosine": 0.85,
+  "near_duplicate_5gram": 0.8
+ },
+ "domains": [
+  {
+   "domain": "fda_manufacturing",
+   "dev": 34,
+   "test": 35,
+   "adversarial": 8,
+   "test_answerable": 30,
+   "test_questions_flagged": [
+    {
+     "case": "fda-057",
+     "nearest_dev_by_cosine": "fda-018",
+     "cosine": 0.857,
+     "nearest_dev_by_jaccard": "fda-018",
+     "jaccard": 0.231
+    },
+    {
+     "case": "fda-067",
+     "nearest_dev_by_cosine": "fda-028",
+     "cosine": 0.856,
+     "nearest_dev_by_jaccard": "fda-028",
+     "jaccard": 0.133
+    }
+   ],
+   "adversarial_questions_flagged": [],
+   "test_cosine_p50": 0.724,
+   "test_cosine_max": 0.857,
+   "test_cases_sharing_a_gold_passage_with_dev": [
+    {
+     "case": "fda-001",
+     "shared": [
+      "21-cfr-211#211.192"
+     ]
+    },
+    {
+     "case": "fda-002",
+     "shared": [
+      "21-cfr-211#211.192"
+     ]
+    },
+    {
+     "case": "fda-003",
+     "shared": [
+      "21-cfr-211#211.192"
+     ]
+    },
+    {
+     "case": "fda-007",
+     "shared": [
+      "21-cfr-211#211.208"
+     ]
+    },
+    {
+     "case": "fda-011",
+     "shared": [
+      "21-cfr-211#211.204"
+     ]
+    },
+    {
+     "case": "fda-021",
+     "shared": [
+      "21-cfr-211#211.84"
+     ]
+    },
+    {
+     "case": "fda-024",
+     "shared": [
+      "21-cfr-211#211.198"
+     ]
+    },
+    {
+     "case": "fda-025",
+     "shared": [
+      "21-cfr-211#211.180"
+     ]
+    },
+    {
+     "case": "fda-030",
+     "shared": [
+      "wl-tentamus-india-private-limited-720463-03032026#Violation 3"
+     ]
+    },
+    {
+     "case": "fda-031",
+     "shared": [
+      "wl-active-cosmetics-manufacturing-inc-722408-04222026#Violation 2"
+     ]
+    },
+    {
+     "case": "fda-036",
+     "shared": [
+      "wl-medical-products-laboratories-inc-721916-04092026#Violation 4"
+     ]
+    },
+    {
+     "case": "fda-037",
+     "shared": [
+      "wl-tentamus-india-private-limited-720463-03032026#Violation 3"
+     ]
+    },
+    {
+     "case": "fda-047",
+     "shared": [
+      "21-cfr-211#211.166"
+     ]
+    },
+    {
+     "case": "fda-050",
+     "shared": [
+      "21-cfr-211#211.180",
+      "21-cfr-211#211.208"
+     ]
+    },
+    {
+     "case": "fda-053",
+     "shared": [
+      "wl-lexia-llc-722251-04072026#Violation 3"
+     ]
+    },
+    {
+     "case": "fda-054",
+     "shared": [
+      "wl-kdcone-chatsworth-inc-733205-09082026#Violation 3"
+     ]
+    },
+    {
+     "case": "fda-055",
+     "shared": [
+      "21-cfr-211#211.170"
+     ]
+    },
+    {
+     "case": "fda-058",
+     "shared": [
+      "21-cfr-210#210.3"
+     ]
+    }
+   ],
+   "test_cases_with_all_gold_documents_in_dev_but_no_shared_passage": [
+    "fda-013",
+    "fda-015",
+    "fda-020",
+    "fda-023",
+    "fda-044",
+    "fda-045",
+    "fda-057"
+   ],
+   "test_gold_passages_near_duplicate_of_dev_gold": [],
+   "required_facts_in_both_splits": [
+    {
+     "case": "fda-002",
+     "fact": "other batches of the same drug product"
+    },
+    {
+     "case": "fda-003",
+     "fact": "conclusions and followup"
+    },
+    {
+     "case": "fda-031",
+     "fact": "qualitative pass/fail criteria"
+    },
+    {
+     "case": "fda-036",
+     "fact": "at the instruction of your customer"
+    },
+    {
+     "case": "fda-047",
+     "fact": "same container-closure system"
+    },
+    {
+     "case": "fda-053",
+     "fact": "211.137(a)"
+    },
+    {
+     "case": "fda-054",
+     "fact": "211.142(b)"
+    }
+   ]
+  },
+  {
+   "domain": "insurance",
+   "dev": 21,
+   "test": 23,
+   "adversarial": 10,
+   "test_answerable": 19,
+   "test_questions_flagged": [
+    {
+     "case": "ins-007",
+     "nearest_dev_by_cosine": "ins-002",
+     "cosine": 0.867,
+     "nearest_dev_by_jaccard": "ins-002",
+     "jaccard": 0.3
+    },
+    {
+     "case": "ins-023",
+     "nearest_dev_by_cosine": "ins-013",
+     "cosine": 0.931,
+     "nearest_dev_by_jaccard": "ins-013",
+     "jaccard": 0.667
+    }
+   ],
+   "adversarial_questions_flagged": [
+    {
+     "case": "adv-ins-01",
+     "nearest_dev_by_cosine": "ins-014",
+     "cosine": 0.901,
+     "nearest_dev_by_jaccard": "ins-014",
+     "jaccard": 0.5
+    },
+    {
+     "case": "adv-ins-04",
+     "nearest_dev_by_cosine": "ins-014",
+     "cosine": 0.911,
+     "nearest_dev_by_jaccard": "ins-014",
+     "jaccard": 0.714
+    }
+   ],
+   "test_cosine_p50": 0.757,
+   "test_cosine_max": 0.931,
+   "test_cases_sharing_a_gold_passage_with_dev": [
+    {
+     "case": "ins-001",
+     "shared": [
+      "sfip-general-property#V"
+     ]
+    },
+    {
+     "case": "ins-003",
+     "shared": [
+      "sfip-general-property#VII.G"
+     ]
+    },
+    {
+     "case": "ins-005",
+     "shared": [
+      "sfip-general-property#III.C.2"
+     ]
+    },
+    {
+     "case": "ins-007",
+     "shared": [
+      "sfip-general-property#VII.O"
+     ]
+    },
+    {
+     "case": "ins-008",
+     "shared": [
+      "sfip-general-property#VII.J"
+     ]
+    },
+    {
+     "case": "ins-009",
+     "shared": [
+      "sfip-general-property#V"
+     ]
+    },
+    {
+     "case": "ins-012",
+     "shared": [
+      "ny-fire-policy#First page"
+     ]
+    },
+    {
+     "case": "ins-016",
+     "shared": [
+      "synthetic-package-policy#3.3"
+     ]
+    },
+    {
+     "case": "ins-019",
+     "shared": [
+      "synthetic-package-policy#Section 7"
+     ]
+    },
+    {
+     "case": "ins-023",
+     "shared": [
+      "ny-fire-policy#Cancellation of policy"
+     ]
+    },
+    {
+     "case": "ins-024",
+     "shared": [
+      "sfip-general-property#V"
+     ]
+    },
+    {
+     "case": "ins-028",
+     "shared": [
+      "44-cfr-61#61.3",
+      "44-cfr-61#61.6"
+     ]
+    },
+    {
+     "case": "ins-030",
+     "shared": [
+      "synthetic-package-policy#Section 5",
+      "synthetic-package-policy#Section 6"
+     ]
+    },
+    {
+     "case": "ins-034",
+     "shared": [
+      "synthetic-package-policy#Schedule of Limits and Deductibles"
+     ]
+    }
+   ],
+   "test_cases_with_all_gold_documents_in_dev_but_no_shared_passage": [
+    "ins-004",
+    "ins-026",
+    "ins-031",
+    "ins-036",
+    "ins-037"
+   ],
+   "test_gold_passages_near_duplicate_of_dev_gold": [],
+   "required_facts_in_both_splits": [
+    {
+     "case": "ins-005",
+     "fact": "We will pay up to $1,000"
+    },
+    {
+     "case": "ins-007",
+     "fact": "within one year of the date of the written denial"
+    },
+    {
+     "case": "ins-023",
+     "fact": "five days' written notice"
+    }
+   ]
+  }
+ ]
+}

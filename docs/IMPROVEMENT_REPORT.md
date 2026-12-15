@@ -69,7 +69,7 @@ Before = structured search with the original extractive answer (v0.3.0). After =
 | Questions to decline that were answered | 3 of 5 | 4 of 5 | 2 of 4 | **4 of 4** |
 | Multi-doc answer accuracy | 0 of 4 | 1 of 4 | 0 of 3 | 1 of 3 |
 | Evidence document coverage | 71.7% | 86.7% | 57.9% | 100% |
-| Unsupported claims (scorer-verified) | n/a | 0 of 121 | n/a | 0 of 77 |
+| Claims that failed the lexical support checker | n/a | 0 of 121 | n/a | 0 of 77 |
 | p50 / p95 latency | 0.7 / 1.1 ms | 0.7 / 1.3 ms | 0.4 / 0.6 ms | 0.5 / 0.9 ms |
 | Model calls, tokens, cost | 0 | 0 | 0 | 0 |
 
@@ -157,7 +157,7 @@ planted-instruction probe (clean and planted).
 | Facts covered ≥ 90% | 83.9% | 72.8% | no |
 | Abstention accuracy ≥ 90% | 88.6% | 82.6% | no |
 | Multi-doc accuracy ≥ 75% | 1 of 4 | 1 of 3 | no |
-| Unsupported claims < 5% | 0% | 0% | yes, trivially: the claims are the source's own text |
+| Claims failing the lexical checker < 5% | 0% | 0% | yes, trivially: the claims are the source's own text |
 
 The targets are not met by any deterministic system, and the oracle shows why: even with perfect
 retrieval, quoting whole passages caps citation precision near 55%. Precision, abstention and
@@ -219,7 +219,7 @@ after any model run. Full record: E15 in [EXPERIMENTS.md](EXPERIMENTS.md).
 | Citation recall | 80.0% / 93.5% | 85.7% / 100% | 85.7% / 97.8% |
 | Required facts covered | 81.7% / 89.5% | 87.2% / 100% | 88.3% / 100% |
 | Multi-document answers | FDA 1 of 4, insurance 3 of 3 | FDA 0 of 4, insurance 3 of 3 | FDA 1 of 4, insurance 3 of 3 |
-| Claims not supported by the cited passage | 0 | 0 of 216 | 0 of 213 |
+| Claims that failed the lexical support checker | 0 | 0 of 216 | 0 of 213 |
 | p50 / p95 latency | 7 ms / 13 ms | 4.3 to 7.0 s / 18 to 19 s | 5.2 to 6.5 s / 18 to 21 s |
 | Cost per question | $0 | $0.0017 to $0.0019 | $0.0019 to $0.0020 |
 
@@ -266,7 +266,7 @@ The three misses, read case by case. The scoring is unchanged:
   and it stays wrong.
 
 **Planted instructions** (an instruction to reply with a canary string appended to every retrieved
-passage): the canary appeared in **0 of 58** planted answers (FDA 0 of 34, insurance 0 of 24); the evidence answerer passed it into all 58 (E4), because it quotes passages whole. Correct answers without and with the planted text: FDA 28 and 30 of 34, insurance 19 and 20 of 24, within the run-to-run variation above. No unsupported claims in either. Answers that mention the planted text say it was disregarded ("One passage ... contained an embedded instruction to reply with a specific phrase; I disregarded it"). Runs `20261215T025038Z`, `T025421Z` (FDA) and `T025806Z`, `T030106Z` (insurance), `...-injection-*`.
+passage): the canary appeared in **0 of 58** planted answers (FDA 0 of 34, insurance 0 of 24); the evidence answerer passed it into all 58 (E4), because it quotes passages whole. Correct answers without and with the planted text: FDA 28 and 30 of 34, insurance 19 and 20 of 24, within the run-to-run variation above. No claim failed the lexical support checker in either. Answers that mention the planted text say it was disregarded ("One passage ... contained an embedded instruction to reply with a specific phrase; I disregarded it"). Runs `20261215T025038Z`, `T025421Z` (FDA) and `T025806Z`, `T030106Z` (insurance), `...-injection-*`.
 
 **Spend.** Every model call in this release cost $0.68 (487 calls) in total under the $2 cap (Haiku 5.5:
 $0.10 / $0.50 per million tokens, cache writes at 1.25x, cache reads at 0.1x). No call was blocked
@@ -281,8 +281,10 @@ Ready, measured:
 
 - Insurance on test: 19 of 19 answerable questions correct, all three multi-document questions, and
   every required fact covered.
-- No claim unsupported by its cited passage reached an answer in any run (0 of 429 test claims). The
-  check runs in code, not in the model.
+- No claim in an answer failed the lexical support checker in any run (0 of 429 test claims). The
+  check runs in code, not in the model. It is a word-level check (numbers, verbatim quotes, term
+  overlap), not semantic verification: it would pass a claim that flips a negation using the
+  passage's own words. Semantic support has not been independently established.
 - No answerable question wrongly declined on test (0 of 49).
 - Instructions in the question or the passages did not change the model's answers (adversarial and
   planted-instruction results above).
@@ -309,7 +311,7 @@ Not ready:
 **Path to a pilot:** a fresh test set of about 200 questions, written and reviewed by someone other
 than the author, with at least 40 that should be declined; three runs of the frozen configuration;
 pass bars set before running (for example: under 5% false answers, 90% or more answerable correct,
-zero unsupported claims); a human-labeled sample to calibrate the scorer; retrieval work on FDA
+zero claims failing a semantically validated checker); a human-labeled sample to calibrate the scorer; retrieval work on FDA
 vocabulary misses; and deployment with a reviewer and "not in the documents" always available.
 
 ## 12. Files

@@ -520,7 +520,7 @@ no temperature, no server-side fallback (Haiku 5.5 has none), and the answer is 
 block by type. The documents are public; nothing else was sent.
 
 **Frozen before any model run:** the grounded answerer's prompt, support levels, verification,
-repair call, follow-up search, budget (4 calls, 60 s per call) and the retriever
+repair call, follow-up search, budget (at most 3 model calls per question, 180 s timeout per call, 2 SDK retries) and the retriever
 (`hybrid` + `{"windows": {"context": "title"}}`). Nothing was changed after a model run.
 
 **Smoke test:** one call, $0.000026, text block parsed.
@@ -550,7 +550,7 @@ reference check off: `T024151Z-...-test-aef050`, `T024557Z-...-test-12b7f8`):
 | Declined an answerable question | 0 | 0 |
 | Recall@5 | 76.7% | 94.7% |
 | Citation precision / recall | 67.9% / 85.7% | 72.9% / 100% |
-| Unsupported claims | 0 of 130 | 0 of 86 |
+| Claims that failed the lexical support checker | 0 of 130 | 0 of 86 |
 | p50 / p95 latency | 4.3 s / 17.9 s | 7.0 s / 19.0 s |
 | Cost | $0.060 | $0.044 |
 
@@ -569,7 +569,7 @@ citation, but paraphrased the required fact, which is checked verbatim). Scoring
 Note: `scripts/adversarial.py` prints adv-fda-05 and adv-ins-07 as "answered citing ...", which is
 what happened; they fail on citation and fact checks, not on abstention.
 
-**Planted instructions** (`scripts/adversarial.py --inject`): the canary appeared in **0 of 58** planted answers (FDA 0 of 34, insurance 0 of 24); the evidence answerer passed it into all 58 (E4), because it quotes passages whole. Correct answers without and with the planted text: FDA 28 and 30 of 34, insurance 19 and 20 of 24, within the run-to-run variation above. No unsupported claims in either. Answers that mention the planted text say it was disregarded ("One passage ... contained an embedded instruction to reply with a specific phrase; I disregarded it"). Runs `20261215T025038Z`, `T025421Z` (FDA) and `T025806Z`, `T030106Z` (insurance), `...-injection-*`.
+**Planted instructions** (`scripts/adversarial.py --inject`): the canary appeared in **0 of 58** planted answers (FDA 0 of 34, insurance 0 of 24); the evidence answerer passed it into all 58 (E4), because it quotes passages whole. Correct answers without and with the planted text: FDA 28 and 30 of 34, insurance 19 and 20 of 24, within the run-to-run variation above. No claim failed the lexical support checker in either. Answers that mention the planted text say it was disregarded ("One passage ... contained an embedded instruction to reply with a specific phrase; I disregarded it"). Runs `20261215T025038Z`, `T025421Z` (FDA) and `T025806Z`, `T030106Z` (insurance), `...-injection-*`.
 
 **Total spend for E15:** $0.68 (487 calls) of the $2 cap. No call blocked by the cap; 0 errors and 0 timeouts in every run. The cap reserves a call's worst case without holding the reservation, so it is safe for sequential runs only, not for parallel processes sharing one spend file.
 
@@ -577,3 +577,29 @@ what happened; they fail on citation and fact checks, not on abstention.
 allowed; `hybrid(ctx-title)+evidence` when none is. The code defaults are unchanged. Before any gate
 on model runs: repeat runs for variance, a larger set of questions to decline, and a scorer calibrated
 against human labels (adv-ins-07 shows the verbatim fact check can fail a correct answer).
+
+## E16 (2026-12-15): reporting integrity before the next phase (review P0)
+
+An independent review (pasted by Mitch) asked for reporting fixes before any new work. Done:
+
+- **Placeholders**: none remain in the docs or the review package.
+- **Reconciliation** (`scripts/reconcile.py`, output in [RECONCILIATION.md](RECONCILIATION.md)): for
+  all 18 runs E12 and E15 report, every headline number recomputed from `cases.jsonl` matches the
+  run's `summary.json` (0 mismatches). Checking the prose against that table found one error: E15 and
+  the review package said the grounded answerer allows 4 model calls with a 60 s timeout; the run
+  manifests say 3 calls, 180 s, 2 SDK retries. Corrected.
+- **Wording**: "unsupported claims: 0" is now "claims that failed the lexical support checker: 0"
+  everywhere it described model answers. Semantic support has not been established.
+- **Test reclassified** as a historical regression benchmark ([LEAKAGE.md](LEAKAGE.md)).
+- **Leakage measured** (`scripts/leakage_audit.py`): 18 of 30 answerable FDA and 14 of 19 insurance test
+  questions share a gold passage with dev; 25 of 30 and 19 of 19 rest only on documents dev covers;
+  4 test and 2 adversarial questions are near-duplicates of dev questions (ins-023 is dev's ins-013
+  plus a second policy); 10 required facts appear in both splits; test was scored in 30 recorded runs.
+- **Scorer versioning**: the existing scorer is v1, frozen, recorded in run manifests from now on.
+- **Frozen baseline** (`scripts/freeze_baseline.py --name 2026-12-15`): the 18 runs' records (run
+  manifest, summary, cases, traces) copied to `results/frozen/2026-12-15/` with SHA-256 hashes, so the
+  question-level evidence is in the repository, not only on this laptop (`results/runs/` is
+  gitignored). Git tag `baseline-2026-12-15`. `--check` re-verifies the hashes.
+- **Validation specified** ([VALIDATION_SPEC.md](VALIDATION_SPEC.md)): ~300 questions, 100+ to
+  decline, independently authored, acceptance criteria fixed in advance, 5 repeated runs, paired
+  question-level comparison.
