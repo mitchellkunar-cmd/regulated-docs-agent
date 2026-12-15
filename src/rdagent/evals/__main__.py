@@ -51,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
     lk.add_argument("--ledger", type=Path, default=LEDGER)
     r = sub.add_parser("run")
     r.add_argument("--system", required=True)
+    r.add_argument("--options", type=json.loads, default=None,
+                   help='system options as JSON, e.g. \'{"retriever": {"windows": {"context": "title"}}}\'')
     r.add_argument("--domain", default="all")
     r.add_argument("--split", default="all", choices=["all", "dev", "test"])
     r.add_argument("--gate", action="store_true", help="fail if the run doesn't pass the regression gate")
@@ -131,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         failed = False
         for d in _domains(args.domain):
             es = subset(load_eval_set(d), args.split, load_splits())
-            result = run_eval(build_system(args.system, d), es, runs_dir=args.runs_dir,
+            result = run_eval(build_system(args.system, d, args.options), es, runs_dir=args.runs_dir,
                               ledger=args.ledger, split=args.split)
             o = result.summary["overall"]
             print(f"{d} [{args.split}]: answer accuracy {o['answer_accuracy']}, recall@5 {o['recall_at_5']}, "

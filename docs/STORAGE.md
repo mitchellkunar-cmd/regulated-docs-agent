@@ -74,7 +74,10 @@ Three roles. None owns the tables or has `BYPASSRLS`, so row-level security appl
 
 - `rda_reader` (search) sees a row only if its `tenant_id` equals the session's `rda.tenant` **and**
   one of the session's `rda.groups` is granted the row's document in `document_access`. The grant
-  lookup is a `SECURITY DEFINER` function evaluated once per query.
+  lookup is a `SECURITY DEFINER` function returning the visible document ids, which the planner runs
+  as a hashed semi-join: one lookup per row. (Migration 001 compared each row with an array of every
+  visible document id; at 300k windows of 2,000 documents a query ran past the 120 s timeout.
+  Migration 002 replaced it.)
 - `rda_ingest` (loading) reads and writes only its session tenant's rows; inserting a row for another
   tenant fails the policy check.
 - The bootstrap user runs migrations and registers tenants, groups and models.
@@ -101,9 +104,23 @@ order Python uses), so results are repeatable.
 - **Exact** (default; used for evaluation and CI): every window of the model and config is scored.
 - **Approximate**: an HNSW index per (model, config), built with
   `rdagent.store.pg.create_ann_index` (or `sync --ann`), on `embedding::vector(dim)` with
-  `vector_ip_ops`. Queries take the top candidate windows from the index (with pgvector's iterative
-  scan, so row-level security and filters don't starve the result), then aggregate to sections.
-  `ef_search` trades recall for speed.
+  `vector_ip_ops`, m=32 and ef_construction=200. A query takes candidate windows from the index
+  (pgvector's iterative scan, so security predicates and filters don't starve the result), then a
+  second statement aggregates them to sections under the same predicates. `ef_search` and the
+  candidate count trade recall for speed.
+
+Three things that had to be measured to get right:
+
+- **Row-level security hid the index.** The planner can't estimate the tenant and document
+  predicates, so it chose a btree scan plus a sort: exact search under an "approximate" label
+  (recall 1.0 at every `ef_search`). The candidate statement now runs with `enable_sort` off for
+  that statement only, which makes it follow the index's order; `search(..., explain=True)` returns
+  the plan of the statement actually run, and a test checks it.
+- **JIT.** That inflated cost estimate made PostgreSQL JIT-compile a 2 ms query for about a second.
+  JIT is off for search transactions.
+- **Near-duplicates need a denser graph.** 60% of the real bge-small vectors have a near-twin above
+  0.98 similarity (the same clause in several forms, editions and window contexts). With pgvector's
+  defaults (m=16, ef_construction=64), 4 to 13 of 131 queries got none of the exact top 10.
 
 Metadata filters (`SearchFilter`: domains, documents, types, jurisdictions, as-of date) are applied
 in the query before ranking for exact search. For approximate search, a document filter is pushed

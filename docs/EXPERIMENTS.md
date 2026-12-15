@@ -410,3 +410,37 @@ at 512 tokens (the longest window is 253).
 **Decision.** Keep bge-small. Context (E9) moved results more than model size. bge-base with title
 context is the next candidate to confirm on a fresh held-out set, not adopted on one question per
 domain.
+
+## E12 (2026-12-15): held-out test, once, for the hybrid configurations
+
+**Run.** After E9 and E11 fixed every setting on dev: `hybrid+evidence` and
+`hybrid(ctx-title)+evidence` (`--options '{"retriever": {"windows": {"context": "title"}}}'`;
+bge-small, 160/120 windows, cross-document dedupe, cap 3, no prefilter), test split, once each.
+Commit 9ca3e96 plus the uncommitted `--options` flag (which changes no system). Runs
+`20261215T015045Z-hybrid+evidence-*-test-*`, `20261215T015050Z-hybrid(ctx-title)+evidence-fda_manufacturing-test-db634a`
+and `20261215T015051Z-hybrid(ctx-title)+evidence-insurance-test-257446`. Test was seen in earlier
+releases, so this is an observed benchmark, not pristine validation; nothing was changed after it.
+
+| Test | structured+evidence (E5) | hybrid+evidence | hybrid(ctx-title)+evidence |
+|---|---|---|---|
+| FDA answers (35) | 24 (68.6%) | 21 (60.0%) | 24 (68.6%) |
+| FDA recall@5 / @10, MRR | 81.7 / 86.7, 0.728 | 73.3 / 76.7, 0.710 | 76.7 / 78.3, 0.717 |
+| Insurance answers (23) | 12 (52.2%) | 16 (69.6%) | **17 (73.9%)** |
+| Insurance recall@5 / @10, MRR | 88.6 / 91.2, 0.705 | 89.5 / 89.5, 0.895 | **94.7 / 94.7**, 0.868 |
+| Insurance multi-document answers | 1 of 3 | 2 of 3 | 3 of 3 |
+| Insurance citation recall / facts covered | 75.4% / 72.8% | | 93.5% / 89.5% |
+| Answered a question to decline | FDA 4 of 5, insurance 4 of 4 | same | same |
+| p50 retrieval latency | 0.5 to 0.7 ms | ~7 ms | 7.1 to 7.5 ms |
+
+- **The title context held on test**: +3 FDA and +1 insurance answers over hybrid without it, the
+  same direction as dev (+2 and +2).
+- Against structured search: tied on FDA answers (fda-025 gained, fda-002 lost), 5 points lower FDA
+  recall@5 and lower citation precision (23.6% against 33.1%); 5 more insurance answers (ins-003,
+  008, 023, 024, 036), better insurance recall, all three multi-document questions.
+- Over both domains: 41 of 58 against 36 of 58 (dev: 46 of 55 against 44 of 55).
+- Wrong answers to questions to decline are unchanged everywhere. Retrieval doesn't fix abstention.
+
+**Decision.** Recommend `hybrid(ctx-title)+evidence` as the default retrieval configuration.
+Structured search stays the zero-dependency option with the best FDA recall and citation precision,
+at a tenth of the latency. The code defaults (heading context) are not changed, so every earlier run
+stays reproducible; the recommended configuration is named by its options.

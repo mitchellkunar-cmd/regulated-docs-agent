@@ -162,12 +162,19 @@ def create_ann_index(conn, key: str, config: str, dim: int, m: int = 32, ef_cons
     from psycopg import sql
 
     name = _ident("ann_", key, config, str(m), str(ef_construction))
-    conn.execute(sql.SQL(
-        "CREATE INDEX IF NOT EXISTS {name} ON rda.embedding_windows USING hnsw "
-        "((embedding::vector({dim})) vector_ip_ops) WITH (m = {m}, ef_construction = {ef}) "
-        "WHERE model_key = {key} AND config = {config}").format(
-            name=sql.Identifier(name), dim=sql.Literal(dim), m=sql.Literal(m), ef=sql.Literal(ef_construction),
-            key=sql.Literal(key), config=sql.Literal(config)))
+    # A build is maintenance, not a query: the connection's statement timeout doesn't apply to it
+    # (300k windows at m=32 take minutes).
+    previous = conn.execute("SHOW statement_timeout").fetchone()[0]
+    conn.execute("SET statement_timeout = 0")
+    try:
+        conn.execute(sql.SQL(
+            "CREATE INDEX IF NOT EXISTS {name} ON rda.embedding_windows USING hnsw "
+            "((embedding::vector({dim})) vector_ip_ops) WITH (m = {m}, ef_construction = {ef}) "
+            "WHERE model_key = {key} AND config = {config}").format(
+                name=sql.Identifier(name), dim=sql.Literal(dim), m=sql.Literal(m), ef=sql.Literal(ef_construction),
+                key=sql.Literal(key), config=sql.Literal(config)))
+    finally:
+        conn.execute(sql.SQL("SET statement_timeout = {}").format(sql.Literal(previous)))
     return name
 
 
