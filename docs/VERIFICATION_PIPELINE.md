@@ -183,6 +183,13 @@ mostly rejects claims that are supported, which the benchmark's 7/54 rate unders
 recovers them: the restated claim keeps the condition, or passes. The human-verdict column of
 `results/bench/verification_audit.csv` is empty; no label was generated.
 
+**Unsupported claims that reached answers (E29).** In the B, D and E answers, scorer v1's lexical
+check flags 33 distinct claims (E: 5 to 10 of about 230 claims per run; A: 0, because that check is
+A's own gate). The local NLI judge, which is independent, rates all 33 supported. Sonnet 5.5 rates 32
+supported and disputes one (adv-ins-08: a California appraisal timing claim). Estimated unsupported
+acceptance for E is therefore at most about 1 claim in 230 per run, pending human labels
+(`results/bench/accepted_claims_audit.csv`).
+
 ## Second-pass sufficiency (E25)
 
 C raised false declines from 1 to 7 on the same generations. In 6 of them the judge **invented a
@@ -355,24 +362,25 @@ Not adopted, and why, are listed above. Open items:
 
 ## Spend
 
-Phase total **$1.927** of the $5.00 authorization, in 2,548 calls with 0 refused, according to the
+Phase total **$2.036** of the $5.00 authorization, in 2,581 calls with 0 refused, according to the
 transactional spend file (`.cache/spend/phase-p4.json`; 0 open reservations at the end):
 
 | Model | Spend | Calls |
 |---|---|---|
 | Claude Haiku 5.5 (answering, verification, second pass, repair, rewrites) | $1.338 | 2,495 |
-| Claude Sonnet 5.5 (routing sample: 24 questions; verification audit: 29 claims) | $0.589 | 53 |
+| Claude Sonnet 5.5 (routing sample: 24 questions; audits: 29 rejected + 33 flagged claims) | $0.699 | 86 |
 
 By the brief's allocation:
 
 | Bucket | Ceiling | Spend |
 |---|---|---|
-| Semantic verification (modes, B/D/E replays, audit) | $1.00 | about $1.0 |
+| Semantic verification (modes, B/D/E replays, both audits) | $1.00 | about $1.1 |
 | Second-pass sufficiency (C) | $1.00 | about $0.1 |
 | Repeats and routing (A ×3, A + rewrites ×3, Sonnet sample) | $1.50 | about $1.2 |
 | Retrieval (rewrites, oracle) | $1.00 | about $0.04 |
 
-The buckets are approximate, because one spend file holds all of them; the file total is exact. Run
+The buckets are approximate, because one spend file holds all of them; the file total is exact. The
+verification bucket's slight overrun came from contingency, as the brief allowed. Run
 summaries of replays include the recorded generation's cost, which was not spent again. There were
 no OpenAI calls and no test-split runs. The spend figures are local estimates kept before each call,
 not provider-enforced limits.

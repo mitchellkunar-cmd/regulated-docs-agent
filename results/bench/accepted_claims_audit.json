@@ -1,0 +1,27 @@
+{
+  "claims_and_lexically_flagged_by_run": {
+    "B replay rep0": "3/212",
+    "D replay rep0": "3/200",
+    "E replay rep0": "10/234",
+    "E replay rep1": "8/230",
+    "E live rep0": "5/236",
+    "E replay rep2": "10/229"
+  },
+  "distinct_flagged_claims": 33,
+  "judge_usd": 0.109066,
+  "judges": {
+    "judge_local-nli": {
+      "independence": "independent",
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "not_supported": 0,
+      "of": 33
+    },
+    "judge_anthropic": {
+      "independence": "same-family",
+      "model": "claude-sonnet-5-5",
+      "not_supported": 1,
+      "of": 33
+    }
+  },
+  "both_judges_not_supported": []
+}

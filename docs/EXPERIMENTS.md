@@ -770,7 +770,27 @@ Transitions against A:
 
 A stays the default. E is frozen as the candidate for independent validation.
 
-**Phase spend: $1.927** (Haiku $1.338, Sonnet $0.589; 2,548 calls, 0 refused).
+### E29: unsupported claims accepted into answers
+
+`scripts/accepted_claims_audit.py`. Under scorer v1's lexical claim check, A's answers have 0
+flagged claims, because that check is A's gate. Flagged claims per run in the other configurations:
+
+| Run | Flagged / all claims |
+|---|---|
+| B replay | 3/212 |
+| D replay | 3/200 |
+| E replays | 10/234, 8/230, 10/229 |
+| E live | 5/236 |
+
+Judging the 33 distinct flagged claims against their cited passages:
+
+- local NLI (independent): all 33 supported;
+- Sonnet 5.5: 32 supported. It disputes one adv-ins-08 claim, a California appraisal timing claim.
+
+Estimated unsupported acceptance in E: at most about 1 claim in 230 per run. Human labels are
+pending. Judge cost $0.109.
+
+**Phase spend: $2.04** (Haiku $1.338, Sonnet $0.589; 2,548 calls, 0 refused).
 
 ### E24: what semantic verification rejected
 

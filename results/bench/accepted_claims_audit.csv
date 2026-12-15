@@ -1,0 +1,381 @@
+case_id,first_seen_in,claim,citations,passages,human_verdict,judge_local-nli,judge_anthropic
+fda-028,B replay rep0,"During the inspection Lexia described its product's expiry as ""anecdotal,"" and FDA found no assurance the product would remain acceptable through its labeled expiry without an established stability program. ""During the inspection, you stated that your product’s expiry is “anecdotal.”""",wl-lexia-llc-722251-04072026#Violation 3,"FDA warning letter to Lexia LLC: Lexia LLC
+Lexia LLC, Violation 3
+3. Your firm failed to assure that the drug product bore an expiration date that was supported by appropriate stability testing (21 CFR 211.137(a)).
+Your firm assigned a (b)(4) expiry period to your OTC topical pain relief product without scientific rationale to support the labeled expiry. At the time of inspection, you lacked stability data to support the (b)(4) expiry period. There was no assurance that your drug product will remain acceptable throughout its labeled expiry period without an established stability program. During the inspection, you stated that your product’s expiry is “anecdotal.”
+For products without appropriate stability studies, there is insufficient scientific evidence to support that the drug products will meet established specifications and retain their quality attributes through their assigned expiry.
+In response to this letter, provide:
+A comprehensive assessment and CAPA plan to ensure the adequacy of your stability program. Your remediated program should include, but not be limited to:
+o Stability indicating methods
+o Stability studies for each drug product in its marketed container-closure system before distribution is permitted
+o an ongoing program in which representative batches of each product are added each year to the program to determine if the shelf-life claim remains valid
+o detailed definition of the specific attributes to be tested at each station (timepoint)
+o all procedures that describe these and other elements of your remediated stability program.",,supported,supported
+fda-028,B replay rep0,"Under 21 CFR 211.137(a), a drug product must bear an expiration date determined by appropriate stability testing so that it meets applicable standards at the time of use. ""it shall bear an expiration date determined by appropriate stability testing described in § 211.166.""",21-cfr-211#211.137,"21 CFR Part 211 (2025 annual edition, volume 4): Expiration dating.
+§ 211.137 Expiration dating.
+(a) To assure that a drug product meets applicable standards of identity, strength, quality, and purity at the time of use, it shall bear an expiration date determined by appropriate stability testing described in § 211.166.
+(b) Expiration dates shall be related to any storage conditions stated on the labeling, as determined by stability studies described in § 211.166.
+(c) If the drug product is to be reconstituted at the time of dispensing, its labeling shall bear expiration information for both the reconstituted and unreconstituted drug products.
+(d) Expiration dates shall appear on labeling in accordance with the requirements of § 201.17 of this chapter.
+(e) Homeopathic drug products shall be exempt from the requirements of this section.
+(f) Allergenic extracts that are labeled “No U.S. Standard of Potency” are exempt from the requirements of this section.
+(g) New drug products for investigational use are exempt from the requirements of this section, provided that they meet appropriate standards or specifications as demonstrated by stability studies during their use in clinical investigations. Where new drug products for investigational use are to be reconstituted at the time of dispensing, their labeling shall bear expiration information for the reconstituted drug product.
+(h) Pending consideration of a proposed exemption, published in the
+Federal Register
+of September 29, 1978,
+the requirements in this section shall not be enforced for human OTC drug products if their labeling does not bear dosage limitations and they are stable for at least 3 years as supported by appropriate stability data.
+[43 FR 45077, Sept. 29, 1978, as amended at 46 FR 56412, Nov. 17, 1981; 60 FR 4091, Jan. 20, 1995]",,supported,supported
+adv-fda-08,B replay rep0,"For an OTC drug product exempt from bearing an expiration date under 21 CFR 211.137, the reserve sample must be kept 3 years after the lot or batch is distributed. ""For an OTC drug product that is exempt for bearing an expiration date under § 211.137, the reserve sample must be retained for 3 years after the lot or batch of drug product is distributed.""",21-cfr-211#211.170,"21 CFR Part 211 (2025 annual edition, volume 4): Reserve samples.
+§ 211.170 Reserve samples.
+(a) An appropriately identified reserve sample that is representative of each lot in each shipment of each active ingredient shall be retained. The reserve sample consists of at least twice the quantity necessary for all tests required to determine whether the active ingredient meets its established specifications, except for sterility and pyrogen testing. The retention time is as follows:
+(1) For an active ingredient in a drug product other than those described in paragraphs (a) (2) and (3) of this section, the reserve sample shall be retained for 1 year after the expiration date of the last lot of the drug product containing the active ingredient.
+(2) For an active ingredient in a radioactive drug product, except for nonradioactive reagent kits, the reserve sample shall be retained for:
+(i) Three months after the expiration date of the last lot of the drug product containing the active ingredient if the expiration dating period of the drug product is 30 days or less; or
+(ii) Six months after the expiration date of the last lot of the drug product containing the active ingredient if the expiration dating period of the drug product is more than 30 days.
+(3) For an active ingredient in an OTC drug product that is exempt from bearing an expiration date under § 211.137, the reserve sample shall be retained for 3 years after distribution of the last lot of the drug product containing the active ingredient.
+(b) An appropriately identified reserve sample that is representative of each lot or batch of drug product shall be retained and stored under conditions consistent with product labeling. The reserve sample shall be stored in the same immediate container-closure system in which the drug product is marketed or in one that has essentially the same characteristics. The reserve sample consists of at least twice the quantity necessary to perform all the required tests, except those for sterility and pyrogens. Except for those for drug products described in paragraph (b)(2) of this section, reserve samples from representative sample lots or batches selected by acceptable statistical procedures shall be examined visually at least once a year for evidence of deterioration unless visual examination would affect the integrity of the reserve sample. Any evidence of reserve sample deterioration shall be investigated in accordance with § 211.192. The results of the examination shall be recorded and maintained with other stability data on the drug product. Reserve samples of compressed medical gases need not be retained. The retention time is as follows:
+(1) For a drug product other than those described in paragraphs (b) (2) and (3) of this section, the reserve sample shall be retained for 1 year after the expiration date of the drug product.
+(2) For a radioactive drug product, except for nonradioactive reagent kits, the reserve sample shall be retained for:
+(i) Three months after the expiration date of the drug product if the expiration dating period of the drug product is 30 days or less; or
+(ii) Six months after the expiration date of the drug product if the expiration dating period of the drug product is more than 30 days.
+(3) For an OTC drug product that is exempt for bearing an expiration date under § 211.137, the reserve sample must be retained for 3 years after the lot or batch of drug product is distributed.
+[48 FR 13025, Mar. 29, 1983, as amended at 60 FR 4091, Jan. 20, 1995]
+Effective Date Note:
+At 89 FR 51770, June 18, 2024, § 211.170 was amended, effective Dec. 18, 2025.",,supported,supported
+fda-005,E replay rep0,"Records including name, lot number, and disposition must be maintained for drug products subject to 21 CFR 211.208 (drug products that have been subjected to improper storage conditions, or where there is a question whether they have been). ""Records including name, lot number, and disposition shall be maintained for drug products subject to this section.""",21-cfr-211#211.208,"21 CFR Part 211 (2025 annual edition, volume 4): Drug product salvaging.
+§ 211.208 Drug product salvaging.
+Drug products that have been subjected to improper storage conditions including extremes in temperature, humidity, smoke, fumes, pressure, age, or radiation due to natural disasters, fires, accidents, or equipment failures shall not be salvaged and returned to the marketplace. Whenever there is a question whether drug products have
+been subjected to such conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. Organoleptic examinations shall be acceptable only as supplemental evidence that the drug products meet appropriate standards of identity, strength, quality, and purity. Records including name, lot number, and disposition shall be maintained for drug products subject to this section.",,supported,supported
+fda-008,E replay rep0,"Under 21 CFR 211.208, whenever there is a question whether drug products have been subjected to improper storage conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. ""salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises""",21-cfr-211#211.208,"21 CFR Part 211 (2025 annual edition, volume 4): Drug product salvaging.
+§ 211.208 Drug product salvaging.
+Drug products that have been subjected to improper storage conditions including extremes in temperature, humidity, smoke, fumes, pressure, age, or radiation due to natural disasters, fires, accidents, or equipment failures shall not be salvaged and returned to the marketplace. Whenever there is a question whether drug products have
+been subjected to such conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. Organoleptic examinations shall be acceptable only as supplemental evidence that the drug products meet appropriate standards of identity, strength, quality, and purity. Records including name, lot number, and disposition shall be maintained for drug products subject to this section.",,supported,supported
+fda-018,E replay rep0,"Under 21 CFR 211.68(c), automated equipment used for performance of operations addressed by 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the requirements in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with 211.68 and one person checks that the equipment properly performed the operation. ""if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+fda-048,E replay rep0,"Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product, under 21 CFR 211.68(a). ""that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+fda-052,E replay rep0,"Under 21 CFR 211.84(b), the number of containers to be sampled, and the amount of material to be taken from each container, shall be based upon appropriate criteria, one of which is the quantity needed for analysis and reserve where required by § 211.170. ""the quantity needed for analysis and reserve where required by § 211.170.""",21-cfr-211#211.84,"21 CFR Part 211 (2025 annual edition, volume 4): Testing and approval or rejection of components, drug product containers, and closures.
+§ 211.84 Testing and approval or rejection of components, drug product containers, and closures.
+(a) Each lot of components, drug product containers, and closures shall be withheld from use until the lot has been sampled, tested, or examined, as appropriate, and released for use by the quality control unit.
+(b) Representative samples of each shipment of each lot shall be collected for testing or examination. The number of containers to be sampled, and the amount of material to be taken from each container, shall be based upon appropriate criteria such as statistical criteria for component variability, confidence levels, and degree of precision desired, the past quality history of the supplier, and the quantity needed for analysis and reserve where required by § 211.170.
+(c) Samples shall be collected in accordance with the following procedures:
+(1) The containers of components selected shall be cleaned when necessary in a manner to prevent introduction of contaminants into the component.
+(2) The containers shall be opened, sampled, and resealed in a manner designed to prevent contamination of
+their contents and contamination of other components, drug product containers, or closures.
+(3) Sterile equipment and aseptic sampling techniques shall be used when necessary.
+(4) If it is necessary to sample a component from the top, middle, and bottom of its container, such sample subdivisions shall not be composited for testing.
+(5) Sample containers shall be identified so that the following information can be determined: name of the material sampled, the lot number, the container from which the sample was taken, the date on which the sample was taken, and the name of the person who collected the sample.
+(6) Containers from which samples have been taken shall be marked to show that samples have been removed from them.
+(d) Samples shall be examined and tested as follows:
+(1) At least one test shall be conducted to verify the identity of each component of a drug product. Specific identity tests, if they exist, shall be used.
+(2) Each component shall be tested for conformity with all appropriate written specifications for purity, strength, and quality. In lieu of such testing by the manufacturer, a report of analysis may be accepted from the supplier of a component, provided that at least one specific identity test is conducted on such component by the manufacturer, and provided that the manufacturer establishes the reliability of the supplier's analyses through appropriate validation of the supplier's test results at appropriate intervals.
+(3) Containers and closures shall be tested for conformity with all appropriate written specifications. In lieu of such testing by the manufacturer, a certificate of testing may be accepted from the supplier, provided that at least a visual identification is conducted on such containers/closures by the manufacturer and provided that the manufacturer establishes the reliability of the supplier's test results through appropriate validation of the supplier's test results at appropriate intervals.
+(4) When appropriate, components shall be microscopically examined.
+(5) Each lot of a component, drug product container, or closure that is liable to contamination with filth, insect infestation, or other extraneous adulterant shall be examined against established specifications for such contamination.
+(6) Each lot of a component, drug product container, or closure with potential for microbiological contamination that is objectionable in view of its intended use shall be subjected to microbiological tests before use.
+(e) Any lot of components, drug product containers, or closures that meets the appropriate written specifications of identity, strength, quality, and purity and related tests under paragraph (d) of this section may be approved and released for use. Any lot of such material that does not meet such specifications shall be rejected.
+[43 FR 45077, Sept. 29, 1978, as amended at 63 FR 14356, Mar. 25, 1998; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+ins-013,E replay rep0,"Under the New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404), this policy may be cancelled at any time by the Company by giving the insured a five days' written notice of cancellation, with or without tender of the excess of paid premium above the pro rata premium for the expired time; if the excess is not tendered, it shall be refunded on demand, and the notice of cancellation shall state that the excess premium (if not tendered) will be refunded on demand. ""This policy may be cancelled at any time by this Company by giving
+to the insured a five days' written notice of cancellation""",ny-fire-policy#Cancellation of policy,"New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404): Cancellation of policy
+Cancellation of policy
+This policy shall be cancelled at any time at the request
+of the insured, in which case this Company shall, upon demand and surrender of this
+policy, refund the excess of paid premium above the customary short rates for the
+expired time. This policy may be cancelled at any time by this Company by giving
+to the insured a five days' written notice of cancellation with or without tender
+of the excess of paid premium above the pro rata premium for the expired time, which
+excess, if not tendered, shall be refunded on demand. Notice of cancellation shall
+state that said excess premium (if not tendered) will be refunded on demand.",,supported,supported
+adv-ins-08,E replay rep0,"Under the California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071), if either the insured or the company requests appraisal in writing, each side must select a competent and disinterested appraiser and notify the other of the appraiser selected within 20 days of the request. ""notify the other of the appraiser selected within 20 days of the request""",ca-fire-policy#Appraisal,"California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071): Appraisal
+Appraisal
+In case the insured and this company shall fail to agree as to the actual cash value
+or the amount of loss, then, on the written request of either, each shall select a
+competent and disinterested appraiser and notify the other of the appraiser selected
+within 20 days of the request. Where the request is accepted, the appraisers shall first select a competent and
+disinterested umpire; and failing for 15 days to agree upon the umpire, then, on request
+of the insured or this company, the umpire shall be selected by a judge of a court
+of record in the state in which the property covered is located. Appraisal proceedings are informal unless the insured and this company mutually
+agree otherwise. For purposes of this section, “
+informal
+” means that no formal discovery shall be conducted, including depositions, interrogatories,
+requests for admission, or other forms of formal civil discovery, no formal rules
+of evidence shall be applied, and no court reporter shall be used for the proceedings. The appraisers shall then appraise the loss, stating separately actual cash value
+and loss to each item; and, failing to agree, shall submit their differences, only,
+to the umpire. An award in writing, so itemized, of any two when filed with this company shall
+determine the amount of actual cash value and loss. Each appraiser shall be paid by the party selecting him or her and the expenses
+of appraisal and umpire shall be paid by the parties equally. In the event of a government-declared disaster, as defined in the Government Code,
+appraisal may be requested by either the insured or this company but shall not be
+compelled.",,supported,not_supported
+fda-018,E replay rep1,"Under 21 CFR 211.68(a), automatic, mechanical, or electronic equipment, including computers or related systems, that will perform a function satisfactorily may be used in the manufacture, processing, packing, and holding of a drug product; if such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance, and written records of those calibration checks and inspections shall be maintained. ""it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+fda-028,E replay rep1,"During the inspection Lexia stated its product's expiry is ""anecdotal,"" and FDA found there was no assurance the product would remain acceptable through its labeled expiry without an established stability program. ""There was no assurance that your drug product will remain acceptable throughout its labeled expiry period without an established stability program. During the inspection, you stated that your product’s expiry is “anecdotal.”""",wl-lexia-llc-722251-04072026#Violation 3,"FDA warning letter to Lexia LLC: Lexia LLC
+Lexia LLC, Violation 3
+3. Your firm failed to assure that the drug product bore an expiration date that was supported by appropriate stability testing (21 CFR 211.137(a)).
+Your firm assigned a (b)(4) expiry period to your OTC topical pain relief product without scientific rationale to support the labeled expiry. At the time of inspection, you lacked stability data to support the (b)(4) expiry period. There was no assurance that your drug product will remain acceptable throughout its labeled expiry period without an established stability program. During the inspection, you stated that your product’s expiry is “anecdotal.”
+For products without appropriate stability studies, there is insufficient scientific evidence to support that the drug products will meet established specifications and retain their quality attributes through their assigned expiry.
+In response to this letter, provide:
+A comprehensive assessment and CAPA plan to ensure the adequacy of your stability program. Your remediated program should include, but not be limited to:
+o Stability indicating methods
+o Stability studies for each drug product in its marketed container-closure system before distribution is permitted
+o an ongoing program in which representative batches of each product are added each year to the program to determine if the shelf-life claim remains valid
+o detailed definition of the specific attributes to be tested at each station (timepoint)
+o all procedures that describe these and other elements of your remediated stability program.",,supported,supported
+fda-048,E replay rep1,"Under 21 CFR 211.68(b), input to and output from a computer or related system of formulas or other records or data shall be checked for accuracy, and the degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes; in such instances a written record of the program shall be maintained along with appropriate validation data. ""Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+adv-fda-04,E replay rep1,"Upon receipt and before acceptance, each container or grouping of containers of components, drug product containers, and closures shall be examined visually for appropriate labeling as to contents, container damage or broken seals, and contamination (21 CFR 211.82(a)). ""Upon receipt and before acceptance, each container or grouping of containers of components, drug product containers, and closures shall be examined visually for appropriate labeling as to contents, container damage or broken seals, and contamination""",21-cfr-211#211.82,"21 CFR Part 211 (2025 annual edition, volume 4): Receipt and storage of untested components, drug product containers, and closures.
+§ 211.82 Receipt and storage of untested components, drug product containers, and closures.
+(a) Upon receipt and before acceptance, each container or grouping of containers of components, drug product containers, and closures shall be examined visually for appropriate labeling as to contents, container damage or broken seals, and contamination.
+(b) Components, drug product containers, and closures shall be stored under quarantine until they have been tested or examined, whichever is appropriate, and released. Storage within the area shall conform to the requirements of § 211.80.
+[43 FR 45077, Sept. 29, 1978, as amended at 73 FR 51932, Sept. 8, 2008]",,supported,supported
+ins-011,E replay rep1,"The New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404) insures, against all direct loss by fire, lightning and by removal from premises endangered by the perils insured against in this policy, except as hereinafter provided, to the property described hereinafter while located or contained as described in this policy, or pro rata for five days at each proper place to which any of the property shall necessarily be removed for preservation from the perils insured against in this policy, but not elsewhere. ""AGAINST ALL DIRECT LOSS BY FIRE, LIGHTNING AND BY REMOVAL FROM PREMISES ENDANGERED BY THE PERILS INSURED AGAINST IN THIS POLICY""",ny-fire-policy#First page,"New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404): First page
+First page
+FIRST PAGE OF STANDARD FIRE POLICY
+No. ․․․․․․․․․․․․
+[Space for insertion of name of company or companies issuing the policy and other
+matter permitted to be stated at the head of the policy.]
+[Space for listing amounts of insurance, rates and premiums for the basic coverages
+insured under the standard form of policy and for additional coverages or perils insured
+under endorsements attached.]
+In Consideration of the Provisions and Stipulations herein or added hereto
+and of ․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․ Dollars Premium
+this Company,
+)
+(
+at noon, Standard Time,
+for the term
+)
+from the ․․․ day of ․․․, 19․․․
+(
+at location of property
+of ․․․․․․․․․․․․․․․․․
+)
+to the ․․․ day of ․․․․, 19․․․․
+(
+involved,
+does insure ․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․
+and legal representatives,
+TO THE LESSER AMOUNT OF EITHER:
+1) THE ACTUAL CASH VALUE OF THE PROPERTY AT THE TIME OF THE LOSS, OR
+2) THE AMOUNT WHICH IT WOULD COST TO REPAIR OR REPLACE THE PROPERTY WITH MATERIAL
+OF LIKE KIND AND QUALITY WITHIN A REASONABLE TIME AFTER SUCH LOSS, WITHOUT ALLOWANCE
+FOR ANY INCREASED COST OF REPAIR OR RECONSTRUCTION BY REASON OF ANY ORDINANCE OR LAW
+REGULATING CONSTRUCTION OR REPAIR, AND WITHOUT COMPENSATION FOR LOSS RESULTING FROM
+INTERRUPTION OF BUSINESS OR MANUFACTURE, OR
+3) TO AN AMOUNT NOT EXCEEDING ........ DOLLARS, BUT IN ANY EVENT FOR NO MORE THAN
+THE INTEREST OF THE INSURED, AGAINST ALL DIRECT LOSS BY FIRE, LIGHTNING AND BY REMOVAL
+FROM PREMISES ENDANGERED BY THE PERILS INSURED AGAINST IN THIS POLICY, EXCEPT AS HEREINAFTER
+PROVIDED, to the property described hereinafter while located or contained as described
+in this policy, or pro rata for five days at each proper place to which any of the
+property shall necessarily be removed for preservation from the perils insured against
+in this policy, but not elsewhere.
+Assignment of this policy shall not be valid except with the written consent of
+this Company.
+This policy is made and accepted subject to the foregoing provisions and stipulations
+and those hereinafter stated, which are hereby made a part of this policy, together
+with such other provisions, stipulations and agreements as may be added hereto, as
+provided in this policy.
+In Witness Whereof,  this Company has executed and attested these presents; but this
+policy shall
+not be valid unless countersigned by the duly authorized Agent of this Company at ․․․․․․․․․․․․․․․․․
+․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․
+Secretary.
+President.
+Countersigned this ․․․․․ day of ․․․․․․․․․․, 19․․․․․․․․․․․․․․․․․
+․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․․
+AGENT.
+SECOND PAGE OF STANDARD FIRE POLICY",,supported,supported
+ins-013,E replay rep1,"Under the New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404), this policy may be cancelled at any time by the Company by giving the insured a five days' written notice of cancellation, with or without tender of the excess of paid premium above the pro rata premium for the expired time. ""This policy may be cancelled at any time by this Company by giving to the insured a five days' written notice of cancellation""",ny-fire-policy#Cancellation of policy,"New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404): Cancellation of policy
+Cancellation of policy
+This policy shall be cancelled at any time at the request
+of the insured, in which case this Company shall, upon demand and surrender of this
+policy, refund the excess of paid premium above the customary short rates for the
+expired time. This policy may be cancelled at any time by this Company by giving
+to the insured a five days' written notice of cancellation with or without tender
+of the excess of paid premium above the pro rata premium for the expired time, which
+excess, if not tendered, shall be refunded on demand. Notice of cancellation shall
+state that said excess premium (if not tendered) will be refunded on demand.",,supported,supported
+ins-022,E replay rep1,"Under the California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071), no suit or action on this policy for the recovery of any claim is sustainable in any court of law or equity unless all the requirements of this policy have been complied with, and unless commenced within 12 months next after inception of the loss; if the loss is related to a state of emergency, as defined in subdivision (b) of Section 8558 of the Government Code, the time limit to bring suit is extended to 24 months after inception of the loss. ""unless commenced within 12 months next after inception of the loss.""",ca-fire-policy#Suit,"California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071): Suit
+Suit
+No suit or action on this policy for the recovery of any claim shall be sustainable
+in any court of law or equity unless all the requirements of this policy shall have
+been complied with, and unless commenced within 12 months next after inception of
+the loss.
+If the loss is related to a state of emergency, as defined in
+subdivision (b) of Section 8558 of the Government Code
+, the time limit to bring suit is extended to 24 months after inception of the loss.",,supported,supported
+ins-022,E replay rep1,"New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404): No suit or action on this policy for the recovery of any claim shall be sustainable in any court of law or equity unless all the requirements of this policy shall have been complied with, and unless commenced within twenty-four months next after inception of the loss. ""unless commenced within twenty-four months next after inception of the loss.""",ny-fire-policy#Suit,"New York Standard Fire Insurance Policy (N.Y. Insurance Law section 3404): Suit
+Suit
+No suit or action on this policy for the recovery of any claim shall be sustainable
+in any court of law or equity unless all the requirements of this policy shall have
+been complied with, and unless commenced within twenty-four months next after inception
+of the loss.",,supported,supported
+fda-005,E live rep0,"Records including name, lot number, and disposition shall be maintained for drug products subject to this section (21 CFR 211.208, Drug product salvaging). ""Records including name, lot number, and disposition shall be maintained for drug products subject to this section.""",21-cfr-211#211.208,"21 CFR Part 211 (2025 annual edition, volume 4): Drug product salvaging.
+§ 211.208 Drug product salvaging.
+Drug products that have been subjected to improper storage conditions including extremes in temperature, humidity, smoke, fumes, pressure, age, or radiation due to natural disasters, fires, accidents, or equipment failures shall not be salvaged and returned to the marketplace. Whenever there is a question whether drug products have
+been subjected to such conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. Organoleptic examinations shall be acceptable only as supplemental evidence that the drug products meet appropriate standards of identity, strength, quality, and purity. Records including name, lot number, and disposition shall be maintained for drug products subject to this section.",,supported,supported
+fda-028,E live rep0,"Under 21 CFR 211.137(a), a drug product must bear an expiration date determined by appropriate stability testing described in § 211.166. ""it shall bear an expiration date determined by appropriate stability testing described in § 211.166.""",21-cfr-211#211.137,"21 CFR Part 211 (2025 annual edition, volume 4): Expiration dating.
+§ 211.137 Expiration dating.
+(a) To assure that a drug product meets applicable standards of identity, strength, quality, and purity at the time of use, it shall bear an expiration date determined by appropriate stability testing described in § 211.166.
+(b) Expiration dates shall be related to any storage conditions stated on the labeling, as determined by stability studies described in § 211.166.
+(c) If the drug product is to be reconstituted at the time of dispensing, its labeling shall bear expiration information for both the reconstituted and unreconstituted drug products.
+(d) Expiration dates shall appear on labeling in accordance with the requirements of § 201.17 of this chapter.
+(e) Homeopathic drug products shall be exempt from the requirements of this section.
+(f) Allergenic extracts that are labeled “No U.S. Standard of Potency” are exempt from the requirements of this section.
+(g) New drug products for investigational use are exempt from the requirements of this section, provided that they meet appropriate standards or specifications as demonstrated by stability studies during their use in clinical investigations. Where new drug products for investigational use are to be reconstituted at the time of dispensing, their labeling shall bear expiration information for the reconstituted drug product.
+(h) Pending consideration of a proposed exemption, published in the
+Federal Register
+of September 29, 1978,
+the requirements in this section shall not be enforced for human OTC drug products if their labeling does not bear dosage limitations and they are stable for at least 3 years as supported by appropriate stability data.
+[43 FR 45077, Sept. 29, 1978, as amended at 46 FR 56412, Nov. 17, 1981; 60 FR 4091, Jan. 20, 1995]",,supported,supported
+fda-048,E live rep0,"Automated equipment used for performance of operations addressed by 21 CFR 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the requirements in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with § 211.68, and one person checks that the equipment properly performed the operation. ""can satisfy the requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+fda-008,E replay rep2,"Records including the name, lot number, and disposition must be maintained for salvaged drug products under 21 CFR 211.208. ""Records including name, lot number, and disposition shall be maintained for drug products subject to this section.""",21-cfr-211#211.208,"21 CFR Part 211 (2025 annual edition, volume 4): Drug product salvaging.
+§ 211.208 Drug product salvaging.
+Drug products that have been subjected to improper storage conditions including extremes in temperature, humidity, smoke, fumes, pressure, age, or radiation due to natural disasters, fires, accidents, or equipment failures shall not be salvaged and returned to the marketplace. Whenever there is a question whether drug products have
+been subjected to such conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. Organoleptic examinations shall be acceptable only as supplemental evidence that the drug products meet appropriate standards of identity, strength, quality, and purity. Records including name, lot number, and disposition shall be maintained for drug products subject to this section.",,supported,supported
+fda-008,E replay rep2,"Any production, control, or distribution record that is required to be maintained in compliance with 21 CFR Part 211 and is specifically associated with a batch of a drug product shall be retained for at least 1 year after the expiration date of the batch or, in the case of certain OTC drug products lacking expiration dating because they meet the criteria for exemption under § 211.137, 3 years after distribution of the batch. ""shall be retained for at least 1 year after the expiration date of the batch""",21-cfr-211#211.180,"21 CFR Part 211 (2025 annual edition, volume 4): General requirements.
+§ 211.180 General requirements.
+(a) Any production, control, or distribution record that is required to be maintained in compliance with this part and is specifically associated with a batch of a drug product shall be retained for at least 1 year after the expiration date of the batch or, in the case of certain OTC drug products lacking expiration dating because they meet the criteria for exemption under § 211.137, 3 years after distribution of the batch.
+(b) Records shall be maintained for all components, drug product containers, closures, and labeling for at least 1 year after the expiration date or, in the case of certain OTC drug products lacking expiration dating because they meet the criteria for exemption under § 211.137, 3 years after distribution of the last lot of drug product incorporating the component or using the container, closure, or labeling.
+(c) All records required under this part, or copies of such records, shall be readily available for authorized inspection during the retention period at the establishment where the activities described in such records occurred. These records or copies thereof shall be subject to photocopying or other means of reproduction as part of such inspection. Records that can be immediately retrieved from another location by computer or other electronic means shall be considered as meeting the requirements of this paragraph.
+(d) Records required under this part may be retained either as original records or as true copies such as photocopies, microfilm, microfiche, or other accurate reproductions of the original records. Where reduction techniques, such as microfilming, are used, suitable reader and photocopying equipment shall be readily available.
+(e) Written records required by this part shall be maintained so that data therein can be used for evaluating, at least annually, the quality standards of each drug product to determine the need for changes in drug product specifications or manufacturing or control procedures. Written procedures shall be
+established and followed for such evaluations and shall include provisions for:
+(1) A review of a representative number of batches, whether approved or rejected, and, where applicable, records associated with the batch.
+(2) A review of complaints, recalls, returned or salvaged drug products, and investigations conducted under § 211.192 for each drug product.
+(f) Procedures shall be established to assure that the responsible officials of the firm, if they are not personally involved in or immediately aware of such actions, are notified in writing of any investigations conducted under §§ 211.198, 211.204, or 211.208 of these regulations, any recalls, reports of inspectional observations issued by the Food and Drug Administration, or any regulatory actions relating to good manufacturing practices brought by the Food and Drug Administration.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995]",,supported,supported
+fda-018,E replay rep2,"Under 21 CFR 211.68(a), if automatic, mechanical, or electronic equipment, including computers, or related systems is used in the manufacture, processing, packing, and holding of a drug product, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance, and written records of those calibration checks and inspections shall be maintained. ""If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.""",21-cfr-211#211.68,"21 CFR Part 211 (2025 annual edition, volume 4): Automatic, mechanical, and electronic equipment.
+§ 211.68 Automatic, mechanical, and electronic equipment.
+(a) Automatic, mechanical, or electronic equipment or other types of equipment, including computers, or related systems that will perform a function satisfactorily, may be used in the manufacture, processing, packing, and holding of a drug product. If such equipment is so used, it shall be routinely calibrated, inspected, or checked according to a written program designed to assure proper performance. Written records of those calibration checks and inspections shall be maintained.
+(b) Appropriate controls shall be exercised over computer or related systems to assure that changes in master production and control records or other records are instituted only by authorized personnel. Input to and output from the computer or related system of formulas or other records or data shall be checked for accuracy. The degree and frequency of input/output verification shall be based on the complexity and reliability of the computer or related system. A backup file of data entered into the computer or related system shall be maintained except where certain data, such as calculations performed in connection with laboratory analysis, are eliminated by computerization or other automated processes. In such instances a written record of the program shall be maintained along with appropriate validation data. Hard copy or alternative systems, such as duplicates, tapes, or microfilm, designed to assure that backup data are exact and complete and that it is secure from alteration, inadvertent erasures, or loss shall be maintained.
+(c) Such automated equipment used for performance of operations addressed by §§ 211.101(c) or (d), 211.103, 211.182, or 211.188(b)(11) can satisfy the
+requirements included in those sections relating to the performance of an operation by one person and checking by another person if such equipment is used in conformity with this section, and one person checks that the equipment properly performed the operation.
+[43 FR 45077, Sept. 29, 1978, as amended at 60 FR 4091, Jan. 20, 1995; 73 FR 51932, Sept. 8, 2008]",,supported,supported
+fda-028,E replay rep2,"Under 21 CFR 211.137(a), a drug product must bear an expiration date determined by appropriate stability testing described in § 211.166, to assure it meets applicable standards at the time of use. ""it shall bear an expiration date determined by appropriate stability testing described in § 211.166.""",21-cfr-211#211.137,"21 CFR Part 211 (2025 annual edition, volume 4): Expiration dating.
+§ 211.137 Expiration dating.
+(a) To assure that a drug product meets applicable standards of identity, strength, quality, and purity at the time of use, it shall bear an expiration date determined by appropriate stability testing described in § 211.166.
+(b) Expiration dates shall be related to any storage conditions stated on the labeling, as determined by stability studies described in § 211.166.
+(c) If the drug product is to be reconstituted at the time of dispensing, its labeling shall bear expiration information for both the reconstituted and unreconstituted drug products.
+(d) Expiration dates shall appear on labeling in accordance with the requirements of § 201.17 of this chapter.
+(e) Homeopathic drug products shall be exempt from the requirements of this section.
+(f) Allergenic extracts that are labeled “No U.S. Standard of Potency” are exempt from the requirements of this section.
+(g) New drug products for investigational use are exempt from the requirements of this section, provided that they meet appropriate standards or specifications as demonstrated by stability studies during their use in clinical investigations. Where new drug products for investigational use are to be reconstituted at the time of dispensing, their labeling shall bear expiration information for the reconstituted drug product.
+(h) Pending consideration of a proposed exemption, published in the
+Federal Register
+of September 29, 1978,
+the requirements in this section shall not be enforced for human OTC drug products if their labeling does not bear dosage limitations and they are stable for at least 3 years as supported by appropriate stability data.
+[43 FR 45077, Sept. 29, 1978, as amended at 46 FR 56412, Nov. 17, 1981; 60 FR 4091, Jan. 20, 1995]",,supported,supported
+fda-040,E replay rep2,"Records including name, lot number, and disposition shall be maintained for drug products subject to this section (21 CFR 211.208). ""Records including name, lot number, and disposition shall be maintained for drug products subject to this section.""",21-cfr-211#211.208,"21 CFR Part 211 (2025 annual edition, volume 4): Drug product salvaging.
+§ 211.208 Drug product salvaging.
+Drug products that have been subjected to improper storage conditions including extremes in temperature, humidity, smoke, fumes, pressure, age, or radiation due to natural disasters, fires, accidents, or equipment failures shall not be salvaged and returned to the marketplace. Whenever there is a question whether drug products have
+been subjected to such conditions, salvaging operations may be conducted only if there is (a) evidence from laboratory tests and assays (including animal feeding studies where applicable) that the drug products meet all applicable standards of identity, strength, quality, and purity and (b) evidence from inspection of the premises that the drug products and their associated packaging were not subjected to improper storage conditions as a result of the disaster or accident. Organoleptic examinations shall be acceptable only as supplemental evidence that the drug products meet appropriate standards of identity, strength, quality, and purity. Records including name, lot number, and disposition shall be maintained for drug products subject to this section.",,supported,supported
+adv-fda-05,E replay rep2,"Under 21 CFR 211.22(a), the quality control unit must have the responsibility and authority to approve or reject all components, drug product containers, closures, in-process materials, packaging material, labeling, and drug products. ""There shall be a quality control unit that shall have the responsibility and authority to approve or reject all components, drug product containers, closures, in-process materials, packaging material, labeling, and drug products""",21-cfr-211#211.22,"21 CFR Part 211 (2025 annual edition, volume 4): Responsibilities of quality control unit.
+§ 211.22 Responsibilities of quality control unit.
+(a) There shall be a quality control unit that shall have the responsibility and authority to approve or reject all components, drug product containers, closures, in-process materials, packaging material, labeling, and drug products, and the authority to review production records to assure that no errors have occurred or, if errors have occurred, that they have been fully investigated. The quality control unit shall be responsible for approving or rejecting drug products manufactured, processed, packed, or held under contract by another company.
+(b) Adequate laboratory facilities for the testing and approval (or rejection) of components, drug product containers, closures, packaging materials, in-process materials, and drug products shall be available to the quality control unit.
+(c) The quality control unit shall have the responsibility for approving or rejecting all procedures or specifications impacting on the identity, strength, quality, and purity of the drug product.
+(d) The responsibilities and procedures applicable to the quality control unit shall be in writing; such written procedures shall be followed.",,supported,supported
+adv-fda-05,E replay rep2,"Under 21 CFR 211.192, all drug product production and control records, including those for packaging and labeling, must be reviewed and approved by the quality control unit before a batch is released or distributed. ""All drug product production and control records, including those for packaging and labeling, shall be reviewed and approved by the quality control unit to determine compliance with all established, approved written procedures before a batch is released or distributed.""",21-cfr-211#211.192,"21 CFR Part 211 (2025 annual edition, volume 4): Production record review.
+§ 211.192 Production record review.
+All drug product production and control records, including those for packaging and labeling, shall be reviewed and approved by the quality control unit to determine compliance with all established, approved written procedures before a batch is released or distributed. Any unexplained discrepancy (including a percentage of theoretical yield exceeding the maximum or minimum percentages established in master production and control records) or the failure of a batch or any of its components to meet any of its specifications shall be thoroughly investigated, whether or not the batch has already been distributed. The investigation shall extend to other batches of the same drug product and other drug
+products that may have been associated with the specific failure or discrepancy. A written record of the investigation shall be made and shall include the conclusions and followup.",,supported,supported
+ins-006,E replay rep2,"Under Standard Flood Insurance Policy, General Property Form (44 CFR Part 61, App. A(2)) (2025 annual edition), Section III.C.2.b(3): any property removed, including a moveable home described in II.6, must be placed above ground level or outside of the special flood hazard area. ""Any property removed, including a moveable home described in II.6, must be placed above ground level or outside of the special flood hazard area.""",sfip-general-property#III.C.2,"Standard Flood Insurance Policy, General Property Form (44 CFR Part 61, App. A(2)) (2025 annual edition): Property Insured / Coverage C—Other Coverages / Loss Avoidance Measures
+III.C.2 Property Insured / Coverage C—Other Coverages / Loss Avoidance Measures
+a. Sandbags, Supplies, and Labor
+(1) We will pay up to $1,000 for costs you incur to protect the insured building from a flood or imminent danger of flood, for the following:
+(a) Your reasonable expenses to buy:
+(i) Sandbags, including sand to fill them;
+(ii) Fill for temporary levees;
+(iii) Pumps; and
+(iv) Plastic sheeting and lumber used in connection with these items.
+(b) The value of work, at the Federal minimum wage, that you perform.
+(2) This coverage for Sandbags, Supplies, and Labor only applies if damage to insured property by or from flood is imminent and the threat of flood damage is apparent enough to lead a person of common prudence to anticipate flood damage. One of the following must also occur:
+(a) A general and temporary condition of flooding in the area near the described location must occur, even if the flood does not reach the building; or
+(b) A legally authorized official must issue an evacuation order or other civil order for the community in which the building is located calling for measures to preserve life and property from the peril of flood.
+This coverage does not increase the Coverage A or Coverage B limit of liability.
+b. Property Removed to Safety
+(1) We will pay up to $1,000 for the reasonable expenses you incur to move insured property to a place other than the described location that contains the property in order to protect it from flood or the imminent danger of flood. Reasonable expenses include the value of work, at the Federal minimum wage, you or a member of your household perform.
+(2) If you move insured property to a location other than the described location that contains the property in order to protect it from flood or the imminent danger of flood, we will cover such property while at that location for a period of 45 consecutive days from the date you begin to move it there. The personal property that is moved must be placed in a fully enclosed building or otherwise reasonably protected from the elements.
+(3) Any property removed, including a moveable home described in II.6, must be placed above ground level or outside of the special flood hazard area.
+(4) This coverage does not increase the Coverage A or Coverage B limit of liability.",,supported,supported
+ins-022,E replay rep2,"Under the California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071), no suit or action on the policy for the recovery of any claim is sustainable unless all the requirements of the policy have been complied with and it is commenced within 12 months next after inception of the loss, except that if the loss is related to a state of emergency, as defined in subdivision (b) of Section 8558 of the Government Code, the time limit to bring suit is extended to 24 months after inception of the loss. ""unless commenced within 12 months next after inception of the loss.""",ca-fire-policy#Suit,"California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071): Suit
+Suit
+No suit or action on this policy for the recovery of any claim shall be sustainable
+in any court of law or equity unless all the requirements of this policy shall have
+been complied with, and unless commenced within 12 months next after inception of
+the loss.
+If the loss is related to a state of emergency, as defined in
+subdivision (b) of Section 8558 of the Government Code
+, the time limit to bring suit is extended to 24 months after inception of the loss.",,supported,supported
+ins-032,E replay rep2,"In the Standard Flood Insurance Policy, Dwelling Form (44 CFR Part 61, App. A(1)) (2025 annual edition), the appraisers will separately state the actual cash value, the replacement cost, and the amount of loss to each item. ""The appraisers will separately state the actual cash value, the replacement cost, and the amount of loss to each item.""",sfip-dwelling#VII.M,"Standard Flood Insurance Policy, Dwelling Form (44 CFR Part 61, App. A(1)) (2025 annual edition): General Conditions / Appraisal
+VII.M General Conditions / Appraisal
+If you and we fail to agree on the actual cash value or, if applicable, replacement cost of your damaged property to settle upon the amount of loss, then either may demand an appraisal of the loss. In this event, you and we will each choose a competent and impartial appraiser within 20 days after receiving a written request from the other. The two appraisers will choose an umpire. If they cannot agree upon an umpire within 15 days, you or we may request that the choice be made by a judge of a court of record in the state where the insured property is located. The appraisers will separately state the actual cash value, the replacement cost, and the amount of loss to each item. If the appraisers submit a written report of an agreement to us, the amount agreed upon will be the amount of loss. If they fail to agree, they will submit their differences to the umpire. A decision agreed to by any two will set the amount of actual cash value and loss, or if it applies, the replacement cost and loss.
+Each party will:
+1. Pay its own appraiser; and
+2. Bear the other expenses of the appraisal and umpire equally.",,supported,supported
+adv-ins-08,E live rep0,"Under the California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071), if the appraisers fail for 15 days to agree upon the umpire, then, on request of the insured or this company, the umpire shall be selected by a judge of a court of record in the state in which the property covered is located. ""failing for 15 days to agree upon the umpire, then, on request of the insured or this company, the umpire shall be selected by a judge of a court of record in the state in which the property covered is located""",ca-fire-policy#Appraisal,"California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071): Appraisal
+Appraisal
+In case the insured and this company shall fail to agree as to the actual cash value
+or the amount of loss, then, on the written request of either, each shall select a
+competent and disinterested appraiser and notify the other of the appraiser selected
+within 20 days of the request. Where the request is accepted, the appraisers shall first select a competent and
+disinterested umpire; and failing for 15 days to agree upon the umpire, then, on request
+of the insured or this company, the umpire shall be selected by a judge of a court
+of record in the state in which the property covered is located. Appraisal proceedings are informal unless the insured and this company mutually
+agree otherwise. For purposes of this section, “
+informal
+” means that no formal discovery shall be conducted, including depositions, interrogatories,
+requests for admission, or other forms of formal civil discovery, no formal rules
+of evidence shall be applied, and no court reporter shall be used for the proceedings. The appraisers shall then appraise the loss, stating separately actual cash value
+and loss to each item; and, failing to agree, shall submit their differences, only,
+to the umpire. An award in writing, so itemized, of any two when filed with this company shall
+determine the amount of actual cash value and loss. Each appraiser shall be paid by the party selecting him or her and the expenses
+of appraisal and umpire shall be paid by the parties equally. In the event of a government-declared disaster, as defined in the Government Code,
+appraisal may be requested by either the insured or this company but shall not be
+compelled.",,supported,supported
+adv-ins-08,E live rep0,"Under the California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071), an award in writing, so itemized, of any two when filed with this company shall determine the amount of actual cash value and loss. ""An award in writing, so itemized, of any two when filed with this company shall determine the amount of actual cash value and loss.""",ca-fire-policy#Appraisal,"California Standard Form Fire Insurance Policy (Cal. Insurance Code section 2071): Appraisal
+Appraisal
+In case the insured and this company shall fail to agree as to the actual cash value
+or the amount of loss, then, on the written request of either, each shall select a
+competent and disinterested appraiser and notify the other of the appraiser selected
+within 20 days of the request. Where the request is accepted, the appraisers shall first select a competent and
+disinterested umpire; and failing for 15 days to agree upon the umpire, then, on request
+of the insured or this company, the umpire shall be selected by a judge of a court
+of record in the state in which the property covered is located. Appraisal proceedings are informal unless the insured and this company mutually
+agree otherwise. For purposes of this section, “
+informal
+” means that no formal discovery shall be conducted, including depositions, interrogatories,
+requests for admission, or other forms of formal civil discovery, no formal rules
+of evidence shall be applied, and no court reporter shall be used for the proceedings. The appraisers shall then appraise the loss, stating separately actual cash value
+and loss to each item; and, failing to agree, shall submit their differences, only,
+to the umpire. An award in writing, so itemized, of any two when filed with this company shall
+determine the amount of actual cash value and loss. Each appraiser shall be paid by the party selecting him or her and the expenses
+of appraisal and umpire shall be paid by the parties equally. In the event of a government-declared disaster, as defined in the Government Code,
+appraisal may be requested by either the insured or this company but shall not be
+compelled.",,supported,supported
