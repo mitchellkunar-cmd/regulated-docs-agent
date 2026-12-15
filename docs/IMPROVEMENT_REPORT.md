@@ -311,10 +311,26 @@ Not ready:
 **Path to a pilot:** a fresh test set of about 200 questions, written and reviewed by someone other
 than the author, with at least 40 that should be declined; three runs of the frozen configuration;
 pass bars set before running (for example: under 5% false answers, 90% or more answerable correct,
-zero claims failing a semantically validated checker); a human-labeled sample to calibrate the scorer; retrieval work on FDA
+zero claims failing a semantically validated checker (the LLM verifier, E18, is the candidate)); a human-labeled sample to calibrate the scorer; retrieval work on FDA
 vocabulary misses; and deployment with a reviewer and "not in the documents" always available.
 
-## 12. Files
+## 12. Sufficiency, semantic verification and scorer v2 (review P1–P3, 2026-12-15)
+
+Scope: dev, adversarial and new development data only; the test split was not rerun. Model spend
+for this phase: $0.427 (692 calls) of a separate $0.50 cap; total project spend $1.10.
+
+| Item | Result | Decision |
+|---|---|---|
+| Evidence sufficiency (E17) | 21 development cases 12/21 → 19/21; redacted values 0/6 → 6/6. Dev FDA 30 → 28/34, insurance 20 → 15/21, adversarial 15 → 15/18 | Option only. The model's own "unsupported" under the new prompt declines answerable questions |
+| Claim verifiers (E18) | Unsupported accepted / supported rejected: lexical 109/150, 5/59; NLI 7/150, 28/59; LLM 3/150, 7/59 ($0.00018 per claim) | Adopt the LLM verifier as the gate next, with the lexical number/quote checks as a pre-filter; validate on independent data first |
+| Free-text sentences (E19) | Lexical sentence gate drops 33 of 155 dev sentences; the LLM verifier judges 17 of them supported | Replace the sentence gate's lexical check with the claim verifier |
+| Scorer v2 (E20) | NLI judge: fixes 0 of v1's 8 failures, adds 5 doubtful ones | Not adopted; swap the judge; human labels required (43-row sheet ready) |
+
+Remaining limits: every new data set (sufficiency cases, claim benchmark) was written by the coding
+agent; one run per configuration; the LLM verifier is the same model family as the answerer; no
+human has labeled anything yet.
+
+## 13. Files
 
 New: `src/rdagent/answer/` (`extractive.py`, `grounded.py`, `providers.py`, `references.py`,
 `verify.py`), `src/rdagent/systems/pipeline.py`, `scripts/experiment.py`,

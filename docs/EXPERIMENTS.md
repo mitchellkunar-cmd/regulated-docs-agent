@@ -603,3 +603,85 @@ An independent review (pasted by Mitch) asked for reporting fixes before any new
 - **Validation specified** ([VALIDATION_SPEC.md](VALIDATION_SPEC.md)): ~300 questions, 100+ to
   decline, independently authored, acceptance criteria fixed in advance, 5 repeated runs, paired
   question-level comparison.
+
+## E17 (2026-12-15): evidence sufficiency on Claude Haiku 5.5 (review P1)
+
+Mitch approved up to $0.50 more Haiku spend for P1–P3, taken from the unspent part of the $2 cap and
+enforced by its own spend file (`.cache/spend/phase-p1-p3.json`). The held-out test split was not
+rerun. Full write-up: [SUFFICIENCY.md](SUFFICIENCY.md).
+
+- **Sufficiency development cases** (21, `evals/sufficiency/cases.yaml`, agent-written, no test gold):
+  v1 answerer 12/21 (redacted values 0/6); sufficiency mode 19/21, 18/21, then **19/21** frozen
+  (redacted values 6/6, missing core values 6/6). Runs `20261215T0327*`–`T0330*`, `T0350*`–`T0351*`,
+  `T0401*`–`T0402*`.
+- **Dev, against the frozen E15 runs:**
+  - FDA 30/34 → 28/34 (both runs).
+  - Insurance 20/21 → 15/21 (both runs).
+  - Adversarial 15/18 → 13/18 (run 2) → 15/18 (run 3).
+
+  Runs `20261215T034204Z`, `T034625Z`, `T034836Z`, `T034933Z` (run 2); `T035353Z`, `T035737Z`,
+  `T035942Z`, `T040025Z` (run 3).
+- **Changes between runs, from dev evidence only:**
+  - The ambiguity check moved before the unmet-requirement check (c01).
+  - Prompt: requirements are what the documents must state, not facts only the asker knows or the
+    question's premise; whether-questions are answered by the governing rule.
+  - Sentence check: references to cited sections are ignored.
+- **Remaining loss:** the model labels ins-020, ins-021, ins-029, ins-033 and fda-012 `unsupported`
+  under the sufficiency prompt and answers them under v1's. Policy frozen after run 3; not the
+  default.
+- **Test, observed** (replay of the deterministic part over recorded E15 runs, no model calls,
+  `results/bench/replay_sufficiency_test.json`): FDA 26/35 → 27/35 (fda-067, redacted, now
+  declined; a near-duplicate of dev fda-028), insurance 22/23 unchanged.
+- Spend: $0.344 for E17.
+
+## E18 (2026-12-15): claim verifiers compared (review P2)
+
+[CLAIM_VERIFICATION.md](CLAIM_VERIFICATION.md). 408 constructed claims (110 supported, 298
+unsupported) from dev gold passages, audited by hand (5 excluded). Evaluation half, unsupported
+accepted / supported rejected:
+
+| Verifier | Unsupported accepted | Supported rejected |
+|---|---|---|
+| lexical | 109/150 | 5/59 |
+| NLI (deberta-v3-small, window 2, threshold 0.99) | 7/150 | 28/59 |
+| hybrid | 6/150 | 28/59 |
+| LLM (Haiku 5.5, low effort) | 3/150 | 7/59 |
+
+The LLM verifier cost $0.073 for 408 claims, p50 1.4 s. NLI p50 was 1.6 s on CPU. Rejected: the
+first NLI premise (whole passages, no document heading), which rejected 52 of 64 verbatim
+sentences.
+
+## E19 (2026-12-15): what the free-text sentence gate drops
+
+`scripts/judge_dropped_sentences.py`. On the frozen E15 dev runs the lexical sentence check drops 33
+of 155 answer sentences (32 without the cited-section rule). The LLM verifier judges 17 of the 33
+supported and 16 not supported: the gate is about half right. Cost $0.010.
+
+## E20 (2026-12-15): scorer v2 draft (review P3)
+
+`src/rdagent/evals/scoring_v2.py` (version `v2-draft`), `scripts/scorer_calibration.py`. v1 is
+unchanged and remains the reported scorer, and no historical score was rewritten. v2 was applied
+read-only to the frozen E15 dev and adversarial runs (73 answers), with the NLI verifier as judge
+(the gate is lexical, so judge ≠ gate).
+
+- **First attempt, rejected:** the contradiction check used the maximum over all gold-passage
+  windows and flagged 43 of 73 answers, nearly all correct ones. It now uses the best-supporting
+  window.
+- **Result (NLI judge, window 2, threshold 0.99, 73 answers):**
+  - both correct: 60;
+  - v1 correct, v2 wrong: 5 (fda-008, ins-017, adv-fda-06, adv-ins-01, adv-ins-10, all flagged
+    "contradicted" though every fact is verbatim; likely judge errors);
+  - both wrong: 8;
+  - v1 wrong, v2 correct: 0.
+
+  Semantic fact coverage recovered no missing fact, not even adv-ins-07's paraphrase. At threshold
+  0.99 the NLI judge is too strict (E18). See [SCORER_V2.md](SCORER_V2.md).
+- **Calibration sheet:** `evals/scorer_calibration/sheet.csv` (43 rows): all 5 disagreements, all 8
+  answers both fail (where v1's false rejections are), and 30 both-pass answers (fixed seed), with
+  empty `human_correct` columns.
+- **Agreement:** `--agreement` reports agreement with humans and Cohen's kappa once a person fills
+  the sheet. No agreement number exists yet, so v2 is not adopted. Adoption criteria were fixed in
+  advance in SCORER_V2.md.
+
+**Phase spend (E17–E19):** $0.427 (692 calls) of the separate $0.50 cap; 0 refused, 0 errors.
+Together with E15's $0.677, total model spend is $1.10 of the original $2 approval.
