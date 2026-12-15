@@ -33,13 +33,22 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def freeze(name: str) -> int:
+def ledger_runs(path: Path) -> list[tuple[str, str]]:
+    """(label, run id) for every run in a comparison ledger (scripts/pipeline_compare.py) or in a
+    report with a "runs" list of run ids (scripts/oracle_evidence.py)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict):
+        return [(path.stem, r) for r in data["runs"]]
+    return [(f"{e['config']} {e['mode']} rep{e['repeat']}", e["run"]) for e in data]
+
+
+def freeze(name: str, run_list: list[tuple[str, str]] | None = None, note: str | None = None) -> int:
     dest = ROOT / "results" / "frozen" / name
     if dest.exists():
         sys.exit(f"{dest} exists; a frozen baseline is never overwritten")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT, check=True).stdout.strip()
     runs = []
-    for exp, run_id in RUNS:
+    for exp, run_id in run_list or RUNS:
         src = RUNS_DIR / run_id
         out = dest / run_id
         out.mkdir(parents=True)
@@ -56,9 +65,9 @@ def freeze(name: str) -> int:
                      "prompt_sha256": answerer.get("prompt_sha256"), "model": answerer.get("model"),
                      "eval_set_sha256": run["eval_set"]["sha256"], "files": files})
     manifest = {"name": name, "frozen_at_commit": commit, "scorer": SCORER_VERSION,
-                "note": "Baseline frozen before the P1-P3 work (evidence sufficiency, semantic verification, "
-                        "scorer v2). The test split is a historical regression benchmark, not independent "
-                        "validation (docs/LEAKAGE.md).", "runs": runs}
+                "note": note or ("Baseline frozen before the P1-P3 work (evidence sufficiency, semantic "
+                                 "verification, scorer v2). The test split is a historical regression benchmark, "
+                                 "not independent validation (docs/LEAKAGE.md)."), "runs": runs}
     (dest / "MANIFEST.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     print(f"froze {len(runs)} runs to {dest}")
     return 0
@@ -81,8 +90,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--runs-from", type=Path, nargs="*", help="freeze the runs named in these ledgers instead")
+    ap.add_argument("--note")
     args = ap.parse_args()
-    return check(args.name) if args.check else freeze(args.name)
+    if args.check:
+        return check(args.name)
+    runs = [r for p in args.runs_from for r in ledger_runs(p)] if args.runs_from else None
+    return freeze(args.name, runs, args.note)
 
 
 if __name__ == "__main__":
