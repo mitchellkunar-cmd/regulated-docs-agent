@@ -1,0 +1,8 @@
+# Embedding stack that the frozen candidates (evals/candidates/A.json and E.json) were built with.
+# Their retriever hash records these library versions, because a different embedding runtime can change
+# the vectors. `python scripts/freeze_candidates.py --check --full` therefore needs exactly these versions:
+#   pip install -e ".[dev,semantic]" -c constraints/frozen-candidates.txt
+# A plain `pip install -e ".[dev,semantic]"` may resolve newer versions; everything else still works.
+fastembed==0.9.1
+onnxruntime==1.32.0
+numpy==2.5.5

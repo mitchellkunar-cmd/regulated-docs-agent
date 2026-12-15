@@ -21,7 +21,7 @@ Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, 
 | Screenshots | demo content only; the prototype disclaimer is visible on every page | none |
 | Repository configuration | `.env` and caches ignored; `.env.example` has placeholders only; the database port is bound to 127.0.0.1; the workflow has read-only permissions and no secrets | none |
 | Demo | loopback by default; live mode refused off loopback; read-only off loopback; described as a local tool, never as a network service | none |
-| Install and CI | CI runs on every branch, with a clean PyPI install, a wheel build and security jobs. The first run (rc.2, private staging) failed because a plain `pytest` could not import shared test fixtures; fixed in rc.3 | none |
+| Install and CI | CI runs on every branch, with a clean PyPI install, a wheel build and security jobs. The first runs in private staging found two CI problems, both fixed in rc.3: a plain `pytest` could not import shared test fixtures, and a fresh install resolved a newer fastembed than the frozen candidates record | none |
 
 **Recommendation:** ready to publish as a research prototype once rc.3 passes CI in the private staging repository and the owner approves. The one open item, official statute provenance, does not block publication; it is described below.
 
@@ -122,7 +122,7 @@ Every package installed in the development environment (70) was checked against 
 | pip | 25.0.1 | six advisories (CVE-2025-8869, CVE-2026-1703, -3219, -6357, -8643, -13346), fixed by 26.2 | the local installer, not a project dependency; CI upgrades pip before installing |
 | others (68) | | none | |
 
-CI's `security` job also runs pip-audit over the resolved environment of all extras (`.[dev,semantic,pg]`). Its first run (rc.2, private staging) audited 86 packages and found 0 known vulnerabilities; pytest resolved to 9.2.0 and pip to 26.3.1. The project itself is skipped as an editable install. The report is read on every release, rather than trusted from the job's green status.
+CI's `security` job also runs pip-audit over the resolved environment of all extras (`.[dev,semantic,pg]`). Its first run (rc.2, private staging) audited 86 packages and found 0 known vulnerabilities; pytest resolved to 9.2.0 and pip to 26.3.1. The project itself is skipped as an editable install. Since rc.3 the job also audits the pinned embedding stack of the frozen candidates (`constraints/frozen-candidates.txt`), which CI's test job installs; fastembed 0.9.1 had no advisories in the local OSV check. The reports are read on every release, rather than trusted from the job's green status.
 
 ## Size, artifacts and eval records
 
@@ -152,6 +152,8 @@ CI's `security` job also runs pip-audit over the resolved environment of all ext
 - `security`: Gitleaks over all refs (redacted) and pip-audit over all extras, both written to the job summary and kept as artifacts for review.
 
 **First run.** In the private staging repository, rc.2's `install` and `security` jobs passed, and the `test` job failed at `pytest`: six test modules import shared fixtures as `tests.<module>`, which only `python -m pytest` made importable. The same failure reproduced locally with a plain `pytest`, the command the README documents. rc.3 adds the repository root to pytest's `pythonpath`; no test, gate or threshold changed.
+
+**Second run.** With that fixed, every step passed except the full candidate check: rebuilding the retriever on a fresh install resolved fastembed 0.10.0, while A and E were frozen with 0.9.1, and the retriever hash records the embedding library versions. The check was kept unchanged. `constraints/frozen-candidates.txt` pins the frozen stack (fastembed 0.9.1, onnxruntime 1.32.0, numpy 2.5.5), and CI's test job installs with it.
 
 No secret is configured, so no paid call can happen. A clone is the supported installation, because the package reads the corpus, eval sets and frozen results from the repository; the wheel check confirms packaging only.
 

@@ -27,7 +27,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: pip install -e ".[dev,semantic]"
+      # The frozen candidates record their embedding stack; install exactly that stack (constraints file).
+      - run: pip install -e ".[dev,semantic]" -c constraints/frozen-candidates.txt
       - run: ruff check .
       - run: pytest -q
       - name: Verify the eval sets against the corpus
@@ -59,8 +60,8 @@ jobs:
           path: |
             ~/.cache/rdagent/models
             .cache/embeddings
-          key: rdagent-models-v2-${{ hashFiles('src/rdagent/systems/semantic.py', 'corpus/passages/*.jsonl') }}
-          restore-keys: rdagent-models-v2-
+          key: rdagent-models-v3-${{ hashFiles('src/rdagent/systems/semantic.py', 'corpus/passages/*.jsonl', 'constraints/frozen-candidates.txt') }}
+          restore-keys: rdagent-models-v3-
       - name: Run the keyword systems and the regression gate (full set)
         run: |
           for system in bm25-baseline structured; do
@@ -141,19 +142,23 @@ jobs:
           for (rule, path), n in sorted(collections.Counter((r["RuleID"], r["File"]) for r in rows).items()):
               print(f"- `{rule}` in `{path}`: {n}")
           EOF
-      - name: pip-audit, all extras
+      # Two audits: all extras as a plain install resolves them today, and the pinned embedding stack
+      # of the frozen candidates (constraints/frozen-candidates.txt), which CI's test job installs.
+      - name: pip-audit, all extras (latest resolution and frozen candidate stack)
         continue-on-error: true
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev,semantic,pg]" pip-audit
           pip-audit --skip-editable --format json --output "$RUNNER_TEMP/pip-audit.json" || true
-          python - "$RUNNER_TEMP/pip-audit.json" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          pip-audit -r constraints/frozen-candidates.txt --format json --output "$RUNNER_TEMP/pip-audit-frozen.json" || true
+          python - "$RUNNER_TEMP/pip-audit.json" "$RUNNER_TEMP/pip-audit-frozen.json" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           import json, sys
-          deps = json.load(open(sys.argv[1]))["dependencies"]
-          vulns = [(d["name"], d["version"], v) for d in deps for v in d.get("vulns", [])]
-          print(f"### pip-audit: {len(deps)} packages, {len(vulns)} known vulnerabilit(ies)\n")
-          for name, version, v in vulns:
-              print(f"- {name} {version}: {v['id']} (fixed in {', '.join(v.get('fix_versions', [])) or 'no fix'})")
+          for label, path in zip(("all extras, latest", "frozen candidate stack"), sys.argv[1:]):
+              deps = json.load(open(path))["dependencies"]
+              vulns = [(d["name"], d["version"], v) for d in deps for v in d.get("vulns", [])]
+              print(f"### pip-audit ({label}): {len(deps)} packages, {len(vulns)} known vulnerabilit(ies)\n")
+              for name, version, v in vulns:
+                  print(f"- {name} {version}: {v['id']} (fixed in {', '.join(v.get('fix_versions', [])) or 'no fix'})")
           EOF
       - name: Keep the reports
         if: always()
@@ -163,4 +168,5 @@ jobs:
           path: |
             ${{ runner.temp }}/gitleaks.json
             ${{ runner.temp }}/pip-audit.json
+            ${{ runner.temp }}/pip-audit-frozen.json
           if-no-files-found: ignore

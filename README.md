@@ -59,7 +59,7 @@ More: [docs/RETRIEVAL.md](docs/RETRIEVAL.md), [docs/VERIFICATION_PIPELINE.md](do
 
 ## Default and experimental configurations
 
-Both are frozen in [evals/candidates/](evals/candidates/) with the hashes of their prompts, options, retriever and scorer. `python scripts/freeze_candidates.py --check --full` rebuilds them from code and fails on any difference; CI runs it.
+Both are frozen in [evals/candidates/](evals/candidates/) with the hashes of their prompts, options, retriever and scorer. `python scripts/freeze_candidates.py --check --full` rebuilds them from code and fails on any difference; CI runs it. The retriever hash includes the embedding library versions, so install with `-c constraints/frozen-candidates.txt` to reproduce it.
 
 | | A (default) | E (experimental) |
 |---|---|---|
