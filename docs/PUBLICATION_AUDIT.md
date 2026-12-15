@@ -1,29 +1,29 @@
-# Publication readiness audit (v0.4.0, release candidate 2)
+# Publication readiness audit (v0.4.0, release candidate 3)
 
 Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, and every patch on every branch and tag in the local repository, including `origin/main` and tags v0.1.0 to v0.3.0, which are already public.
 
-**Repository status.** `github.com/mitchellkunar-cmd/regulated-docs-agent` already exists and is **public**. `main` (v0.3.0) and tags v0.1.0 to v0.3.0 were pushed on 2026-12-11 and 2026-12-12, and CI passed on them. The v0.4 work (branch `retrieval-architecture`) has not been pushed. Pushing it to this repository publishes it immediately.
+**Repository status.** `github.com/mitchellkunar-cmd/regulated-docs-agent` already exists and is **public**. `main` (v0.3.0) and tags v0.1.0 to v0.3.0 were pushed on 2026-12-11 and 2026-12-12, and CI passed on them. The v0.4 work (branch `retrieval-architecture`) has not been pushed to it. It is verified first in a separate private repository (`regulated-docs-agent-staging`), and pushed to the public repository only after the owner approves the staging results.
 
 ## Summary
 
 | Area | Result | Open action |
 |---|---|---|
-| Secrets, files and full history | 0 (project scanner); GitHub secret scanning and push protection enabled on the repository, 0 alerts | Gitleaks runs in CI on every ref; review its first report |
+| Secrets, files and full history | 0 (project scanner); GitHub secret scanning and push protection enabled on the repository, 0 alerts; Gitleaks over all refs: 25 findings, all reviewed false positives (cache keys, see below) | none |
 | Personal data | 0 non-public; 121 public-record findings, quoted from FDA warning letters | none |
 | Client and employer information | no client, employer or engagement named in any file or commit. The old README statement that the project began from a client requirement (public on `main` since commit 33e3582) names no one; it is replaced on this branch | none, unless the owner wants it removed from history (needs a rewrite and force-push; not recommended) |
 | Commit identity | one author, GitHub no-reply address | none |
 | Third-party documents | CFR and FDA letters: U.S. government works. NY §3404 and CA §2071: statute text only, no FindLaw-authored material committed | official re-sourcing awaits copies saved from the state sites (see below) |
 | Dependency licenses | permissive, except psycopg (LGPL-3.0, optional extra, used unmodified, not redistributed) | none |
 | Model licenses | every supported model is MIT or Apache-2.0. The rejected reranker's ONNX mirror states no license, so it is removed from every supported path and from CI | none |
-| Vulnerabilities | 70 installed packages checked against OSV. pytest 8.4.2 is affected by CVE-2025-71176, so the constraint is raised to ≥ 9.0.3. Local pip 25.0.1 is a tool, not a dependency, and CI upgrades it | review CI's pip-audit report |
+| Vulnerabilities | pip-audit in CI over all extras: 86 packages, 0 known vulnerabilities (pytest resolved to 9.2.0). Locally, pytest 8.4.2 is affected by CVE-2025-71176, so the constraint is raised to ≥ 9.0.3; local pip 25.0.1 is a tool, not a dependency | none |
 | Repository size | about 590 tracked files, about 22 MB uncompressed; no binaries, models, databases or caches | none |
 | Frozen model outputs | public document text, questions, answers, scores; no credentials or personal data | none |
 | Screenshots | demo content only; the prototype disclaimer is visible on every page | none |
 | Repository configuration | `.env` and caches ignored; `.env.example` has placeholders only; the database port is bound to 127.0.0.1; the workflow has read-only permissions and no secrets | none |
 | Demo | loopback by default; live mode refused off loopback; read-only off loopback; described as a local tool, never as a network service | none |
-| Install and CI | base and full installs pass locally; CI now runs on every branch, with a clean PyPI install, a wheel build and security jobs | first CI run on GitHub |
+| Install and CI | CI runs on every branch, with a clean PyPI install, a wheel build and security jobs. The first run (rc.2, private staging) failed because a plain `pytest` could not import shared test fixtures; fixed in rc.3 | none |
 
-**Recommendation:** ready to publish as a research prototype once the owner chooses where to push (see "Repository status") and approves it. The open items don't block publication: official statute provenance, the first Gitleaks and pip-audit reports, and the first CI run. Each is described below.
+**Recommendation:** ready to publish as a research prototype once rc.3 passes CI in the private staging repository and the owner approves. The one open item, official statute provenance, does not block publication; it is described below.
 
 ## Secrets and personal data
 
@@ -42,8 +42,8 @@ Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, 
 **Established tools.**
 
 - GitHub secret scanning and push protection are enabled on the repository, with 0 alerts.
-- Gitleaks (v8.18.4, every commit on every ref, values redacted) runs in CI's `security` job.
-- Gitleaks is not installed locally; installing it needs a download, which was not approved for this phase.
+- Gitleaks (v8.18.4, every commit on every ref, values redacted) runs in CI's `security` job. It is not installed locally.
+- Its first run (rc.2, private staging) reported 25 `generic-api-key` findings, all in `results/bench/query_rewrites.jsonl` (commits a80d260 and 301bdf5). Each is that file's `key` field: a 20-character hex cache key computed as SHA-256 of model, prompt hash and question (`QueryRewriter.key` in `src/rdagent/systems/query_expansion.py`). They are not credentials. The 25 exact findings are listed in `.gitleaksignore`, with the reason; any other finding is still reported. The job stays informational, so its report is read on every release rather than trusted from a green status.
 
 **Credentials.** The API key is read at call time from the environment or from a file outside the repository, and is never logged. In the previous phase the key field was excluded from the configuration object's `repr()`; tests check that, and that no frozen record contains a key.
 
@@ -122,7 +122,7 @@ Every package installed in the development environment (70) was checked against 
 | pip | 25.0.1 | six advisories (CVE-2025-8869, CVE-2026-1703, -3219, -6357, -8643, -13346), fixed by 26.2 | the local installer, not a project dependency; CI upgrades pip before installing |
 | others (68) | | none | |
 
-CI's `security` job also runs pip-audit over all extras, and writes its report to the job summary. Its first report is reviewed before the release is finalized, rather than relying on the job's green status.
+CI's `security` job also runs pip-audit over the resolved environment of all extras (`.[dev,semantic,pg]`). Its first run (rc.2, private staging) audited 86 packages and found 0 known vulnerabilities; pytest resolved to 9.2.0 and pip to 26.3.1. The project itself is skipped as an editable install. The report is read on every release, rather than trusted from the job's green status.
 
 ## Size, artifacts and eval records
 
@@ -138,8 +138,8 @@ CI's `security` job also runs pip-audit over all extras, and writes its report t
 
 | Check | Result |
 |---|---|
-| full install (`.[dev,semantic]`): `ruff`, `pytest` | clean; 282 passed |
-| base install only (semantic packages blocked) | 276 passed, 6 skipped (model-dependent tests skip) |
+| full install (`.[dev,semantic]`): `ruff`, `pytest` and `python -m pytest` | clean; 285 passed each way |
+| base install only (semantic packages blocked) | 279 passed, 6 skipped (model-dependent tests skip) |
 | `evals verify`, `evals audit` | OK; 314 ledger entries intact |
 | frozen archives | 18 of 18 and 60 of 60 unchanged |
 | frozen candidates (`--check --full`) | 0 problems |
@@ -150,6 +150,8 @@ CI's `security` job also runs pip-audit over all extras, and writes its report t
 - `test`: lint; tests; eval-set and ledger verification; both frozen archives; the candidates (fast and with the retriever rebuilt); the full-history project scan; the app's JavaScript; an app smoke test; keyword and semantic regression gates on the dev split (no `hybrid-rerank`).
 - `install`: a new environment with no pip cache installs the base package from PyPI and runs lint and tests. It then builds the wheel, installs it into a second environment, and checks the version and the app's static files.
 - `security`: Gitleaks over all refs (redacted) and pip-audit over all extras, both written to the job summary and kept as artifacts for review.
+
+**First run.** In the private staging repository, rc.2's `install` and `security` jobs passed, and the `test` job failed at `pytest`: six test modules import shared fixtures as `tests.<module>`, which only `python -m pytest` made importable. The same failure reproduced locally with a plain `pytest`, the command the README documents. rc.3 adds the repository root to pytest's `pythonpath`; no test, gate or threshold changed.
 
 No secret is configured, so no paid call can happen. A clone is the supported installation, because the package reads the corpus, eval sets and frozen results from the repository; the wheel check confirms packaging only.
 

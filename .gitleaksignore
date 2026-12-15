@@ -1,0 +1,30 @@
+# Reviewed Gitleaks false positives (2026-12-15, first staging CI run of v0.4.0-rc.2).
+# All 25 are the "key" field of results/bench/query_rewrites.jsonl: a cache key computed as
+# sha256(model | prompt hash | question)[:20] in src/rdagent/systems/query_expansion.py (QueryRewriter.key).
+# They are not credentials. Each entry is one exact finding (commit:file:rule:line); any other finding,
+# including a new one in the same file, is still reported. See docs/PUBLICATION_AUDIT.md.
+301bdf597f75a166e46458666d2e51c61e549d6c:results/bench/query_rewrites.jsonl:generic-api-key:103
+301bdf597f75a166e46458666d2e51c61e549d6c:results/bench/query_rewrites.jsonl:generic-api-key:110
+301bdf597f75a166e46458666d2e51c61e549d6c:results/bench/query_rewrites.jsonl:generic-api-key:113
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:100
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:101
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:18
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:19
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:28
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:32
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:33
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:39
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:47
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:48
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:51
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:57
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:60
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:67
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:70
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:75
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:77
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:86
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:87
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:88
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:90
+a80d26024dce0c5ebce70325ae35e759c5acd846:results/bench/query_rewrites.jsonl:generic-api-key:96
