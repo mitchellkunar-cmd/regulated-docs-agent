@@ -185,11 +185,9 @@ class CappedProvider:
         rid = self.cap.reserve(worst_case_usd(self.model, prompt_chars, max_tokens), self.model)
         try:
             done = self.inner.complete(system, user, schema, max_tokens)
-        except ModelError as exc:
-            # a refusal or truncation was billed; a timeout or API error may have been: charge in full
-            self.cap.fail(rid, sent=True, model=self.model)
-            raise exc
         except BaseException:
+            # a refusal or truncation was billed; a timeout, API error or interruption may have been:
+            # charge the whole reservation
             self.cap.fail(rid, sent=True, model=self.model)
             raise
         uncached = done.input_tokens - done.cache_write_tokens - done.cache_read_tokens
