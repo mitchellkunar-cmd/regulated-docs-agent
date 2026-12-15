@@ -1,0 +1,153 @@
+{
+  "run_id": "20261215T022930Z-structured+grounded-fda_manufacturing-dev-2c7f8f",
+  "started": "2026-12-15T02:29:30+00:00",
+  "finished": "2026-12-15T02:32:37+00:00",
+  "git": {
+    "commit": "c192722620a1852f37120a08136b2b31d5c67d2d",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "structured+grounded",
+    "config": {
+      "retriever": {
+        "k": 5,
+        "cite": 2,
+        "k1": 1.2,
+        "b": 0.75,
+        "title_weight": 3,
+        "heading_weight": 2,
+        "route_bonus": 0.6,
+        "max_per_doc": 3,
+        "min_overlap": 0.5,
+        "model": "none",
+        "allocate": 1,
+        "neighbors": 0,
+        "prefilter": false,
+        "passages": 391,
+        "aliases": 69,
+        "query_synonyms": {
+          "smell": [
+            "organoleptic"
+          ],
+          "taste": [
+            "organoleptic"
+          ],
+          "visual check": [
+            "organoleptic examination"
+          ],
+          "sensory": [
+            "organoleptic"
+          ],
+          "certificate of analysis": [
+            "report of analysis"
+          ],
+          "coa": [
+            "report of analysis"
+          ],
+          "vendor": [
+            "supplier"
+          ],
+          "rework": [
+            "reprocessing"
+          ],
+          "keep records": [
+            "retained",
+            "maintained"
+          ],
+          "record retention": [
+            "retained"
+          ],
+          "expiry": [
+            "expiration"
+          ],
+          "shelf life": [
+            "expiration dating"
+          ],
+          "flood": [
+            "natural disasters"
+          ],
+          "hurricane": [
+            "natural disasters"
+          ],
+          "storm": [
+            "natural disasters"
+          ],
+          "deviation": [
+            "discrepancy",
+            "investigation"
+          ],
+          "out of spec": [
+            "specifications"
+          ],
+          "sop": [
+            "written procedures"
+          ],
+          "lab": [
+            "laboratory"
+          ],
+          "repeat offender": [
+            "repeat violations"
+          ]
+        }
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 2.0,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": true,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "8116daac363d41a81c84ab8a4d309810642ed24a50bd082eafdd51771639231a"
+  },
+  "eval_set": {
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "cases": 34,
+    "sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49"
+  },
+  "corpus": {
+    "passages_sha256": "0ef2cffbd2bbbcec5abdacde8d81afffcc972550995a9f43c74bc3afe25fd7b1"
+  },
+  "lock_sha256": "b03b91de102a79b5accdbd093ee8348255f44453b3cdb9d4d796320546d8f7e7",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "d3570c1524c840077c282abb2ba8e43e7c6ce74b733b50b08c39b154f3acd96c",
+    "traces.jsonl": "9d5b50053f9bdf182caf50edb0708c3337c9142f0122dbe17fc67764110aabe4",
+    "summary.json": "eaf7cac55dba5c32af1d36b75b8eda27aa6beecb7493310580d16230b2812f5e",
+    "report.md": "716006220fa2220533423fd7df775d621fd60db7e8321ef9c4c47308abe54ce5"
+  }
+}

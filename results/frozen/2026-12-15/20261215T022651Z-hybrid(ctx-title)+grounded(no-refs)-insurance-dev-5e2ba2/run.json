@@ -1,0 +1,207 @@
+{
+  "run_id": "20261215T022651Z-hybrid(ctx-title)+grounded(no-refs)-insurance-dev-5e2ba2",
+  "started": "2026-12-15T02:26:51+00:00",
+  "finished": "2026-12-15T02:29:28+00:00",
+  "git": {
+    "commit": "c192722620a1852f37120a08136b2b31d5c67d2d",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "hybrid(ctx-title)+grounded(no-refs)",
+    "config": {
+      "retriever": {
+        "structured": {
+          "k": 5,
+          "cite": 2,
+          "k1": 1.2,
+          "b": 0.75,
+          "title_weight": 3,
+          "heading_weight": 2,
+          "route_bonus": 0.6,
+          "max_per_doc": 3,
+          "min_overlap": 0.5,
+          "model": "none",
+          "allocate": 1,
+          "neighbors": 0,
+          "prefilter": false,
+          "passages": 216,
+          "aliases": 13,
+          "query_synonyms": {
+            "sue": [
+              "suit",
+              "action"
+            ],
+            "lawsuit": [
+              "suit",
+              "action"
+            ],
+            "court": [
+              "suit",
+              "action"
+            ],
+            "empty": [
+              "vacant",
+              "unoccupied"
+            ],
+            "unused": [
+              "vacant",
+              "unoccupied"
+            ],
+            "idle": [
+              "vacant",
+              "unoccupied"
+            ],
+            "compressor": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "mechanical failure": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "equipment failure": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "refrigeration": [
+              "equipment breakdown",
+              "perishable"
+            ],
+            "spoiled": [
+              "spoilage",
+              "perishable"
+            ],
+            "lost income": [
+              "business income"
+            ],
+            "business interruption": [
+              "business income"
+            ],
+            "claim form": [
+              "proof of loss"
+            ],
+            "lender": [
+              "mortgagee"
+            ],
+            "mortgage": [
+              "mortgagee"
+            ],
+            "disagree": [
+              "appraisal"
+            ],
+            "dispute": [
+              "appraisal"
+            ],
+            "insurer": [
+              "company"
+            ],
+            "maximum": [
+              "limits of coverage"
+            ],
+            "commercial building": [
+              "non residential"
+            ]
+          }
+        },
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "window": 160,
+        "stride": 120,
+        "rrf_k": 60,
+        "depth": 100,
+        "prefilter": "none",
+        "duplicates": {
+          "mode": "cross-doc",
+          "measure": "jaccard of word 5-grams",
+          "threshold": 0.8,
+          "common_phrase_cutoff": 40,
+          "depth": 50,
+          "preferred_documents": [
+            "sfip-general-property"
+          ],
+          "pairs": 101
+        },
+        "embedding": {
+          "key": "bge-small",
+          "model": "BAAI/bge-small-en-v1.5",
+          "dim": 384,
+          "query_prefix": "",
+          "doc_prefix": "",
+          "windows": {
+            "window": 160,
+            "stride": 120,
+            "context": "title"
+          },
+          "aggregate": "max",
+          "windows_n": 532,
+          "vector_bytes": 817152,
+          "embedded_now": 0,
+          "embed_seconds": 0.0
+        },
+        "model": "none",
+        "libraries": {
+          "fastembed": "0.9.1",
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5"
+        }
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 2.0,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": false,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "59c4743a215cfd5a3f8cfb0a6d7dbc9f09c7808de1a42e03713a6df3820c6ee5"
+  },
+  "eval_set": {
+    "domain": "insurance",
+    "split": "dev",
+    "cases": 21,
+    "sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619"
+  },
+  "corpus": {
+    "passages_sha256": "436212bfbfcde768d163c69e68463b0f2d083896a43d1adee59b50794b7947ac"
+  },
+  "lock_sha256": "b553d77f4c669481bcf5d27a7a871ef80d629e88bee4b448041e5157102cb975",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "8f7017a29d186791b278cb8b67fd5ea1288b2e743273a890e34ff7c316a8c3d7",
+    "traces.jsonl": "e1c12d7492f86fccdb42d0fa7dde81c7d56725b4824dc1ba993547702b0655cd",
+    "summary.json": "67a4deccd3de84a120fc93600c1ae8d620cfe2996232a7527a3f1b1de60f20e1",
+    "report.md": "4420511ee91573ad6eb94755fef1d4eb5680cc6fb48d5034bbd311581c8e0a6e"
+  }
+}

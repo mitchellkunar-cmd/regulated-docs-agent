@@ -1,0 +1,165 @@
+{
+  "run_id": "20261215T023237Z-structured+grounded-insurance-dev-b5646a",
+  "started": "2026-12-15T02:32:37+00:00",
+  "finished": "2026-12-15T02:34:44+00:00",
+  "git": {
+    "commit": "c192722620a1852f37120a08136b2b31d5c67d2d",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "structured+grounded",
+    "config": {
+      "retriever": {
+        "k": 5,
+        "cite": 2,
+        "k1": 1.2,
+        "b": 0.75,
+        "title_weight": 3,
+        "heading_weight": 2,
+        "route_bonus": 0.6,
+        "max_per_doc": 3,
+        "min_overlap": 0.5,
+        "model": "none",
+        "allocate": 1,
+        "neighbors": 0,
+        "prefilter": false,
+        "passages": 216,
+        "aliases": 13,
+        "query_synonyms": {
+          "sue": [
+            "suit",
+            "action"
+          ],
+          "lawsuit": [
+            "suit",
+            "action"
+          ],
+          "court": [
+            "suit",
+            "action"
+          ],
+          "empty": [
+            "vacant",
+            "unoccupied"
+          ],
+          "unused": [
+            "vacant",
+            "unoccupied"
+          ],
+          "idle": [
+            "vacant",
+            "unoccupied"
+          ],
+          "compressor": [
+            "equipment breakdown",
+            "accident"
+          ],
+          "mechanical failure": [
+            "equipment breakdown",
+            "accident"
+          ],
+          "equipment failure": [
+            "equipment breakdown",
+            "accident"
+          ],
+          "refrigeration": [
+            "equipment breakdown",
+            "perishable"
+          ],
+          "spoiled": [
+            "spoilage",
+            "perishable"
+          ],
+          "lost income": [
+            "business income"
+          ],
+          "business interruption": [
+            "business income"
+          ],
+          "claim form": [
+            "proof of loss"
+          ],
+          "lender": [
+            "mortgagee"
+          ],
+          "mortgage": [
+            "mortgagee"
+          ],
+          "disagree": [
+            "appraisal"
+          ],
+          "dispute": [
+            "appraisal"
+          ],
+          "insurer": [
+            "company"
+          ],
+          "maximum": [
+            "limits of coverage"
+          ],
+          "commercial building": [
+            "non residential"
+          ]
+        }
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 2.0,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": true,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "b099458ebafd2797fde1954eaf796faa6d1080703eabf1a140a7395ee861252d"
+  },
+  "eval_set": {
+    "domain": "insurance",
+    "split": "dev",
+    "cases": 21,
+    "sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619"
+  },
+  "corpus": {
+    "passages_sha256": "436212bfbfcde768d163c69e68463b0f2d083896a43d1adee59b50794b7947ac"
+  },
+  "lock_sha256": "b553d77f4c669481bcf5d27a7a871ef80d629e88bee4b448041e5157102cb975",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "1e3f3ea0c667a2798ec8fd877bde193235cdd60b94882a0c62cf93487c9b7223",
+    "traces.jsonl": "e1d85b2bc53d2f7bdf313b25cb71abc8c3e252a033c80e33f2bf1a5706d588f1",
+    "summary.json": "8cfe4cc997802707e6236a1c223291e48ee7f8c0ea5d8424adb986c03caf8467",
+    "report.md": "17802e8b2ddbef0e2c637864aca4b0d8b9fca4949a8199f5bb08de00fa848445"
+  }
+}

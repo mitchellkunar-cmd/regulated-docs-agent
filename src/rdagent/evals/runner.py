@@ -29,7 +29,7 @@ from typing import Any
 from rdagent.evals import audit
 from rdagent.evals.dataset import EvalSet, load_lock
 from rdagent.evals.report import breakdown, markdown_table, summarize
-from rdagent.evals.scoring import error_score, score_case
+from rdagent.evals.scoring import SCORER_VERSION, error_score, score_case
 from rdagent.evals.system import AnswerSystem
 from rdagent.evals.trace import PRICES_PER_MTOK, Tracer
 from rdagent.ingest import PASSAGES, load_passages
@@ -132,6 +132,7 @@ def run_eval(
                      "sha256": eval_set.sha256},
         "corpus": {"passages_sha256": audit.file_digest(passages_file)},
         "lock_sha256": _hash_obj(load_lock(eval_set.domain)),
+        "scorer": SCORER_VERSION,
         "prices_per_mtok": PRICES_PER_MTOK,
     }
 

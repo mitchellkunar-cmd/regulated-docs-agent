@@ -20,6 +20,9 @@ from rdagent.evals.schema import EvalCase
 from rdagent.evals.system import Answer
 
 K = 5
+# v1 is the strict scorer every reported number so far uses. It is frozen: a different scoring rule
+# gets a new version (scorer v2 lives in scoring_v2.py) and never rescores historical runs.
+SCORER_VERSION = "v1"
 
 
 @dataclass(frozen=True)
