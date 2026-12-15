@@ -2,6 +2,8 @@
 
 Answers questions about drug-manufacturing regulations and insurance policies by quoting the exact section behind every claim, and declines when the documents don't answer. Every design choice was measured on a labeled eval set, including the ones that were rejected.
 
+This independently developed research prototype explores the challenges of building reliable, auditable AI systems for regulated document environments, including pharmaceutical manufacturing and insurance.
+
 > **Research prototype, not a production system.** All results come from development data, or from a held-out split that has been observed across releases. Independent validation has not started. Do not rely on its answers for regulatory, legal or insurance decisions.
 
 **The problem.** A pharmaceutical manufacturer's quality team needs answers that cite the exact section of 21 CFR Parts 210 and 211 and FDA warning letters. After a loss at the plant, its risk team needs to know what the flood, fire and package policies cover and require. A confident wrong answer is worse than no answer, so the system must cite its evidence or decline.

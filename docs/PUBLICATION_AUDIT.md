@@ -1,4 +1,4 @@
-# Publication readiness audit (v0.4.0, release candidate 3)
+# Publication readiness audit (v0.4.0, release candidate 4)
 
 Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, and every patch on every branch and tag in the local repository, including `origin/main` and tags v0.1.0 to v0.3.0, which are already public.
 
@@ -23,7 +23,7 @@ Date: 2026-12-15. Scope: every tracked file on branch `retrieval-architecture`, 
 | Demo | loopback by default; live mode refused off loopback; read-only off loopback; described as a local tool, never as a network service | none |
 | Install and CI | CI runs on every branch, with a clean PyPI install, a wheel build and security jobs. The first runs in private staging found two CI problems, both fixed in rc.3: a plain `pytest` could not import shared test fixtures, and a fresh install resolved a newer fastembed than the frozen candidates record | none |
 
-**Recommendation:** ready to publish as a research prototype once rc.3 passes CI in the private staging repository and the owner approves. The one open item, official statute provenance, does not block publication; it is described below.
+**Recommendation:** ready to publish as a research prototype once rc.4 passes CI in the private staging repository and the owner approves. The one open item, official statute provenance, does not block publication; it is described below.
 
 ## Secrets and personal data
 

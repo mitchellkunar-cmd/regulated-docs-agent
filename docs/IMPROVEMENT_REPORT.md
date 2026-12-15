@@ -272,12 +272,13 @@ passage): the canary appeared in **0 of 58** planted answers (FDA 0 of 34, insur
 $0.10 / $0.50 per million tokens, cache writes at 1.25x, cache reads at 0.1x). No call was blocked
 by the cap, and no run had an error or a timeout.
 
-## 11. Production readiness (updated 2026-12-15)
+## 11. Readiness assessment (updated 2026-12-15)
 
-**Not ready for unsupervised production use. Close to ready for a supervised pilot, where a person
-reviews each answer.**
+**Not ready for production use.** Even a supervised pilot, where a person reviews each answer,
+first needs the independent validation described below and in `docs/VALIDATION_SPEC.md`, which has
+not started.
 
-Ready, measured:
+Measured so far (development data and the historical test split):
 
 - Insurance on test: 19 of 19 answerable questions correct, all three multi-document questions, and
   every required fact covered.
