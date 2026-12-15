@@ -35,7 +35,18 @@ from rdagent.answer.extractive import DECLINE, cite
 from rdagent.answer.providers import ModelError, ModelProvider, ModelTimeout, provider_from_name
 from rdagent.answer.references import ReferenceResolver
 from rdagent.answer.requirements import plan
+from rdagent.answer.second_pass import SCHEMA as SP_SCHEMA
+from rdagent.answer.second_pass import SYSTEM as SP_SYSTEM
+from rdagent.answer.second_pass import SecondPass
+from rdagent.answer.semantic import LLM_SYSTEM, labeled_evidence
 from rdagent.answer.sufficiency import CLARIFY, CONFLICTING, LIMITED, UNRELIABLE, VerifiedClaim, decide
+from rdagent.answer.verification import (
+    BATCH_SCHEMA,
+    BATCH_SYSTEM,
+    REPAIR_SYSTEM,
+    SemanticBackend,
+    VerificationPipeline,
+)
 from rdagent.answer.verify import evidence_text, verify_claim
 from rdagent.evals.dataset import normalize
 from rdagent.evals.schema import Citation
@@ -154,7 +165,10 @@ class GroundedAnswerer:
                  *, max_passages: int = 8, per_document: int = 2, extra_ratio: float = 0.5,
                  max_passage_chars: int = 6000, max_context_chars: int = 40000, max_tokens: int = 16000,
                  max_model_calls: int = 3, follow_up: bool = True, check_references: bool = True,
-                 sufficiency: bool = False) -> None:
+                 sufficiency: bool = False, verification: str = "lexical", verify_mode: str = "batched",
+                 verify_signals: bool = True, repair: bool = False, second_pass: bool = False,
+                 second_pass_follow_up: bool = False, verifier=None, documents: dict | None = None,
+                 escalation=None) -> None:
         self.provider, self.resolver, self.by_id = provider, resolver, passages
         self.max_passages, self.per_document, self.extra_ratio = max_passages, per_document, extra_ratio
         self.max_passage_chars, self.max_context_chars = max_passage_chars, max_context_chars
@@ -163,6 +177,15 @@ class GroundedAnswerer:
         self.sufficiency = sufficiency
         self.prompt = SYSTEM_PROMPT + SUFFICIENCY_RULES if sufficiency else SYSTEM_PROMPT
         self.schema = SCHEMA_V2 if sufficiency else SCHEMA
+        if verification not in ("lexical", "semantic"):
+            raise ValueError("verification must be 'lexical' or 'semantic'")
+        if (verification == "semantic" or second_pass or repair) and verifier is None:
+            raise ValueError("semantic verification, repair and the second pass need a verifier provider")
+        if sufficiency and (verification == "semantic" or second_pass):
+            raise ValueError("the E17 sufficiency mode and the second-pass pipeline are separate designs")
+        self.verification, self.verify_mode, self.verify_signals = verification, verify_mode, verify_signals
+        self.repair, self.second_pass, self.second_pass_follow_up = repair, second_pass, second_pass_follow_up
+        self.verifier, self.documents, self.escalation = verifier, documents or {}, escalation
 
     def config(self) -> dict[str, Any]:
         return {"answerer": self.name, **self.provider.config(), "max_passages": self.max_passages,
@@ -171,7 +194,25 @@ class GroundedAnswerer:
                 "max_tokens": self.max_tokens, "max_model_calls": self.max_model_calls,
                 "follow_up": self.follow_up, "check_references": self.check_references,
                 "prompt_sha256": _sha(self.prompt + json.dumps(self.schema, sort_keys=True)),
-                **({"sufficiency": True} if self.sufficiency else {})}
+                **({"sufficiency": True} if self.sufficiency else {}), **self._pipeline_config()}
+
+    def _pipeline_config(self) -> dict[str, Any]:
+        """Only non-default pipeline settings, so the original configuration's hash is unchanged."""
+        out: dict[str, Any] = {}
+        if self.verification != "lexical":
+            out.update(verification=self.verification, verify_mode=self.verify_mode,
+                       verify_signals=self.verify_signals,
+                       verifier_prompt_sha256=_sha(BATCH_SYSTEM + LLM_SYSTEM + json.dumps(BATCH_SCHEMA)))
+        if self.repair:
+            out.update(repair=True, repair_prompt_sha256=_sha(REPAIR_SYSTEM))
+        if self.second_pass:
+            out.update(second_pass=True, second_pass_follow_up=self.second_pass_follow_up,
+                       second_pass_prompt_sha256=_sha(SP_SYSTEM + json.dumps(SP_SCHEMA, sort_keys=True)))
+        if self.verifier is not None and out:
+            out["verifier_model"] = self.verifier.model
+        if self.escalation is not None:
+            out["escalation"] = self.escalation.config()
+        return out
 
     # -- evidence --------------------------------------------------------------------------------
 
@@ -289,9 +330,11 @@ class GroundedAnswerer:
                 span.set(error=str(exc))
                 raise
             span.set(evidence=[p.passage_id for p in evidence], model_calls=calls[0],
-                     support=data.get("support") if data else None)
+                     support=data.get("support") if data else None, raw=data)
         if data is None:
             raise ModelError("no valid structured answer within the call budget")
+        if self.verification == "semantic" or self.second_pass or self.escalation is not None:
+            return self.finish(question, r, data, evidence, tracer, search, calls)
         if self.sufficiency:
             return self._sufficient_answer(question, r, data, evidence, retrieved, tracer)
         claims = self.verify(data, evidence, tracer) if data["support"] != "unsupported" else []
@@ -349,6 +392,104 @@ class GroundedAnswerer:
                       outcome=decision.outcome, sufficiency=record)
 
 
+    # -- verification and second-pass pipeline (configurations B-E) ------------------------------
+
+    def texts(self, evidence: list[PassageRecord]) -> dict[str, str]:
+        """What verifiers read for each passage: a heading naming the document, then the text."""
+        out = {}
+        for p in evidence:
+            m = self.documents.get(p.doc_id)
+            out[p.passage_id] = labeled_evidence(p, m.title if m else None)
+        return out
+
+    def _doc_info(self) -> dict[str, dict[str, str]]:
+        return {d: {"title": m.title, "jurisdiction": m.jurisdiction, "version": m.version}
+                for d, m in self.documents.items()}
+
+    def _verified(self, data: dict[str, Any], evidence: list[PassageRecord], tracer: Tracer):
+        """(claims as (Claim, statement, doc ids), free-text sentences to show, trace record)."""
+        if data.get("support") == "unsupported":
+            return [], [], {"skipped": "model reported unsupported"}
+        if self.verification == "semantic":
+            pipe = VerificationPipeline(
+                SemanticBackend(self.verifier, self.verify_mode, use_signals=self.verify_signals),
+                repair_provider=self.verifier if self.repair else None)
+            with tracer.span("semantic_verify", mode=self.verify_mode) as span:
+                res = pipe.run(data, evidence, self.texts(evidence))
+                span.set(**res.to_trace())
+                tracer.record_usage(span, self.verifier.model, res.usage.input_tokens, res.usage.output_tokens)
+            by_id = {p.passage_id: p for p in evidence}
+            claims = [(Claim(f'{c.statement} "{c.quote}"', [cite(by_id[i]) for i in c.passage_ids]), c.statement,
+                       sorted({by_id[i].doc_id for i in c.passage_ids})) for c in res.kept]
+            return claims, res.sentences_kept, res.to_trace()
+        kept = self.verify(data, evidence, tracer)
+        claims = [(c, c.text, sorted({x.doc_id for x in c.citations})) for c in kept]
+        text = (data.get("answer") or "").strip()
+        return claims, [text] if text else [], {"lexical": True}
+
+    def finish(self, question: str, r: Retrieval, data: dict[str, Any], evidence: list[PassageRecord],
+               tracer: Tracer, search: Callable[[str], Retrieval] | None = None,
+               calls: list[int] | None = None) -> Answer:
+        """Verification, the optional second pass with one bounded follow-up, optional escalation to a
+        stronger model, and the answer built only from what was verified. Used live and in replay."""
+        calls = calls or [1]
+        retrieved = [cite(p) for p in r.passages]
+        claims, sentences, vtrace = self._verified(data, evidence, tracer)
+        decision, sp_trace = None, None
+        if self.second_pass:
+            decision, sp_trace = self._judge(question, r, claims, evidence, tracer)
+            if (decision.abstain and self.second_pass_follow_up and search is not None
+                    and calls[0] < self.max_model_calls + 1):
+                query = (sp_trace.get("assessment") or {}).get("missing_search") or "; ".join(decision.unmet)
+                extra = [p for p in search(query).passages if p.passage_id not in {e.passage_id for e in evidence}][:3]
+                tracer_event = {"query": query, "added": [p.passage_id for p in extra]}
+                if extra:
+                    evidence = evidence + extra
+                    again = self._call(tracer, self.prompt, self.render(question, evidence,
+                                                                        set(r.query_terms) or set(terms(question))),
+                                       calls)
+                    if again:
+                        data = again
+                        claims, sentences, vtrace = self._verified(data, evidence, tracer)
+                        decision, sp_trace = self._judge(question, r, claims, evidence, tracer)
+                sp_trace = {**(sp_trace or {}), "follow_up": tracer_event}
+        if self.escalation is not None:
+            esc = self.escalation.maybe(self, question, r, data, evidence, claims, decision, tracer, calls)
+            if esc is not None:
+                return esc
+        return self._build(data, claims, sentences, decision, retrieved, vtrace, sp_trace)
+
+    def _judge(self, question: str, r: Retrieval, claims, evidence: list[PassageRecord], tracer: Tracer):
+        judge = SecondPass(self.verifier)
+        with tracer.span("second_pass") as span:
+            res = judge.judge(question, [(st, docs) for _, st, docs in claims], self._doc_info(),
+                              plan(question, sorted(r.routed)), [p.text for p in evidence])
+            span.set(**res.to_trace())
+            tracer.record_usage(span, self.verifier.model if res.calls else "none", res.input_tokens,
+                                res.output_tokens)
+        return res.decision, res.to_trace()
+
+    def _build(self, data, claims, sentences, decision, retrieved, vtrace, sp_trace) -> Answer:
+        record = {"verification": vtrace, **({"second_pass": sp_trace} if sp_trace else {})}
+        if not claims or (decision is not None and decision.abstain):
+            outcome = decision.outcome if decision is not None else "insufficient_evidence"
+            return Answer(DECLINE, [], True, retrieved, support="unsupported" if not claims else data.get("support"),
+                          outcome=outcome, sufficiency=record)
+        citations: list[Citation] = []
+        for cl, _, _ in claims:
+            citations += [c for c in cl.citations if c not in citations]
+        heads = {LIMITED: "Supported, with limits", CLARIFY: "The question can be read more than one way",
+                 CONFLICTING: "The documents differ"}
+        outcome = decision.outcome if decision is not None else None
+        parts = [f"{heads[outcome]}." if outcome in heads else "", " ".join(sentences)]
+        if data.get("gaps", "").strip() and (data.get("support") == "partial" or outcome == LIMITED):
+            parts.append(f"Not established by these documents: {data['gaps'].strip()}")
+        parts.append("Evidence:\n" + "\n".join(
+            f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl, _, _ in claims))
+        return Answer("\n\n".join(p for p in parts if p), citations, False, retrieved, [c for c, _, _ in claims],
+                      data.get("support"), outcome=outcome, sufficiency=record)
+
+
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])")
 
 
@@ -382,6 +523,19 @@ def _sha(text: str) -> str:
 
 def build_grounded(resolver: ReferenceResolver, passages: dict[str, PassageRecord], *,
                    model: str = "claude-opus-5-5", provider: ModelProvider | None = None,
-                   provider_options: dict[str, Any] | None = None, **options: Any) -> GroundedAnswerer:
-    return GroundedAnswerer(provider or provider_from_name(model, **(provider_options or {})), resolver, passages,
-                            **options)
+                   provider_options: dict[str, Any] | None = None, verifier_model: str | None = None,
+                   verifier_effort: str = "low", escalate: dict[str, Any] | None = None,
+                   **options: Any) -> GroundedAnswerer:
+    """verifier_model: the model for semantic verification, repair and the second pass (default: the
+    answering model), at verifier_effort. escalate: {"model": ..., "on": [...]} (routing.py)."""
+    popts = dict(provider_options or {})
+    needs_verifier = (options.get("verification") == "semantic" or options.get("second_pass")
+                      or options.get("repair"))
+    if needs_verifier and options.get("verifier") is None:
+        options["verifier"] = provider_from_name(verifier_model or model, **{**popts, "effort": verifier_effort})
+    if escalate:
+        from rdagent.answer.routing import Escalation
+
+        options["escalation"] = Escalation(provider_from_name(escalate["model"], **{**popts, **escalate.get(
+            "provider_options", {})}), escalate.get("on", list(Escalation.TRIGGERS)))
+    return GroundedAnswerer(provider or provider_from_name(model, **popts), resolver, passages, **options)

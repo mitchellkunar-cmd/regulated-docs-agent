@@ -99,8 +99,9 @@ def _pipeline(name: str, domain: str, options: dict[str, Any]):
         answerer = EvidenceAnswerer(resolver, **options)
     elif answerer_name == "grounded":
         from rdagent.answer.grounded import build_grounded
+        from rdagent.metadata import load_metadata
 
-        answerer = build_grounded(resolver, structured.by_id, **options)
+        answerer = build_grounded(resolver, structured.by_id, documents=load_metadata(domain), **options)
     else:
         raise KeyError(f"unknown answerer {answerer_name!r}; known: {ANSWERERS}")
     return Pipeline(name, retriever, answerer)
