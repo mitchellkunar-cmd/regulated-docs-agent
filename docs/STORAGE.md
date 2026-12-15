@@ -141,4 +141,18 @@ The first run differed on 67 of 131 unfiltered questions: the database held both
 same tenant, so an FDA question also searched the insurance documents. A tenant's store can hold
 several domains, so the search filter now has a `domains` condition, and the comparison uses it.
 
-<!-- ANN and scale results are filled in from results/bench/ by the report. -->
+## Approximate search results
+
+`scripts/pg_ann_benchmark.py` (E13 in [EXPERIMENTS.md](EXPERIMENTS.md)); Docker Desktop on a laptop.
+
+| Data | Index | ef_search, candidates | Recall@10 vs exact | Index scan p50 | End to end p50 |
+|---|---|---|---|---|---|
+| 14,031 real bge-small vectors, 131 real questions | m=16, ef_construction=64 | 40, 40 | 0.904 (4 queries at 0) | 0.7 ms | 6.8 ms |
+| same | **m=32, ef_construction=200** | **40, 100** | **0.990** (none below 0.5) | 1.9 ms | 7.9 ms |
+| same | m=32, ef_construction=200 | 400, 400 | 0.998 | 4.7 ms | 12.8 ms |
+| 300k random vectors (100k sections) | m=32, ef_construction=200 | 40, 40 to 400, 400 | not meaningful (random data) | 6 to 52 ms | 22 to 60 ms |
+
+Exact search: 11 to 17 ms per question on the real corpus; 0.64 s at 300k windows. The 300k-window
+HNSW index took 12 minutes to build and is 637 MB. Recall on random vectors is not reported as quality:
+with no neighborhood structure, a query's exact top 10 is a set of near-ties.
+

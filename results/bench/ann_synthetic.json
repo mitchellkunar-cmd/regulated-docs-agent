@@ -1,0 +1,72 @@
+[
+  {
+    "mode": "synthetic",
+    "sections": 100000,
+    "windows": 300000,
+    "dim": 384,
+    "queries": 100,
+    "k": 10,
+    "m": 32,
+    "ef_construction": 200,
+    "load_s": 14.168378299975302,
+    "exact_ms_p50": 643.6311999859754,
+    "exact_ms_p95": 786.5067749982697,
+    "index_build_s": 715.9667305999901,
+    "index_mb": 637.206528,
+    "table_mb": 2067.57888,
+    "ann": [
+      {
+        "ef_search": 40,
+        "candidates": 40,
+        "recall_at_10": 0.19000000000000003,
+        "min_recall": 0.0,
+        "zero_recall_queries": 21,
+        "ms_p50": 21.58004997181706,
+        "ms_p95": 41.57305500120854,
+        "index_scan_ms_p50": 6.2010000000000005
+      },
+      {
+        "ef_search": 40,
+        "candidates": 100,
+        "recall_at_10": 0.322,
+        "min_recall": 0.0,
+        "zero_recall_queries": 1,
+        "ms_p50": 29.982150008436292,
+        "ms_p95": 44.90033999318257,
+        "index_scan_ms_p50": 13.947
+      },
+      {
+        "ef_search": 100,
+        "candidates": 100,
+        "recall_at_10": 0.30699999999999994,
+        "min_recall": 0.0,
+        "zero_recall_queries": 2,
+        "ms_p50": 27.576399996178225,
+        "ms_p95": 45.51384999649598,
+        "index_scan_ms_p50": 14.2615
+      },
+      {
+        "ef_search": 200,
+        "candidates": 200,
+        "recall_at_10": 0.38199999999999995,
+        "min_recall": 0.1,
+        "zero_recall_queries": 0,
+        "ms_p50": 41.38260000036098,
+        "ms_p95": 50.776885019149624,
+        "index_scan_ms_p50": 20.788
+      },
+      {
+        "ef_search": 400,
+        "candidates": 400,
+        "recall_at_10": 0.51,
+        "min_recall": 0.1,
+        "zero_recall_queries": 0,
+        "ms_p50": 59.88980000256561,
+        "ms_p95": 93.71057499083689,
+        "index_scan_ms_p50": 51.53
+      }
+    ],
+    "uses_hnsw_index": true,
+    "plan": "Limit  (cost=1240.28..1878.46 rows=100 width=24)\n  ->  Index Scan using ann_3301f031408f2152 on embedding_windows w  (cost=1240.28..945112.67 rows=147900 width=24)\n        Order By: ((embedding)::vector(384) <#> '[query vector]'::vector(384))\n        Filter: ((ANY (doc_id = (hashed SubPlan 1).col1)) AND (tenant_id = current_setting('rda.tenant'::text, true)))\n        SubPlan 1\n          ->  ProjectSet  (cost=0.00..5.27 rows=1000 width=32)\n                ->  Result  (cost=0.00..0.01 rows=1 width=0)"
+  }
+]

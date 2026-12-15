@@ -30,5 +30,20 @@
     "hybrid_ms": 46.08189998543821,
     "legacy_keyword_ms": 1764.8560500019812,
     "legacy_vector_ms": 128.41440000920556
+  },
+  {
+    "sections": 1000000,
+    "windows": 3079284,
+    "dim": 384,
+    "keyword_build_s": 640.5087475000182,
+    "keyword_cached_load_s": 114.28139339998597,
+    "keyword_index_mb": 2041.100352,
+    "keyword_index_file_mb": 2049.456248,
+    "keyword_ms": 112.32144999667071,
+    "vectors_mb": 4729.780224,
+    "vector_ms": 180.01949996687472,
+    "matmul_only_ms": 141.71699999133125,
+    "hybrid_ms": 265.3019999852404,
+    "peak_memory_mb": 5809.065984
   }
 ]
