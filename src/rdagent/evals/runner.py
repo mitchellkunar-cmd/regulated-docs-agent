@@ -106,6 +106,8 @@ def run_eval(
             "claims": ([{"text": cl.text, "citations": [c.passage_id for c in cl.citations]} for cl in answer.claims]
                        if answer else []),
             "support": answer.support if answer else None,
+            "outcome": answer.outcome if answer else None,
+            "sufficiency": answer.sufficiency if answer else None,
             "gold_citations": [c.passage_id for c in case.gold_citations],
             "scores": scores.to_dict(),
             "totals": tracer.totals(),

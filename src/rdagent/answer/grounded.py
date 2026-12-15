@@ -34,6 +34,8 @@ from typing import Any
 from rdagent.answer.extractive import DECLINE, cite
 from rdagent.answer.providers import ModelError, ModelProvider, ModelTimeout, provider_from_name
 from rdagent.answer.references import ReferenceResolver
+from rdagent.answer.requirements import plan
+from rdagent.answer.sufficiency import CLARIFY, CONFLICTING, LIMITED, UNRELIABLE, VerifiedClaim, decide
 from rdagent.answer.verify import evidence_text, verify_claim
 from rdagent.evals.dataset import normalize
 from rdagent.evals.schema import Citation
@@ -86,6 +88,43 @@ SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+# Sufficiency mode (review P1): the model also lists what the question needs and whether each need
+# is established, and flags unreadable source text. The code-side policy (sufficiency.py) decides the
+# outcome; the model's assessment is an input to it, never the last word.
+SUFFICIENCY_RULES = """
+
+Before answering, work out what the question needs:
+- "requirements": the parts of the question an answer must establish. Mark "core": true for the main \
+ask (for example the asked-for value, each document the question asks to compare, the jurisdiction \
+it asks about) and "core": false for add-ons. For each, "status" is "established" (a claim below \
+proves it), "missing", "conflicting" or "unclear", and "claims" lists the indexes (0-based) of the \
+claims that establish it.
+- Use "partial" only when every core requirement is established and only secondary parts are \
+missing. If a core requirement is missing, use "unsupported", even if related facts are present.
+- If the question doesn't say which document or jurisdiction it means and the documents differ, \
+use "ambiguous" and give each reading with its source.
+- "extraction_issue": if the text you need is redacted (for example "(b)(4)"), garbled, truncated \
+or a table you can't read reliably, say so in a few words; otherwise "". Never guess a redacted or \
+unreadable value.
+- Every sentence of "answer" must be backed by the claims. Put nothing in "answer" that isn't in a \
+claim."""
+
+SCHEMA_V2: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        **SCHEMA["properties"],
+        "requirements": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"requirement": {"type": "string"}, "core": {"type": "boolean"},
+                           "status": {"type": "string", "enum": ["established", "missing", "conflicting", "unclear"]},
+                           "claims": {"type": "array", "items": {"type": "integer"}}},
+            "required": ["requirement", "core", "status", "claims"], "additionalProperties": False}},
+        "extraction_issue": {"type": "string"},
+    },
+    "required": ["support", "answer", "claims", "gaps", "requirements", "extraction_issue"],
+    "additionalProperties": False,
+}
+
 _TAG = re.compile(r"</?\s*passage\b[^>]*>", re.IGNORECASE)
 
 
@@ -112,12 +151,16 @@ class GroundedAnswerer:
     def __init__(self, provider: ModelProvider, resolver: ReferenceResolver, passages: dict[str, PassageRecord],
                  *, max_passages: int = 8, per_document: int = 2, extra_ratio: float = 0.5,
                  max_passage_chars: int = 6000, max_context_chars: int = 40000, max_tokens: int = 16000,
-                 max_model_calls: int = 3, follow_up: bool = True, check_references: bool = True) -> None:
+                 max_model_calls: int = 3, follow_up: bool = True, check_references: bool = True,
+                 sufficiency: bool = False) -> None:
         self.provider, self.resolver, self.by_id = provider, resolver, passages
         self.max_passages, self.per_document, self.extra_ratio = max_passages, per_document, extra_ratio
         self.max_passage_chars, self.max_context_chars = max_passage_chars, max_context_chars
         self.max_tokens, self.max_model_calls = max_tokens, max_model_calls
         self.follow_up, self.check_references = follow_up, check_references
+        self.sufficiency = sufficiency
+        self.prompt = SYSTEM_PROMPT + SUFFICIENCY_RULES if sufficiency else SYSTEM_PROMPT
+        self.schema = SCHEMA_V2 if sufficiency else SCHEMA
 
     def config(self) -> dict[str, Any]:
         return {"answerer": self.name, **self.provider.config(), "max_passages": self.max_passages,
@@ -125,7 +168,8 @@ class GroundedAnswerer:
                 "max_passage_chars": self.max_passage_chars, "max_context_chars": self.max_context_chars,
                 "max_tokens": self.max_tokens, "max_model_calls": self.max_model_calls,
                 "follow_up": self.follow_up, "check_references": self.check_references,
-                "prompt_sha256": _sha(SYSTEM_PROMPT + json.dumps(SCHEMA, sort_keys=True))}
+                "prompt_sha256": _sha(self.prompt + json.dumps(self.schema, sort_keys=True)),
+                **({"sufficiency": True} if self.sufficiency else {})}
 
     # -- evidence --------------------------------------------------------------------------------
 
@@ -168,7 +212,7 @@ class GroundedAnswerer:
         """One bounded model call; returns the parsed JSON or None if it isn't valid."""
         calls[0] += 1
         with tracer.span("model_call", n=calls[0]) as span:
-            done = self.provider.complete(system, user, SCHEMA, self.max_tokens)
+            done = self.provider.complete(system, user, self.schema, self.max_tokens)
             tracer.record_usage(span, done.model, done.input_tokens, done.output_tokens)
             try:
                 data = json.loads(done.text)
@@ -179,11 +223,16 @@ class GroundedAnswerer:
         return data if ok else None
 
     def verify(self, data: dict[str, Any], evidence: list[PassageRecord], tracer: Tracer) -> list[Claim]:
+        return [c for c, _ in self.verify_indexed(data, evidence, tracer)]
+
+    def verify_indexed(self, data: dict[str, Any], evidence: list[PassageRecord],
+                       tracer: Tracer) -> list[tuple[Claim, int]]:
+        """Claims that pass verification, each with its index in the model's claim list."""
         allowed = {p.passage_id: p for p in evidence}
-        kept: list[Claim] = []
+        kept: list[tuple[Claim, int]] = []
         with tracer.span("verify") as span:
             dropped = []
-            for raw in data.get("claims", []):
+            for index, raw in enumerate(data.get("claims", [])):
                 statement, quote = str(raw.get("statement", "")).strip(), str(raw.get("quote", "")).strip()
                 ids = [i for i in raw.get("passage_ids", []) if i in allowed]
                 fabricated = [i for i in raw.get("passage_ids", []) if i not in allowed]
@@ -199,7 +248,7 @@ class GroundedAnswerer:
                 if not verdict.supported:
                     dropped.append({"statement": statement, "reason": verdict.reason})
                     continue
-                kept.append(Claim(f"{statement} \"{quote}\"", [cite(allowed[i]) for i in holding]))
+                kept.append((Claim(f"{statement} \"{quote}\"", [cite(allowed[i]) for i in holding]), index))
             span.set(claims_in=len(data.get("claims", [])), claims_kept=len(kept), dropped=dropped)
             tracer.record_usage(span, "none", 0, 0)
         return kept
@@ -217,9 +266,9 @@ class GroundedAnswerer:
             q_terms = set(r.query_terms) or set(terms(question))
             calls = [0]
             try:
-                data = self._call(tracer, SYSTEM_PROMPT, self.render(question, evidence, q_terms), calls)
+                data = self._call(tracer, self.prompt, self.render(question, evidence, q_terms), calls)
                 if data is None and calls[0] < self.max_model_calls:
-                    data = self._call(tracer, SYSTEM_PROMPT, self.render(question, evidence, q_terms)
+                    data = self._call(tracer, self.prompt, self.render(question, evidence, q_terms)
                                       + "\n\nYour previous reply was not valid JSON for the schema. Reply again.",
                                       calls)
                 if (data and self.follow_up and search and data.get("support") == "partial"
@@ -229,7 +278,7 @@ class GroundedAnswerer:
                     span.event("follow_up", gaps=data["gaps"], added=[p.passage_id for p in extra])
                     if extra:
                         evidence = evidence + extra
-                        again = self._call(tracer, SYSTEM_PROMPT, self.render(question, evidence, q_terms), calls)
+                        again = self._call(tracer, self.prompt, self.render(question, evidence, q_terms), calls)
                         data = again or data
             except ModelTimeout:
                 span.set(error="timeout")
@@ -241,6 +290,8 @@ class GroundedAnswerer:
                      support=data.get("support") if data else None)
         if data is None:
             raise ModelError("no valid structured answer within the call budget")
+        if self.sufficiency:
+            return self._sufficient_answer(question, r, data, evidence, retrieved, tracer)
         claims = self.verify(data, evidence, tracer) if data["support"] != "unsupported" else []
         if data["support"] == "unsupported" or not claims:
             return Answer(DECLINE, [], True, retrieved, support="unsupported")
@@ -253,6 +304,57 @@ class GroundedAnswerer:
         text += "\n\nEvidence:\n" + "\n".join(
             f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl in claims)
         return Answer(text, citations, False, retrieved, claims, data["support"])
+
+
+    def _sufficient_answer(self, question: str, r: Retrieval, data: dict[str, Any], evidence: list[PassageRecord],
+                           retrieved: list[Citation], tracer: Tracer) -> Answer:
+        indexed = self.verify_indexed(data, evidence, tracer) if data["support"] != "unsupported" else []
+        claims = [c for c, _ in indexed]
+        evidence_plan = plan(question, sorted(r.routed))
+        decision = decide(evidence_plan, data,
+                          [VerifiedClaim(c.text, tuple(sorted({x.doc_id for x in c.citations})), i) for c, i in indexed],
+                          [p.text for p in evidence])
+        with tracer.span("sufficiency") as span:
+            span.set(outcome=decision.outcome, reasons=decision.reasons, unmet=decision.unmet,
+                     plan=evidence_plan.to_dict(), model_requirements=data.get("requirements"),
+                     extraction_issue=data.get("extraction_issue", ""))
+            tracer.record_usage(span, "none", 0, 0)
+        record = {"plan": evidence_plan.to_dict(), **decision.to_dict(),
+                  "model_requirements": data.get("requirements"), "extraction_issue": data.get("extraction_issue", "")}
+        if decision.abstain:
+            lead = ("The source text needed to answer this is redacted or unreadable"
+                    if decision.outcome == UNRELIABLE else "The documents in this collection don't establish")
+            missing = "; ".join(decision.unmet) or "an answer to the question"
+            return Answer(f"{lead}: {missing}.", [], True, retrieved, support=data.get("support"),
+                          outcome=decision.outcome, sufficiency=record)
+        citations: list[Citation] = []
+        for cl in claims:
+            citations += [c for c in cl.citations if c not in citations]
+        cited_texts = [evidence_text(self.by_id[c.passage_id]) for c in citations if c.passage_id in self.by_id]
+        sentences, dropped = checked_sentences(data.get("answer", ""), [cl.text for cl in claims] + cited_texts)
+        record["answer_sentences_dropped"] = dropped
+        heads = {LIMITED: "Supported, with limits", CLARIFY: "The question can be read more than one way",
+                 CONFLICTING: "The documents differ"}
+        text = (f"{heads[decision.outcome]}.\n\n" if decision.outcome in heads else "") + " ".join(sentences)
+        if decision.outcome == LIMITED and data.get("gaps", "").strip():
+            text += f"\n\nNot established by these documents: {data['gaps'].strip()}"
+        text += "\n\nEvidence:\n" + "\n".join(
+            f"- {cl.text} [{', '.join(c.passage_id for c in cl.citations)}]" for cl in claims)
+        return Answer(text.strip(), citations, False, retrieved, claims, data.get("support"),
+                      outcome=decision.outcome, sufficiency=record)
+
+
+_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"(])")
+
+
+def checked_sentences(answer: str, support_texts: list[str]) -> tuple[list[str], list[str]]:
+    """Split the model's free-text answer into sentences and keep only those the verified claims and
+    cited passages support (the same lexical check claims pass). The free-text field is otherwise
+    unverified: without this, it could state things no claim establishes."""
+    kept, dropped = [], []
+    for s in [x.strip() for x in _SENTENCE.split(answer.strip()) if x.strip()]:
+        (kept if verify_claim(s, support_texts).supported else dropped).append(s)
+    return kept, dropped
 
 
 def _sha(text: str) -> str:

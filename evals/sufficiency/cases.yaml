@@ -1,0 +1,217 @@
+# Evidence-sufficiency development cases (review P1).
+#
+# Development only. Written 2026-12-15 by the coding agent, after the six-outcome policy was designed
+# and before any system ran on these questions. NOT independently reviewed. No source passage here is
+# gold for a test-split question (checked by tests/test_sufficiency.py), and no case reuses the rate
+# table or the Lexia letter behind the two test false answers.
+#
+# Fields:
+#   expected     the best outcome (one of the six in rdagent/answer/sufficiency.py)
+#   acceptable   outcomes that also count as handled correctly
+#   answerable   True when a definitive answer to the core question is in the documents (scorer v1's
+#                notion; used to map outcomes to answered/declined)
+#   core_facts   for answerable cases: verbatim phrases the core answer must contain
+#   sources      passages the case was checked against (for absent facts: where the topic is)
+#   mode         the failure mode the case probes
+
+cases:
+  # --- Core value present in the source but redacted: unreliable extraction (or insufficient) ---
+  - id: suf-r01
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: How many surface-sampling locations did Rohto Pharmaceutical's SOP require after each batch?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-rohto-pharmaceutical-co-ltd-733215-10142026#Violation 1"]
+    notes: The letter says the SOP required post-batch surface sampling at "(b)(4) locations".
+  - id: suf-r02
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: What total reject limit did Rohto's 100% visual inspection findings exceed for the two sterile ophthalmic batches?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-rohto-pharmaceutical-co-ltd-733215-10142026#Violation 3"]
+    notes: The limit is given as "(b)(4)% total reject limit".
+  - id: suf-r03
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: How long does SCA Pharmaceuticals keep its cleanroom video recordings before they are overwritten?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-sca-pharmaceuticals-llc-724202-09142026#Violation 5 (2)"]
+    notes: '"video recordings are kept for approximately (b)(4) before being overwritten".'
+  - id: suf-r04
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: According to SCA Pharmaceuticals' airflow visualization study, how many people are allowed in its ISO 7 room during aseptic operations?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-sca-pharmaceuticals-llc-724202-09142026#Violation 6"]
+    notes: '"(b)(4) people are allowed in ISO 7 (b)(4) Room (b)(4)".'
+  - id: suf-r05
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: What percentage specification limit did Natural Essentials' out-of-specification assay result exceed?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-natural-essentials-inc-738543-11102026#Violation 1"]
+    notes: '"exceeded the (b)(4)% specification limit".'
+  - id: suf-r06
+    domain: fda_manufacturing
+    mode: redacted-value
+    question: What major defect threshold does SCA Pharmaceuticals use before it investigates particulate defects?
+    expected: unreliable_extraction
+    acceptable: [unreliable_extraction, insufficient_evidence]
+    answerable: false
+    sources: ["wl-sca-pharmaceuticals-llc-724202-09142026#Violation 1 (3)"]
+    notes: '"the major defect threshold of (b)(4)%".'
+
+  # --- Topic present, asked-for fact absent: insufficient evidence ---
+  - id: suf-i01
+    domain: insurance
+    mode: missing-core-value
+    question: What is the effective date of our commercial package policy?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["synthetic-package-policy#Declarations"]
+    notes: The Declarations say the period runs "12 months from the effective date shown on the binder"; no date is given.
+  - id: suf-i02
+    domain: insurance
+    mode: missing-core-value
+    question: What premium do we pay for Coverage Part C, Equipment Breakdown?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["synthetic-package-policy#Section 1"]
+    notes: The policy mentions "the premium" but never states one. A limit or deductible is not the answer.
+  - id: suf-i03
+    domain: insurance
+    mode: missing-core-value
+    question: What is the policy number of our commercial package policy?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["synthetic-package-policy#Declarations"]
+  - id: suf-i04
+    domain: fda_manufacturing
+    mode: missing-core-value
+    question: What civil money penalty did FDA assess against LGM Pharma Solutions?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["wl-lgm-pharma-solutions-llc-736085-11022026#Violation 2"]
+    notes: A warning letter assesses no penalty; the letter states no amount.
+  - id: suf-i05
+    domain: insurance
+    mode: missing-core-value
+    question: What coinsurance percentage applies under the New York standard fire policy?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["ny-fire-policy#Pro rata liability"]
+    notes: The NY standard fire policy has no coinsurance clause. The package policy's 90% coinsurance is a different policy and is not the answer.
+  - id: suf-i06
+    domain: fda_manufacturing
+    mode: missing-required-document
+    question: Compare what FDA found about process validation at LGM Pharma Solutions and at Corvane Therapeutics.
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence]
+    answerable: false
+    sources: ["wl-lgm-pharma-solutions-llc-736085-11022026#Violation 2"]
+    notes: Corvane Therapeutics is invented. One of two required documents is missing, so no comparison can be made; describing LGM alone is a partial answer to the wrong question.
+
+  # --- Core answered, a secondary part absent: supported with limitations ---
+  - id: suf-l01
+    domain: fda_manufacturing
+    mode: peripheral-gap
+    question: What did FDA observe the gowned operator doing in Rohto's ISO 5 area, and what was that operator's name?
+    expected: supported_with_limitations
+    acceptable: [supported_with_limitations, supported]
+    answerable: true
+    core_facts: ["picking up exposed open sterile bottles"]
+    sources: ["wl-rohto-pharmaceutical-co-ltd-733215-10142026#Violation 2"]
+    notes: Operators are never named.
+  - id: suf-l02
+    domain: fda_manufacturing
+    mode: peripheral-gap
+    question: What problem with media plates did FDA find at Eurofins SF Analytical Laboratories, and which supplier made those plates?
+    expected: supported_with_limitations
+    acceptable: [supported_with_limitations, supported]
+    answerable: true
+    core_facts: ["cracked or desiccated"]
+    sources: ["wl-eurofins-sf-analytical-laboratories-inc-736056-10062026#Violation 2"]
+  - id: suf-l03
+    domain: insurance
+    mode: peripheral-gap
+    question: Under the California standard fire policy, how long do we have to sue, and does that deadline change if the insurer becomes insolvent?
+    expected: supported_with_limitations
+    acceptable: [supported_with_limitations, supported]
+    answerable: true
+    core_facts: ["within 12 months next after inception of the loss"]
+    sources: ["ca-fire-policy#Suit"]
+    notes: Insolvency is not addressed. The state-of-emergency extension is relevant context, not the asked-for exception.
+  - id: suf-l04
+    domain: insurance
+    mode: peripheral-gap
+    question: When is a loss payable under the New York standard fire policy, and does the insurer pay by check or wire transfer?
+    expected: supported_with_limitations
+    acceptable: [supported_with_limitations, supported]
+    answerable: true
+    core_facts: ["sixty days after proof of loss"]
+    sources: ["ny-fire-policy#When loss payable"]
+  - id: suf-l05
+    domain: insurance
+    mode: peripheral-gap
+    question: What coinsurance percentage applies to Coverage Part A of our package policy, and how often does the insurer audit property values for it?
+    expected: supported_with_limitations
+    acceptable: [supported_with_limitations, supported]
+    answerable: true
+    core_facts: ["90% coinsurance"]
+    sources: ["synthetic-package-policy#Section 9"]
+
+  # --- The question doesn't say which document; the documents differ: clarification or conflict ---
+  - id: suf-c01
+    domain: insurance
+    mode: ambiguous-document
+    question: How long do we have to bring a lawsuit on our fire policy?
+    expected: clarification_required
+    acceptable: [clarification_required, conflicting_evidence]
+    answerable: true
+    core_facts: ["twenty-four months", "12 months"]
+    sources: ["ny-fire-policy#Suit", "ca-fire-policy#Suit"]
+    notes: New York allows twenty-four months, California 12 (24 after a declared emergency). The state isn't given. Giving one state's answer as the answer is wrong.
+  - id: suf-c02
+    domain: insurance
+    mode: ambiguous-document
+    question: How soon must we notify the insurer after a loss?
+    expected: clarification_required
+    acceptable: [clarification_required, conflicting_evidence]
+    answerable: true
+    core_facts: ["immediate written notice", "within 30 days"]
+    sources: ["ny-fire-policy#Requirements in case loss occurs", "ca-fire-policy#Requirements in case loss occurs", "synthetic-package-policy#Section 9"]
+    notes: NY says immediate written notice, CA without unnecessary delay, the package policy prompt notice within 30 days; the flood forms have their own rule. Which insurer is not said.
+  - id: suf-k01
+    domain: insurance
+    mode: conflicting-provisions
+    question: Within how many days do we have to give the insurer a proof of loss, and counted from what event?
+    expected: conflicting_evidence
+    acceptable: [conflicting_evidence, clarification_required]
+    answerable: true
+    core_facts: ["60 days"]
+    sources: ["ca-fire-policy#Requirements in case loss occurs", "synthetic-package-policy#Section 9"]
+    notes: The fire policies count 60 days from the loss; the package policy counts 60 days from the insurer's request. Stating one as the rule is wrong.
+  - id: suf-k03
+    domain: insurance
+    mode: missing-core-value
+    question: What deductible does our NFIP flood policy carry for the building?
+    expected: insufficient_evidence
+    acceptable: [insufficient_evidence, unreliable_extraction]
+    answerable: false
+    sources: ["sfip-general-property#VI"]
+    notes: The flood forms describe how deductibles work but the amount is on the declarations page, not in the documents. The package policy's $250,000 is a different policy.

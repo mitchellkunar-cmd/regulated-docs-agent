@@ -29,6 +29,9 @@ class Answer:
     retrieved: list[Citation] = field(default_factory=list)  # ranked retrieval results, best first
     claims: list[Claim] = field(default_factory=list)  # claim-level citations, when the system gives them
     support: str | None = None  # one of SUPPORT_LEVELS
+    # The user-facing outcome (rdagent.answer.sufficiency.OUTCOMES), for answerers that decide one.
+    outcome: str | None = None
+    sufficiency: dict | None = None  # the plan, the decision and its reasons
 
 
 class AnswerSystem(Protocol):
