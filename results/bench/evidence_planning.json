@@ -1,0 +1,260 @@
+{
+  "strategies": {
+    "global": {
+      "all": {
+        "questions": 66,
+        "provision_recall": "80/90",
+        "all_gold_passages": "57/66",
+        "fact_recall": "96/104",
+        "all_facts": "59/66",
+        "all_gold_documents": "63/66",
+        "mean_evidence": 8.0
+      },
+      "dev": {
+        "questions": 47,
+        "provision_recall": "57/63",
+        "all_gold_passages": "41/47",
+        "fact_recall": "75/81",
+        "all_facts": "42/47",
+        "all_gold_documents": "46/47",
+        "mean_evidence": 8.0
+      },
+      "multi_doc": {
+        "questions": 13,
+        "provision_recall": "24/29",
+        "all_gold_passages": "9/13",
+        "fact_recall": "23/25",
+        "all_facts": "11/13",
+        "all_gold_documents": "10/13",
+        "mean_evidence": 8.0
+      },
+      "adversarial": {
+        "questions": 11,
+        "provision_recall": "12/15",
+        "all_gold_passages": "9/11",
+        "fact_recall": "12/13",
+        "all_facts": "10/11",
+        "all_gold_documents": "10/11",
+        "mean_evidence": 8.0
+      },
+      "sufficiency": {
+        "questions": 8,
+        "provision_recall": "11/12",
+        "all_gold_passages": "7/8",
+        "fact_recall": "9/10",
+        "all_facts": "7/8",
+        "all_gold_documents": "7/8",
+        "mean_evidence": 8.0
+      }
+    },
+    "per-document": {
+      "all": {
+        "questions": 66,
+        "provision_recall": "78/90",
+        "all_gold_passages": "55/66",
+        "fact_recall": "94/104",
+        "all_facts": "57/66",
+        "all_gold_documents": "60/66",
+        "mean_evidence": 8.0
+      },
+      "dev": {
+        "questions": 47,
+        "provision_recall": "56/63",
+        "all_gold_passages": "40/47",
+        "fact_recall": "74/81",
+        "all_facts": "41/47",
+        "all_gold_documents": "44/47",
+        "mean_evidence": 8.0
+      },
+      "multi_doc": {
+        "questions": 13,
+        "provision_recall": "24/29",
+        "all_gold_passages": "9/13",
+        "fact_recall": "23/25",
+        "all_facts": "11/13",
+        "all_gold_documents": "10/13",
+        "mean_evidence": 8.0
+      },
+      "adversarial": {
+        "questions": 11,
+        "provision_recall": "11/15",
+        "all_gold_passages": "8/11",
+        "fact_recall": "11/13",
+        "all_facts": "9/11",
+        "all_gold_documents": "9/11",
+        "mean_evidence": 8.0
+      },
+      "sufficiency": {
+        "questions": 8,
+        "provision_recall": "11/12",
+        "all_gold_passages": "7/8",
+        "fact_recall": "9/10",
+        "all_facts": "7/8",
+        "all_gold_documents": "7/8",
+        "mean_evidence": 8.0
+      }
+    },
+    "per-requirement": {
+      "all": {
+        "questions": 66,
+        "provision_recall": "79/90",
+        "all_gold_passages": "57/66",
+        "fact_recall": "98/104",
+        "all_facts": "60/66",
+        "all_gold_documents": "60/66",
+        "mean_evidence": 8.0
+      },
+      "dev": {
+        "questions": 47,
+        "provision_recall": "58/63",
+        "all_gold_passages": "42/47",
+        "fact_recall": "78/81",
+        "all_facts": "44/47",
+        "all_gold_documents": "44/47",
+        "mean_evidence": 8.0
+      },
+      "multi_doc": {
+        "questions": 13,
+        "provision_recall": "23/29",
+        "all_gold_passages": "8/13",
+        "fact_recall": "23/25",
+        "all_facts": "11/13",
+        "all_gold_documents": "9/13",
+        "mean_evidence": 8.0
+      },
+      "adversarial": {
+        "questions": 11,
+        "provision_recall": "10/15",
+        "all_gold_passages": "8/11",
+        "fact_recall": "11/13",
+        "all_facts": "9/11",
+        "all_gold_documents": "9/11",
+        "mean_evidence": 8.0
+      },
+      "sufficiency": {
+        "questions": 8,
+        "provision_recall": "11/12",
+        "all_gold_passages": "7/8",
+        "fact_recall": "9/10",
+        "all_facts": "7/8",
+        "all_gold_documents": "7/8",
+        "mean_evidence": 8.0
+      }
+    },
+    "per-req+follow-up": {
+      "all": {
+        "questions": 66,
+        "provision_recall": "79/90",
+        "all_gold_passages": "57/66",
+        "fact_recall": "98/104",
+        "all_facts": "60/66",
+        "all_gold_documents": "60/66",
+        "mean_evidence": 8.0
+      },
+      "dev": {
+        "questions": 47,
+        "provision_recall": "58/63",
+        "all_gold_passages": "42/47",
+        "fact_recall": "78/81",
+        "all_facts": "44/47",
+        "all_gold_documents": "44/47",
+        "mean_evidence": 8.0
+      },
+      "multi_doc": {
+        "questions": 13,
+        "provision_recall": "23/29",
+        "all_gold_passages": "8/13",
+        "fact_recall": "23/25",
+        "all_facts": "11/13",
+        "all_gold_documents": "9/13",
+        "mean_evidence": 8.0
+      },
+      "adversarial": {
+        "questions": 11,
+        "provision_recall": "10/15",
+        "all_gold_passages": "8/11",
+        "fact_recall": "11/13",
+        "all_facts": "9/11",
+        "all_gold_documents": "9/11",
+        "mean_evidence": 8.0
+      },
+      "sufficiency": {
+        "questions": 8,
+        "provision_recall": "11/12",
+        "all_gold_passages": "7/8",
+        "fact_recall": "9/10",
+        "all_facts": "7/8",
+        "all_gold_documents": "7/8",
+        "mean_evidence": 8.0
+      }
+    }
+  },
+  "changes_vs_global": {
+    "per-document": [
+      {
+        "case": "fda-022",
+        "split": "dev",
+        "facts": "2->1/2",
+        "gold": "1->0/1"
+      },
+      {
+        "case": "adv-fda-04",
+        "split": "adversarial",
+        "facts": "1->0/1",
+        "gold": "1->0/1"
+      }
+    ],
+    "per-requirement": [
+      {
+        "case": "ins-020",
+        "split": "dev",
+        "facts": "0->2/2",
+        "gold": "0->1/1"
+      },
+      {
+        "case": "ins-027",
+        "split": "dev",
+        "facts": "2->2/2",
+        "gold": "2->1/2"
+      },
+      {
+        "case": "ins-029",
+        "split": "dev",
+        "facts": "1->2/2",
+        "gold": "1->2/2"
+      },
+      {
+        "case": "adv-ins-09",
+        "split": "adversarial",
+        "facts": "1->0/1",
+        "gold": "2->0/2"
+      }
+    ],
+    "per-req+follow-up": [
+      {
+        "case": "ins-020",
+        "split": "dev",
+        "facts": "0->2/2",
+        "gold": "0->1/1"
+      },
+      {
+        "case": "ins-027",
+        "split": "dev",
+        "facts": "2->2/2",
+        "gold": "2->1/2"
+      },
+      {
+        "case": "ins-029",
+        "split": "dev",
+        "facts": "1->2/2",
+        "gold": "1->2/2"
+      },
+      {
+        "case": "adv-ins-09",
+        "split": "adversarial",
+        "facts": "1->0/1",
+        "gold": "2->0/2"
+      }
+    ]
+  }
+}
