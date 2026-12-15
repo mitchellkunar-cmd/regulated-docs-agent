@@ -20,7 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8,<9",
+    "pytest>=9.0.3,<10",  # 9.0.3 fixes CVE-2025-71176 (tmpdir handling)
     "ruff>=0.6,<1",
 ]
 # Optional PostgreSQL + pgvector storage backend (rdagent.store.pg; docker-compose.yml).

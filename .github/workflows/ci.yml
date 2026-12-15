@@ -1,21 +1,22 @@
 name: CI
 
+# Runs on a push to any branch or tag, on pull requests to main, and by hand.
 on:
   push:
-    branches: [main]
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
-# CI makes no paid model calls: no API key is configured, and every check runs offline against the
-# committed corpus, the frozen runs and local models.
-
+# CI makes no paid model calls: no API key or secret is configured, and every check runs offline against
+# the committed corpus, the frozen runs and local models with published licenses.
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Lint, test and eval
+    name: Lint, test, integrity and eval gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +26,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - run: python -m pip install --upgrade pip
       - run: pip install -e ".[dev,semantic]"
       - run: ruff check .
       - run: pytest -q
@@ -38,10 +40,8 @@ jobs:
           python scripts/freeze_baseline.py --name 2026-12-15-phase4 --check
       - name: Verify the frozen candidate configurations (A and E)
         run: python scripts/freeze_candidates.py --check
-      - name: Scan files and history for secrets and personal data
+      - name: Scan files and history for secrets and personal data (project scanner)
         run: python scripts/publication_scan.py --history
-      - name: Build the package
-        run: pip wheel . --no-deps -w "$RUNNER_TEMP/dist"
       - name: Check the demo app's JavaScript
         run: node --check src/rdagent/app/static/app.js
       - name: Start the demo app (recorded mode) and request its pages
@@ -59,33 +59,108 @@ jobs:
           path: |
             ~/.cache/rdagent/models
             .cache/embeddings
-          key: rdagent-models-v1-${{ hashFiles('src/rdagent/systems/semantic.py', 'corpus/passages/*.jsonl') }}
-          restore-keys: rdagent-models-v1-
+          key: rdagent-models-v2-${{ hashFiles('src/rdagent/systems/semantic.py', 'corpus/passages/*.jsonl') }}
+          restore-keys: rdagent-models-v2-
       - name: Run the keyword systems and the regression gate (full set)
         run: |
           for system in bm25-baseline structured; do
             python -m rdagent.evals run --system "$system" --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
       # The semantic systems are gated on the dev split only, so CI never computes held-out (test) scores.
-      # Test is run once per release, by hand, and recorded in the audit ledger and the release notes.
+      # hybrid-rerank is not run: its reranker's license is unverified, and reranking was rejected.
       - name: Run the semantic systems and the regression gate (dev split)
         run: |
-          for system in vector hybrid hybrid-rerank; do
+          for system in vector hybrid; do
             python -m rdagent.evals run --system "$system" --split dev --gate --runs-dir "$RUNNER_TEMP/runs" --ledger "$RUNNER_TEMP/ledger.jsonl"
           done
       - name: Rebuild the candidates' retriever and check its hash
         run: python scripts/freeze_candidates.py --check --full
-      # Informational until its findings have been triaged: a vulnerable transitive pin should not
-      # fail the build on a public repository before it has been reviewed.
-      - name: Audit dependencies for known vulnerabilities (informational)
-        continue-on-error: true
-        run: |
-          pip install pip-audit
-          pip-audit --skip-editable
       - name: Keep the run records
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-runs
           path: ${{ runner.temp }}/runs
+          if-no-files-found: ignore
+
+  install:
+    name: Clean install from PyPI and wheel build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # no pip cache: every dependency comes from PyPI
+      - name: Install the base package and dev tools into a new environment
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir -e ".[dev]"
+      - name: Run the tests with only the base dependencies (semantic tests skip)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -m ruff check .
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q
+      - name: Build the wheel and install it in a separate environment
+        run: |
+          "$RUNNER_TEMP/venv/bin/pip" wheel . --no-deps -w "$RUNNER_TEMP/dist"
+          python -m venv "$RUNNER_TEMP/wheel"
+          "$RUNNER_TEMP/wheel/bin/pip" install --no-cache-dir "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel/bin/python" - <<'EOF'
+          import importlib.resources as r, rdagent
+          static = r.files("rdagent.app") / "static"
+          for name in ("index.html", "app.js", "app.css"):
+              assert (static / name).is_file(), name
+          print("wheel OK, version", rdagent.__version__)
+          EOF
+
+  security:
+    name: Secret scan (Gitleaks) and dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Both tools write a report and a summary for explicit review. Their findings are reviewed by hand
+      # before release; until that review has been done once, they do not fail the build.
+      - name: Gitleaks, every commit on every ref (redacted)
+        continue-on-error: true
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          git fetch --tags --force
+          "$RUNNER_TEMP/gitleaks" detect --source . --log-opts="--all" --redact \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks.json" --exit-code 0
+          python - "$RUNNER_TEMP/gitleaks.json" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import collections, json, sys
+          rows = json.load(open(sys.argv[1]))
+          print(f"### Gitleaks: {len(rows)} finding(s), all refs, values redacted\n")
+          for (rule, path), n in sorted(collections.Counter((r["RuleID"], r["File"]) for r in rows).items()):
+              print(f"- `{rule}` in `{path}`: {n}")
+          EOF
+      - name: pip-audit, all extras
+        continue-on-error: true
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,semantic,pg]" pip-audit
+          pip-audit --skip-editable --format json --output "$RUNNER_TEMP/pip-audit.json" || true
+          python - "$RUNNER_TEMP/pip-audit.json" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import json, sys
+          deps = json.load(open(sys.argv[1]))["dependencies"]
+          vulns = [(d["name"], d["version"], v) for d in deps for v in d.get("vulns", [])]
+          print(f"### pip-audit: {len(deps)} packages, {len(vulns)} known vulnerabilit(ies)\n")
+          for name, version, v in vulns:
+              print(f"- {name} {version}: {v['id']} (fixed in {', '.join(v.get('fix_versions', [])) or 'no fix'})")
+          EOF
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: |
+            ${{ runner.temp }}/gitleaks.json
+            ${{ runner.temp }}/pip-audit.json
           if-no-files-found: ignore

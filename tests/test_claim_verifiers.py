@@ -26,8 +26,10 @@ PROOF = ("Standard Flood Insurance Policy, General Property Form: Requirements i
 
 try:
     nli_snapshot()
+    import onnxruntime  # noqa: F401  (the semantic extra; absent from a base install)
+
     HAVE_NLI = True
-except FileNotFoundError:
+except (FileNotFoundError, ImportError):
     HAVE_NLI = False
 
 
