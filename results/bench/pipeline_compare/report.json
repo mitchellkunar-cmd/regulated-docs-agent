@@ -1,0 +1,1700 @@
+{
+  "runs": [
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+    },
+    {
+      "config": "B",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T133638Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-dev-d60966",
+      "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+    },
+    {
+      "config": "C",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T133900Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-dev-8dfae6",
+      "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+    },
+    {
+      "config": "D",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T134036Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-dev-febfe0",
+      "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+    },
+    {
+      "config": "B",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T134426Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-adversarial-dd2186",
+      "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+    },
+    {
+      "config": "C",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T134454Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-adversarial-72ebac",
+      "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+    },
+    {
+      "config": "D",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T134522Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-adversarial-d9d0a6",
+      "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+    },
+    {
+      "config": "B",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T134608Z-hybrid(ctx-title)+grounded[B-replay]-insurance-dev-42f0ec",
+      "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+    },
+    {
+      "config": "C",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T134744Z-hybrid(ctx-title)+grounded[C-replay]-insurance-dev-e0d67a",
+      "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+    },
+    {
+      "config": "D",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T134849Z-hybrid(ctx-title)+grounded[D-replay]-insurance-dev-419620",
+      "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+    },
+    {
+      "config": "B",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T135107Z-hybrid(ctx-title)+grounded[B-replay]-insurance-adversarial-d7ef4d",
+      "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+    },
+    {
+      "config": "C",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T135141Z-hybrid(ctx-title)+grounded[C-replay]-insurance-adversarial-39f217",
+      "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+    },
+    {
+      "config": "D",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T135209Z-hybrid(ctx-title)+grounded[D-replay]-insurance-adversarial-59b27d",
+      "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T135627Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-20f68b",
+      "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T140112Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-a3f93f",
+      "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-a48426"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T140333Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-5cbdab"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T140226Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-4230d3",
+      "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T140459Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-a5221d",
+      "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T140424Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-542144"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T140713Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-349784"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T140822Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-3e428b"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T141203Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-a8830b"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f"
+    },
+    {
+      "config": "A",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T141254Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-278c55"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T141533Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-3ed6d0"
+    },
+    {
+      "config": "A-sonnet",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T141542Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-dev-96dc30"
+    },
+    {
+      "config": "A-sonnet",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T141709Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-adversarial-5268cb"
+    },
+    {
+      "config": "A-sonnet",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T141722Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-dev-253bd3"
+    },
+    {
+      "config": "A-sonnet",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T141752Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-adversarial-248366"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T141532Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-1c6056",
+      "source_run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T141633Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-9a39c1"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 1,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T142029Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-2e7a00",
+      "source_run": "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T142045Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-ef4468"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T142127Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-23d3b8"
+    },
+    {
+      "config": "A-mq",
+      "mode": "live",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T142325Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-be159b"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T142120Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-698d61",
+      "source_run": "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 1,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T142429Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-7dcc07",
+      "source_run": "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f"
+    },
+    {
+      "config": "E",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T141850Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-dev-68dfd7"
+    },
+    {
+      "config": "E",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T142707Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-adversarial-822e9b"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "dev",
+      "run": "20261215T142526Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-807b0c",
+      "source_run": "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 2,
+      "domain": "fda_manufacturing",
+      "split": "adversarial",
+      "run": "20261215T143007Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-f3fe9d",
+      "source_run": "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc"
+    },
+    {
+      "config": "E",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T142844Z-hybrid(ctx-title)+grounded[E]-insurance-dev-ee297a"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "dev",
+      "run": "20261215T143056Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-92fba0",
+      "source_run": "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f"
+    },
+    {
+      "config": "E",
+      "mode": "live",
+      "repeat": 0,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T143425Z-hybrid(ctx-title)+grounded[E]-insurance-adversarial-4f44cb"
+    },
+    {
+      "config": "E",
+      "mode": "replay",
+      "repeat": 2,
+      "domain": "insurance",
+      "split": "adversarial",
+      "run": "20261215T143525Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-2fb4e3",
+      "source_run": "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622"
+    }
+  ],
+  "configurations": {
+    "A live rep0": {
+      "all": {
+        "n": 73,
+        "correct": 65,
+        "answerable_n": 58,
+        "answerable_correct": 51,
+        "unanswerable_n": 15,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.9224,
+        "citation_precision": 0.7882,
+        "citation_recall": 0.9282,
+        "claims": 232,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.00159,
+        "cost_total": 0.116057,
+        "p50_latency_s": 4.618,
+        "p95_latency_s": 13.652,
+        "calls_per_question": 1.096,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 50,
+        "answerable_n": 47,
+        "answerable_correct": 42,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9468,
+        "citation_precision": 0.7644,
+        "citation_recall": 0.9468,
+        "claims": 203,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001655,
+        "cost_total": 0.091007,
+        "p50_latency_s": 4.581,
+        "p95_latency_s": 13.711,
+        "calls_per_question": 1.109,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 15,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.8611,
+        "citation_recall": 0.8485,
+        "claims": 29,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.001392,
+        "cost_total": 0.02505,
+        "p50_latency_s": 5.372,
+        "p95_latency_s": 11.698,
+        "calls_per_question": 1.056,
+        "errors": 0
+      }
+    },
+    "A live rep1": {
+      "all": {
+        "n": 73,
+        "correct": 65,
+        "answerable_n": 58,
+        "answerable_correct": 50,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.9138,
+        "citation_precision": 0.7683,
+        "citation_recall": 0.9109,
+        "claims": 232,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.001548,
+        "cost_total": 0.112992,
+        "p50_latency_s": 5.018,
+        "p95_latency_s": 14.099,
+        "calls_per_question": 1.068,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 49,
+        "answerable_n": 47,
+        "answerable_correct": 41,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9362,
+        "citation_precision": 0.7348,
+        "citation_recall": 0.9255,
+        "claims": 198,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001599,
+        "cost_total": 0.087965,
+        "p50_latency_s": 6.008,
+        "p95_latency_s": 15.481,
+        "calls_per_question": 1.073,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 16,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.8704,
+        "citation_recall": 0.8485,
+        "claims": 34,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.00139,
+        "cost_total": 0.025027,
+        "p50_latency_s": 4.645,
+        "p95_latency_s": 14.099,
+        "calls_per_question": 1.056,
+        "errors": 0
+      }
+    },
+    "A live rep2": {
+      "all": {
+        "n": 73,
+        "correct": 60,
+        "answerable_n": 58,
+        "answerable_correct": 46,
+        "unanswerable_n": 15,
+        "false_answers": 1,
+        "false_declines": 2,
+        "facts_covered": 0.8362,
+        "citation_precision": 0.7791,
+        "citation_recall": 0.8851,
+        "claims": 233,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.001619,
+        "cost_total": 0.11819,
+        "p50_latency_s": 5.713,
+        "p95_latency_s": 13.766,
+        "calls_per_question": 1.096,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 46,
+        "answerable_n": 47,
+        "answerable_correct": 38,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8617,
+        "citation_precision": 0.7765,
+        "citation_recall": 0.9149,
+        "claims": 200,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001713,
+        "cost_total": 0.09422,
+        "p50_latency_s": 5.804,
+        "p95_latency_s": 17.982,
+        "calls_per_question": 1.127,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 14,
+        "answerable_n": 11,
+        "answerable_correct": 8,
+        "unanswerable_n": 7,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.7273,
+        "citation_precision": 0.787,
+        "citation_recall": 0.7576,
+        "claims": 33,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.001332,
+        "cost_total": 0.02397,
+        "p50_latency_s": 4.599,
+        "p95_latency_s": 13.499,
+        "calls_per_question": 1.0,
+        "errors": 0
+      }
+    },
+    "A-mq live rep0": {
+      "all": {
+        "n": 73,
+        "correct": 61,
+        "answerable_n": 58,
+        "answerable_correct": 47,
+        "unanswerable_n": 15,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.8966,
+        "citation_precision": 0.7637,
+        "citation_recall": 0.8937,
+        "claims": 229,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.001567,
+        "cost_total": 0.114421,
+        "p50_latency_s": 6.221,
+        "p95_latency_s": 18.403,
+        "calls_per_question": 1.055,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 47,
+        "answerable_n": 47,
+        "answerable_correct": 39,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9255,
+        "citation_precision": 0.7712,
+        "citation_recall": 0.9255,
+        "claims": 197,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.001644,
+        "cost_total": 0.090426,
+        "p50_latency_s": 7.021,
+        "p95_latency_s": 18.814,
+        "calls_per_question": 1.073,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 14,
+        "answerable_n": 11,
+        "answerable_correct": 8,
+        "unanswerable_n": 7,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.7727,
+        "citation_precision": 0.7407,
+        "citation_recall": 0.7576,
+        "claims": 32,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 0,
+        "cost_per_question": 0.001333,
+        "cost_total": 0.023995,
+        "p50_latency_s": 4.905,
+        "p95_latency_s": 16.78,
+        "calls_per_question": 1.0,
+        "errors": 0
+      }
+    },
+    "A-mq live rep1": {
+      "all": {
+        "n": 73,
+        "correct": 63,
+        "answerable_n": 58,
+        "answerable_correct": 48,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 2,
+        "facts_covered": 0.8966,
+        "citation_precision": 0.7999,
+        "citation_recall": 0.8678,
+        "claims": 224,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001466,
+        "cost_total": 0.107022,
+        "p50_latency_s": 4.925,
+        "p95_latency_s": 15.832,
+        "calls_per_question": 1.014,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 48,
+        "answerable_n": 47,
+        "answerable_correct": 40,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9255,
+        "citation_precision": 0.7981,
+        "citation_recall": 0.9149,
+        "claims": 196,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001523,
+        "cost_total": 0.083786,
+        "p50_latency_s": 5.432,
+        "p95_latency_s": 15.832,
+        "calls_per_question": 1.018,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 15,
+        "answerable_n": 11,
+        "answerable_correct": 8,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 2,
+        "facts_covered": 0.7727,
+        "citation_precision": 0.8056,
+        "citation_recall": 0.6667,
+        "claims": 28,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 0,
+        "cost_per_question": 0.001291,
+        "cost_total": 0.023236,
+        "p50_latency_s": 4.68,
+        "p95_latency_s": 17.258,
+        "calls_per_question": 1.0,
+        "errors": 0
+      }
+    },
+    "A-mq live rep2": {
+      "all": {
+        "n": 73,
+        "correct": 66,
+        "answerable_n": 58,
+        "answerable_correct": 52,
+        "unanswerable_n": 15,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.9397,
+        "citation_precision": 0.7974,
+        "citation_recall": 0.9282,
+        "claims": 233,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.001539,
+        "cost_total": 0.112349,
+        "p50_latency_s": 4.798,
+        "p95_latency_s": 15.065,
+        "calls_per_question": 1.041,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 51,
+        "answerable_n": 47,
+        "answerable_correct": 43,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9574,
+        "citation_precision": 0.8159,
+        "citation_recall": 0.9681,
+        "claims": 200,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.001616,
+        "cost_total": 0.088897,
+        "p50_latency_s": 5.547,
+        "p95_latency_s": 17.202,
+        "calls_per_question": 1.055,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 15,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.8636,
+        "citation_precision": 0.7407,
+        "citation_recall": 0.7576,
+        "claims": 33,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 0,
+        "cost_per_question": 0.001303,
+        "cost_total": 0.023452,
+        "p50_latency_s": 4.655,
+        "p95_latency_s": 14.935,
+        "calls_per_question": 1.0,
+        "errors": 0
+      }
+    },
+    "A-sonnet live rep0": {
+      "all": {
+        "n": 24,
+        "correct": 21,
+        "answerable_n": 17,
+        "answerable_correct": 14,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 2,
+        "facts_covered": 0.8529,
+        "citation_precision": 0.6979,
+        "citation_recall": 0.8529,
+        "claims": 65,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 4,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.022117,
+        "cost_total": 0.530814,
+        "p50_latency_s": 4.869,
+        "p95_latency_s": 11.661,
+        "calls_per_question": 1.0,
+        "errors": 0
+      },
+      "dev": {
+        "n": 15,
+        "correct": 13,
+        "answerable_n": 12,
+        "answerable_correct": 10,
+        "unanswerable_n": 3,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.875,
+        "citation_precision": 0.6389,
+        "citation_recall": 0.875,
+        "claims": 49,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 3,
+        "multi_doc_correct": 2,
+        "cost_per_question": 0.023548,
+        "cost_total": 0.353226,
+        "p50_latency_s": 4.997,
+        "p95_latency_s": 36.155,
+        "calls_per_question": 1.0,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 9,
+        "correct": 8,
+        "answerable_n": 5,
+        "answerable_correct": 4,
+        "unanswerable_n": 4,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8,
+        "citation_precision": 0.7963,
+        "citation_recall": 0.8,
+        "claims": 16,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.019732,
+        "cost_total": 0.177588,
+        "p50_latency_s": 2.864,
+        "p95_latency_s": 9.65,
+        "calls_per_question": 1.0,
+        "errors": 0
+      }
+    },
+    "B replay rep0": {
+      "all": {
+        "n": 73,
+        "correct": 58,
+        "answerable_n": 58,
+        "answerable_correct": 44,
+        "unanswerable_n": 15,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.8477,
+        "citation_precision": 0.7797,
+        "citation_recall": 0.8879,
+        "claims": 212,
+        "claims_unsupported_scorer": 3,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.002217,
+        "cost_total": 0.161822,
+        "p50_latency_s": 8.773,
+        "p95_latency_s": 19.493,
+        "calls_per_question": 2.685,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 45,
+        "answerable_n": 47,
+        "answerable_correct": 37,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.8865,
+        "citation_precision": 0.753,
+        "citation_recall": 0.8972,
+        "claims": 187,
+        "claims_unsupported_scorer": 2,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 2,
+        "cost_per_question": 0.00236,
+        "cost_total": 0.129777,
+        "p50_latency_s": 8.532,
+        "p95_latency_s": 20.766,
+        "calls_per_question": 2.818,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 13,
+        "answerable_n": 11,
+        "answerable_correct": 7,
+        "unanswerable_n": 7,
+        "false_answers": 1,
+        "false_declines": 1,
+        "facts_covered": 0.6818,
+        "citation_precision": 0.8611,
+        "citation_recall": 0.8485,
+        "claims": 25,
+        "claims_unsupported_scorer": 1,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.00178,
+        "cost_total": 0.032045,
+        "p50_latency_s": 9.461,
+        "p95_latency_s": 15.768,
+        "calls_per_question": 2.278,
+        "errors": 0
+      }
+    },
+    "C replay rep0": {
+      "all": {
+        "n": 73,
+        "correct": 61,
+        "answerable_n": 58,
+        "answerable_correct": 46,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 7,
+        "facts_covered": 0.8276,
+        "citation_precision": 0.7506,
+        "citation_recall": 0.8333,
+        "claims": 208,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.001928,
+        "cost_total": 0.14076,
+        "p50_latency_s": 7.647,
+        "p95_latency_s": 17.405,
+        "calls_per_question": 1.89,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 45,
+        "answerable_n": 47,
+        "answerable_correct": 37,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 6,
+        "facts_covered": 0.8298,
+        "citation_precision": 0.6962,
+        "citation_recall": 0.8298,
+        "claims": 180,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.002023,
+        "cost_total": 0.111249,
+        "p50_latency_s": 7.647,
+        "p95_latency_s": 18.104,
+        "calls_per_question": 1.964,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 16,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.9167,
+        "citation_recall": 0.8485,
+        "claims": 28,
+        "claims_unsupported_scorer": 0,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.001639,
+        "cost_total": 0.029511,
+        "p50_latency_s": 8.918,
+        "p95_latency_s": 14.07,
+        "calls_per_question": 1.667,
+        "errors": 0
+      }
+    },
+    "D replay rep0": {
+      "all": {
+        "n": 73,
+        "correct": 58,
+        "answerable_n": 58,
+        "answerable_correct": 43,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 6,
+        "facts_covered": 0.8017,
+        "citation_precision": 0.7477,
+        "citation_recall": 0.8333,
+        "claims": 200,
+        "claims_unsupported_scorer": 3,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 3,
+        "cost_per_question": 0.002518,
+        "cost_total": 0.18383,
+        "p50_latency_s": 12.212,
+        "p95_latency_s": 22.867,
+        "calls_per_question": 3.479,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 45,
+        "answerable_n": 47,
+        "answerable_correct": 37,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 3,
+        "facts_covered": 0.8511,
+        "citation_precision": 0.7288,
+        "citation_recall": 0.8723,
+        "claims": 176,
+        "claims_unsupported_scorer": 2,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 2,
+        "cost_per_question": 0.002686,
+        "cost_total": 0.147741,
+        "p50_latency_s": 12.328,
+        "p95_latency_s": 23.436,
+        "calls_per_question": 3.673,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 13,
+        "answerable_n": 11,
+        "answerable_correct": 6,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 3,
+        "facts_covered": 0.5909,
+        "citation_precision": 0.8056,
+        "citation_recall": 0.6667,
+        "claims": 24,
+        "claims_unsupported_scorer": 1,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.002005,
+        "cost_total": 0.036089,
+        "p50_latency_s": 11.335,
+        "p95_latency_s": 20.074,
+        "calls_per_question": 2.889,
+        "errors": 0
+      }
+    },
+    "E live rep0": {
+      "all": {
+        "n": 73,
+        "correct": 68,
+        "answerable_n": 58,
+        "answerable_correct": 53,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.9397,
+        "citation_precision": 0.7997,
+        "citation_recall": 0.9282,
+        "claims": 236,
+        "claims_unsupported_scorer": 5,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 6,
+        "cost_per_question": 0.002944,
+        "cost_total": 0.214904,
+        "p50_latency_s": 13.408,
+        "p95_latency_s": 36.663,
+        "calls_per_question": 4.438,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 52,
+        "answerable_n": 47,
+        "answerable_correct": 44,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9681,
+        "citation_precision": 0.7614,
+        "citation_recall": 0.9468,
+        "claims": 205,
+        "claims_unsupported_scorer": 3,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.003032,
+        "cost_total": 0.166752,
+        "p50_latency_s": 13.753,
+        "p95_latency_s": 36.663,
+        "calls_per_question": 4.618,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 16,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.9167,
+        "citation_recall": 0.8485,
+        "claims": 31,
+        "claims_unsupported_scorer": 2,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.002675,
+        "cost_total": 0.048152,
+        "p50_latency_s": 12.543,
+        "p95_latency_s": 39.32,
+        "calls_per_question": 3.889,
+        "errors": 0
+      }
+    },
+    "E replay rep0": {
+      "all": {
+        "n": 73,
+        "correct": 67,
+        "answerable_n": 58,
+        "answerable_correct": 52,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.931,
+        "citation_precision": 0.7974,
+        "citation_recall": 0.9282,
+        "claims": 234,
+        "claims_unsupported_scorer": 10,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 6,
+        "cost_per_question": 0.002851,
+        "cost_total": 0.208159,
+        "p50_latency_s": 12.157,
+        "p95_latency_s": 26.674,
+        "calls_per_question": 4.274,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 51,
+        "answerable_n": 47,
+        "answerable_correct": 43,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9574,
+        "citation_precision": 0.7583,
+        "citation_recall": 0.9468,
+        "claims": 205,
+        "claims_unsupported_scorer": 8,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.002891,
+        "cost_total": 0.158988,
+        "p50_latency_s": 12.157,
+        "p95_latency_s": 26.674,
+        "calls_per_question": 4.327,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 16,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.9167,
+        "citation_recall": 0.8485,
+        "claims": 29,
+        "claims_unsupported_scorer": 2,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.002732,
+        "cost_total": 0.049171,
+        "p50_latency_s": 13.145,
+        "p95_latency_s": 28.191,
+        "calls_per_question": 4.111,
+        "errors": 0
+      }
+    },
+    "E replay rep1": {
+      "all": {
+        "n": 73,
+        "correct": 65,
+        "answerable_n": 58,
+        "answerable_correct": 50,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.9138,
+        "citation_precision": 0.766,
+        "citation_recall": 0.9109,
+        "claims": 230,
+        "claims_unsupported_scorer": 8,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.002894,
+        "cost_total": 0.211252,
+        "p50_latency_s": 12.742,
+        "p95_latency_s": 28.483,
+        "calls_per_question": 4.438,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 49,
+        "answerable_n": 47,
+        "answerable_correct": 41,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 0,
+        "facts_covered": 0.9362,
+        "citation_precision": 0.7318,
+        "citation_recall": 0.9255,
+        "claims": 196,
+        "claims_unsupported_scorer": 7,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.003,
+        "cost_total": 0.16499,
+        "p50_latency_s": 13.647,
+        "p95_latency_s": 37.903,
+        "calls_per_question": 4.673,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 16,
+        "answerable_n": 11,
+        "answerable_correct": 9,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 1,
+        "facts_covered": 0.8182,
+        "citation_precision": 0.8704,
+        "citation_recall": 0.8485,
+        "claims": 34,
+        "claims_unsupported_scorer": 1,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.00257,
+        "cost_total": 0.046262,
+        "p50_latency_s": 12.009,
+        "p95_latency_s": 24.259,
+        "calls_per_question": 3.722,
+        "errors": 0
+      }
+    },
+    "E replay rep2": {
+      "all": {
+        "n": 73,
+        "correct": 62,
+        "answerable_n": 58,
+        "answerable_correct": 47,
+        "unanswerable_n": 15,
+        "false_answers": 0,
+        "false_declines": 4,
+        "facts_covered": 0.8649,
+        "citation_precision": 0.7711,
+        "citation_recall": 0.8678,
+        "claims": 229,
+        "claims_unsupported_scorer": 10,
+        "multi_doc_n": 8,
+        "multi_doc_correct": 5,
+        "cost_per_question": 0.003197,
+        "cost_total": 0.233403,
+        "p50_latency_s": 13.914,
+        "p95_latency_s": 38.828,
+        "calls_per_question": 4.767,
+        "errors": 0
+      },
+      "dev": {
+        "n": 55,
+        "correct": 47,
+        "answerable_n": 47,
+        "answerable_correct": 39,
+        "unanswerable_n": 8,
+        "false_answers": 0,
+        "false_declines": 2,
+        "facts_covered": 0.8972,
+        "citation_precision": 0.7553,
+        "citation_recall": 0.8936,
+        "claims": 198,
+        "claims_unsupported_scorer": 8,
+        "multi_doc_n": 7,
+        "multi_doc_correct": 4,
+        "cost_per_question": 0.00341,
+        "cost_total": 0.187568,
+        "p50_latency_s": 15.35,
+        "p95_latency_s": 39.61,
+        "calls_per_question": 5.164,
+        "errors": 0
+      },
+      "adversarial": {
+        "n": 18,
+        "correct": 15,
+        "answerable_n": 11,
+        "answerable_correct": 8,
+        "unanswerable_n": 7,
+        "false_answers": 0,
+        "false_declines": 2,
+        "facts_covered": 0.7273,
+        "citation_precision": 0.8194,
+        "citation_recall": 0.7576,
+        "claims": 31,
+        "claims_unsupported_scorer": 2,
+        "multi_doc_n": 1,
+        "multi_doc_correct": 1,
+        "cost_per_question": 0.002546,
+        "cost_total": 0.045835,
+        "p50_latency_s": 10.878,
+        "p95_latency_s": 31.023,
+        "calls_per_question": 3.556,
+        "errors": 0
+      }
+    }
+  },
+  "transitions": {
+    "A-mq live rep0 vs A rep0": {
+      "ok->ok": 60,
+      "ok->wrong": 5,
+      "wrong->wrong": 7,
+      "wrong->ok": 1,
+      "fixed": [
+        "fda-039"
+      ],
+      "broken": [
+        "adv-ins-01",
+        "fda-018",
+        "fda-038",
+        "fda-043",
+        "fda-052"
+      ]
+    },
+    "A-mq live rep1 vs A rep1": {
+      "ok->ok": 61,
+      "ok->wrong": 4,
+      "wrong->wrong": 6,
+      "wrong->ok": 2,
+      "fixed": [
+        "adv-ins-07",
+        "fda-043"
+      ],
+      "broken": [
+        "adv-fda-05",
+        "adv-ins-01",
+        "fda-022",
+        "fda-039"
+      ]
+    },
+    "A-mq live rep2 vs A rep2": {
+      "ok->ok": 58,
+      "wrong->ok": 8,
+      "ok->wrong": 2,
+      "wrong->wrong": 5,
+      "fixed": [
+        "adv-fda-05",
+        "adv-ins-07",
+        "fda-040",
+        "fda-051",
+        "fda-052",
+        "ins-011",
+        "ins-017",
+        "ins-033"
+      ],
+      "broken": [
+        "adv-ins-01",
+        "fda-022"
+      ]
+    },
+    "A-sonnet live rep0 vs A rep0": {
+      "ok->ok": 20,
+      "ok->wrong": 2,
+      "wrong->ok": 1,
+      "wrong->wrong": 1,
+      "fixed": [
+        "adv-ins-02"
+      ],
+      "broken": [
+        "adv-fda-05",
+        "ins-033"
+      ]
+    },
+    "B replay rep0 vs A rep0": {
+      "ok->ok": 58,
+      "ok->wrong": 7,
+      "wrong->wrong": 8,
+      "fixed": [],
+      "broken": [
+        "adv-fda-07",
+        "adv-ins-10",
+        "fda-005",
+        "fda-043",
+        "fda-052",
+        "ins-006",
+        "ins-022"
+      ]
+    },
+    "C replay rep0 vs A rep0": {
+      "ok->ok": 60,
+      "wrong->ok": 1,
+      "wrong->wrong": 7,
+      "ok->wrong": 5,
+      "fixed": [
+        "adv-ins-02"
+      ],
+      "broken": [
+        "fda-008",
+        "fda-017",
+        "ins-010",
+        "ins-014",
+        "ins-021"
+      ]
+    },
+    "D replay rep0 vs A rep0": {
+      "ok->ok": 57,
+      "ok->wrong": 8,
+      "wrong->ok": 1,
+      "wrong->wrong": 7,
+      "fixed": [
+        "adv-ins-02"
+      ],
+      "broken": [
+        "adv-fda-06",
+        "adv-fda-07",
+        "adv-ins-10",
+        "fda-005",
+        "fda-043",
+        "fda-052",
+        "ins-013",
+        "ins-022"
+      ]
+    },
+    "E live rep0 vs A rep0": {
+      "ok->ok": 65,
+      "wrong->ok": 3,
+      "wrong->wrong": 5,
+      "fixed": [
+        "adv-ins-02",
+        "fda-039",
+        "fda-051"
+      ],
+      "broken": []
+    },
+    "E replay rep0 vs A rep0": {
+      "ok->ok": 65,
+      "wrong->ok": 2,
+      "wrong->wrong": 6,
+      "fixed": [
+        "adv-ins-02",
+        "fda-039"
+      ],
+      "broken": []
+    },
+    "E replay rep1 vs A rep1": {
+      "ok->ok": 65,
+      "wrong->wrong": 8,
+      "fixed": [],
+      "broken": []
+    },
+    "E replay rep2 vs A rep2": {
+      "ok->ok": 58,
+      "wrong->ok": 4,
+      "wrong->wrong": 9,
+      "ok->wrong": 2,
+      "fixed": [
+        "adv-fda-05",
+        "adv-ins-02",
+        "ins-011",
+        "ins-017"
+      ],
+      "broken": [
+        "adv-ins-09",
+        "ins-032"
+      ]
+    }
+  },
+  "repeats": {
+    "A live": {
+      "correct": [
+        65,
+        65,
+        60
+      ],
+      "n": 73,
+      "cost": [
+        0.116057,
+        0.112992,
+        0.11819
+      ],
+      "mean": 63.33,
+      "min": 60,
+      "max": 65
+    },
+    "B replay": {
+      "correct": [
+        58
+      ],
+      "n": 73,
+      "cost": [
+        0.161822
+      ],
+      "mean": 58,
+      "min": 58,
+      "max": 58
+    },
+    "C replay": {
+      "correct": [
+        61
+      ],
+      "n": 73,
+      "cost": [
+        0.14076
+      ],
+      "mean": 61,
+      "min": 61,
+      "max": 61
+    },
+    "D replay": {
+      "correct": [
+        58
+      ],
+      "n": 73,
+      "cost": [
+        0.18383
+      ],
+      "mean": 58,
+      "min": 58,
+      "max": 58
+    },
+    "E replay": {
+      "correct": [
+        67,
+        65,
+        62
+      ],
+      "n": 73,
+      "cost": [
+        0.208159,
+        0.211252,
+        0.233403
+      ],
+      "mean": 64.67,
+      "min": 62,
+      "max": 67
+    },
+    "A-mq live": {
+      "correct": [
+        61,
+        63,
+        66
+      ],
+      "n": 73,
+      "cost": [
+        0.114421,
+        0.107022,
+        0.112349
+      ],
+      "mean": 63.33,
+      "min": 61,
+      "max": 66
+    },
+    "A-sonnet live": {
+      "correct": [
+        21
+      ],
+      "n": 24,
+      "cost": [
+        0.530814
+      ],
+      "mean": 21,
+      "min": 21,
+      "max": 21
+    },
+    "E live": {
+      "correct": [
+        68
+      ],
+      "n": 73,
+      "cost": [
+        0.214904
+      ],
+      "mean": 68,
+      "min": 68,
+      "max": 68
+    }
+  }
+}

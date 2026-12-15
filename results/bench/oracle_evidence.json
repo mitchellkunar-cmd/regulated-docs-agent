@@ -1,0 +1,105 @@
+{
+  "questions": {
+    "adv-fda-05": {
+      "a_runs_wrong": 1,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    },
+    "fda-033": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.5
+    },
+    "fda-039": {
+      "a_runs_wrong": 2,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    },
+    "fda-040": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.5
+    },
+    "fda-043": {
+      "a_runs_wrong": 1,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    },
+    "fda-051": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.5
+    },
+    "fda-052": {
+      "a_runs_wrong": 2,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.5
+    },
+    "adv-ins-06": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.0
+    },
+    "adv-ins-07": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.0
+    },
+    "ins-011": {
+      "a_runs_wrong": 1,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    },
+    "ins-017": {
+      "a_runs_wrong": 1,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    },
+    "ins-025": {
+      "a_runs_wrong": 3,
+      "of_runs": 3,
+      "oracle_correct": false,
+      "oracle_facts": 0.5
+    },
+    "ins-033": {
+      "a_runs_wrong": 1,
+      "of_runs": 3,
+      "oracle_correct": true,
+      "oracle_facts": 1.0
+    }
+  },
+  "runs": [
+    "20261215T142010Z-oracle+grounded[A]-fda_manufacturing-adversarial-93389e",
+    "20261215T142046Z-oracle+grounded[A]-fda_manufacturing-dev-cf85e5",
+    "20261215T142136Z-oracle+grounded[A]-insurance-adversarial-230727",
+    "20261215T142149Z-oracle+grounded[A]-insurance-dev-6f7629"
+  ],
+  "fixed_by_gold_evidence": [
+    "adv-fda-05",
+    "fda-039",
+    "fda-043",
+    "ins-011",
+    "ins-017",
+    "ins-033"
+  ],
+  "still_wrong_with_gold_evidence": [
+    "adv-ins-06",
+    "adv-ins-07",
+    "fda-033",
+    "fda-040",
+    "fda-051",
+    "fda-052",
+    "ins-025"
+  ]
+}

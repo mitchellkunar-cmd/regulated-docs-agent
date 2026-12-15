@@ -6,6 +6,20 @@ Each version has a full record in `docs/releases/`, with its scores and the hash
 
 Retrieval and answering separated; a deterministic evidence answerer; a model-backed grounded answerer, now measured on Claude Haiku 5.5; a faster retrieval engine; contextual embeddings; an optional PostgreSQL + pgvector backend with row-level security; deeper metrics; adversarial cases. Details: [docs/IMPROVEMENT_REPORT.md](docs/IMPROVEMENT_REPORT.md), [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) (E0 to E20), [docs/RETRIEVAL.md](docs/RETRIEVAL.md) and [docs/STORAGE.md](docs/STORAGE.md).
 
+- **Verification pipeline, second pass, routing and retrieval intelligence (E21–E28, options, not default)** ([docs/VERIFICATION_PIPELINE.md](docs/VERIFICATION_PIPELINE.md)):
+  - **What was added:**
+    - an 8-step semantic verification backend with deterministic citation, quote, value and modality checks (modality used as signals);
+    - an LLM verifier in individual, bounded-parallel or batched mode, with optional repair and an answer rebuilt from verified claims;
+    - a separate post-generation sufficiency judge with one bounded follow-up search;
+    - trigger-based escalation to a stronger model;
+    - evidence-planning and multi-query retrievers;
+    - a provider-agnostic judge interface, a blind human-review page, validation-set intake;
+    - transactional spending reservations.
+  - **Results on identical recorded answers (73 questions):**
+    - verification alone: 58 correct, against 65 for the original answerer;
+    - with repair, the second pass and the follow-up search: 67, 65 and 62 against 65, 65 and 60 (not significant).
+  - **What stays and what was rejected:** the default is unchanged. Sonnet 5.5 escalation, cross-encoder reranking and evidence planning were rejected.
+  - **Claim benchmark:** its split leaked across passages and was re-split by source passage; the conclusions hold. Phase spend $1.93.
 - **Evidence sufficiency (E17, option, not default)** ([docs/SUFFICIENCY.md](docs/SUFFICIENCY.md)): six outcomes (supported, supported with limitations, clarification required, conflicting, insufficient evidence, unreliable extraction); a definitive answer only when every core requirement is established by a verified claim; the free-text answer rebuilt from sentences that pass the check. On 21 new development cases 12/21 → 19/21 (redacted values 0/6 → 6/6). On ordinary dev questions it declines too much (insurance 20/21 → 15/21, FDA 30/34 → 28/34), so it stays off by default.
 - **Claim verifiers compared (E18)** ([docs/CLAIM_VERIFICATION.md](docs/CLAIM_VERIFICATION.md)): 408 constructed claims. Unsupported accepted / supported rejected (evaluation half): lexical 109/150, 5/59; local NLI 7/150, 28/59; LLM verifier 3/150, 7/59. The gate is still lexical; nothing is claimed as semantically grounded.
 - **Scorer v2 draft (E20)** ([docs/SCORER_V2.md](docs/SCORER_V2.md)): semantic components beside the frozen v1; with a local NLI judge it fixes none of v1's 8 failures and adds 5 doubtful ones. A 43-row human labeling sheet is ready; adoption criteria are fixed in advance. v1 remains the reported scorer.

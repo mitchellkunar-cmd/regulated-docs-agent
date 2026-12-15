@@ -1,0 +1,158 @@
+{
+  "run_id": "20261215T142010Z-oracle+grounded[A]-fda_manufacturing-adversarial-93389e",
+  "started": "2026-12-15T14:20:10+00:00",
+  "finished": "2026-12-15T14:20:45+00:00",
+  "git": {
+    "commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "oracle+grounded[A]",
+    "config": {
+      "retriever": {
+        "retriever": "oracle",
+        "distractors": true,
+        "structured": {
+          "k": 5,
+          "cite": 2,
+          "k1": 1.2,
+          "b": 0.75,
+          "title_weight": 3,
+          "heading_weight": 2,
+          "route_bonus": 0.6,
+          "max_per_doc": 3,
+          "min_overlap": 0.5,
+          "model": "none",
+          "allocate": 1,
+          "neighbors": 0,
+          "prefilter": false,
+          "passages": 391,
+          "aliases": 69,
+          "query_synonyms": {
+            "smell": [
+              "organoleptic"
+            ],
+            "taste": [
+              "organoleptic"
+            ],
+            "visual check": [
+              "organoleptic examination"
+            ],
+            "sensory": [
+              "organoleptic"
+            ],
+            "certificate of analysis": [
+              "report of analysis"
+            ],
+            "coa": [
+              "report of analysis"
+            ],
+            "vendor": [
+              "supplier"
+            ],
+            "rework": [
+              "reprocessing"
+            ],
+            "keep records": [
+              "retained",
+              "maintained"
+            ],
+            "record retention": [
+              "retained"
+            ],
+            "expiry": [
+              "expiration"
+            ],
+            "shelf life": [
+              "expiration dating"
+            ],
+            "flood": [
+              "natural disasters"
+            ],
+            "hurricane": [
+              "natural disasters"
+            ],
+            "storm": [
+              "natural disasters"
+            ],
+            "deviation": [
+              "discrepancy",
+              "investigation"
+            ],
+            "out of spec": [
+              "specifications"
+            ],
+            "sop": [
+              "written procedures"
+            ],
+            "lab": [
+              "laboratory"
+            ],
+            "repeat offender": [
+              "repeat violations"
+            ]
+          }
+        }
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 2.8,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": true,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "68869da91bca188502a953f98f23915a2e33fb3f3009cc5c5a507ae2da415d66"
+  },
+  "eval_set": {
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "cases": 1,
+    "sha256": "5710e044f0b45347e4e0c5eb8ac4115e2f32f4be334b67f4f56cbb91398d48a5"
+  },
+  "corpus": {
+    "passages_sha256": "0ef2cffbd2bbbcec5abdacde8d81afffcc972550995a9f43c74bc3afe25fd7b1"
+  },
+  "lock_sha256": "b03b91de102a79b5accdbd093ee8348255f44453b3cdb9d4d796320546d8f7e7",
+  "scorer": "v1",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "ff67b94ec83b5dae5e12f9552f076ae6baacdef59a204ac106ae8ec6b25c6531",
+    "traces.jsonl": "90213ede15c5eb2c663ba2764c73905959789ffa714d219b4638d42261b7833f",
+    "summary.json": "91966fdc2bda4115b4e0a03eec61ddbdaa166b4b68477ec96b470042fa03d3c9",
+    "report.md": "b77e1c93a8220428530e42f311d5bfdde3010f057920da0209fe14e5c3173243"
+  }
+}

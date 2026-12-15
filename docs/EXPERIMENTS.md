@@ -685,3 +685,151 @@ read-only to the frozen E15 dev and adversarial runs (73 answers), with the NLI 
 
 **Phase spend (E17–E19):** $0.427 (692 calls) of the separate $0.50 cap; 0 refused, 0 errors.
 Together with E15's $0.677, total model spend is $1.10 of the original $2 approval.
+
+## Phase 4 (2026-12-15): semantic verification, sufficiency and retrieval intelligence
+
+Approval: up to $5.00 more of Claude application-model spend, as ceilings, not targets. Spend is
+tracked in its own file (`.cache/spend/phase-p4.json`) with transactional reservations
+(`budget.py`, commit 32f976b). No OpenAI or other provider call was made, and the test split was not
+run. Write-up: [VERIFICATION_PIPELINE.md](VERIFICATION_PIPELINE.md).
+
+Baseline check at the start of the phase:
+
+- `freeze_baseline --check`: 18 runs, 0 changed.
+- Audit ledger: chain intact.
+- `reconcile.py`: 0 problems.
+
+### E21: claim benchmark leakage and a grouped split
+
+`scripts/claim_benchmark_audit.py`. E18's hash split put items from 38 of 39 source passages in
+both halves, and 182 of 209 evaluation items had a related calibration item. Splitting by source
+passage leaves 0 shared passages. On the grouped evaluation half (147 unsupported / 54 supported):
+
+| Verifier | Unsupported accepted | Supported rejected |
+|---|---|---|
+| lexical | 107 | 3 |
+| NLI | 6 | 22 |
+| LLM | 2 | 7 |
+
+E18's conclusion holds. Every half's denominators are now in CLAIM_VERIFICATION.md. $0 spent
+(cached verdicts).
+
+### E22: verification modes and modality signals
+
+`scripts/verifier_modes_bench.py`, grouped evaluation half, 40 groups of up to 6 claims. Unsupported
+accepted / supported rejected:
+
+| Mode | Unsupported accepted | Supported rejected | Calls | Cost | Wall time p50 per group |
+|---|---|---|---|---|---|
+| individual | 2/147 | 8/54 | 201 | $0.035 | 7.1 s sequential, 2.4 s with 4 in parallel |
+| batched | 1/147 | 3/54 | 40 | $0.011 | 2.3 s |
+| with signals | ±1 | ±1–2 | | | |
+
+Modality signals (`scripts/modality_signal_rates.py`, all 408 items) flag:
+
+- 86 of 298 unsupported items;
+- 6 of 110 supported items (all paraphrases);
+- 18 of 24 obligation changes;
+- 37 of 39 negations;
+- 5 of 6 dropped exceptions.
+
+Batched is the pipeline default.
+
+### E23: configurations A–E, verification isolated by replay
+
+`scripts/pipeline_compare.py`. A was run live with its raw output recorded. B, C, D and E were then
+replayed over A's exact generations (73 questions: dev 55, adversarial 18):
+
+| Configuration | Correct |
+|---|---|
+| A | 65 |
+| B | 58 |
+| C | 61 |
+| D | 58 |
+| E | 67 |
+
+Transitions against A:
+
+| Configuration | Broken | Fixed |
+|---|---|---|
+| B | 7 | 0 |
+| C | 5 | 1 |
+| D | 8 | 1 |
+| E | 0 | 2 |
+
+**E23b, repeats.** E was replayed over A's three independent generations and run once live.
+
+| | Run 1 | Run 2 | Run 3 | Live | False answers |
+|---|---|---|---|---|---|
+| A | 65 | 65 | 60 | – | 2/45 |
+| E | 67 | 65 | 62 | 68 | 0/60 |
+
+- Paired: 6 fixed, 2 broken; exact McNemar p = 0.29.
+- Bootstrap 95% intervals: A 0.868 [0.795, 0.932], E 0.886 [0.817, 0.945].
+- E costs about 1.9× per question; p50 latency about 13 s vs 5 s.
+
+A stays the default. E is frozen as the candidate for independent validation.
+
+**Phase spend: $1.927** (Haiku $1.338, Sonnet $0.589; 2,548 calls, 0 refused).
+
+### E24: what semantic verification rejected
+
+`scripts/verification_audit.py`. 29 claims were rejected at the semantic stage in the B/D replays.
+Second opinions:
+
+- Claude Sonnet 5.5 judged 24 of them supported;
+- local NLI judged 26 supported.
+
+The genuine catches are claims that drop a condition (211.208's two required kinds of evidence;
+211.103's automated alternative). The human-verdict column is left empty. Judge cost $0.098.
+
+### E25: second-pass failure mode
+
+In C, 6 of the 7 false declines come from the judge adding a core requirement the question did not
+ask (fda-008, fda-017, ins-010, ins-014, ins-021, ins-025). Not tuned.
+
+### E26: stronger-model routing
+
+Models API and pricing page checked first.
+
+- Triggers fire on 41 of 73 questions, covering 6 of A's 8 wrong answers.
+- Sonnet 5.5 on a fixed sample of 18 escalated and 6 non-escalated questions:
+  - escalated: 15/18 vs Haiku 16/18, at 11× the cost ($0.361 vs $0.033);
+  - non-escalated: 6/6 for both;
+  - no false answers.
+
+Not adopted.
+
+### E27: multi-document evidence planning (P4)
+
+`scripts/evidence_planning.py`, 66 answerable questions, no model calls. Facts in evidence:
+
+| Strategy | Facts |
+|---|---|
+| global | 96/104 |
+| per-document | 94/104 |
+| per-requirement | 98/104 (but loses a gold document on one multi-document question) |
+| + follow-up | never fired |
+
+Not adopted.
+
+**E27b, oracle evidence.** The 13 questions A missed were answered again with gold passages first.
+
+- 7 are still wrong, including all 6 that A missed in every run. These are answering failures.
+- 6 become correct, 5 of which A had missed in only 1 of 3 runs.
+
+Cost $0.03.
+
+### E28: FDA retrieval (P5)
+
+`scripts/fda_retrieval.py`.
+
+- FDA (36 answerable): already 57/58 facts in evidence with global hybrid. Rewrites raise recall@5
+  41→43/45; reranking lowers facts to 54/58.
+- Insurance (30): guarded rewrites raise facts 39→43/46 and all-facts 24→27/30. Reranking every
+  question lowers facts to 31/46; selective reranking to 35/46.
+
+Rewrite cost $0.0078. SPLADE not tried (download not approved).
+
+**E28b, end to end.** A with guarded rewrites scored 61, 63 and 66 of 73 (mean 63.3). Plain A scored
+65, 65 and 60 (mean 63.3). Not adopted.

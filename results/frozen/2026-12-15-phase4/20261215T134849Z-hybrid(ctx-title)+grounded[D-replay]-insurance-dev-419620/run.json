@@ -1,0 +1,217 @@
+{
+  "run_id": "20261215T134849Z-hybrid(ctx-title)+grounded[D-replay]-insurance-dev-419620",
+  "started": "2026-12-15T13:48:49+00:00",
+  "finished": "2026-12-15T13:51:03+00:00",
+  "git": {
+    "commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "hybrid(ctx-title)+grounded[D-replay]",
+    "config": {
+      "retriever": {
+        "structured": {
+          "k": 5,
+          "cite": 2,
+          "k1": 1.2,
+          "b": 0.75,
+          "title_weight": 3,
+          "heading_weight": 2,
+          "route_bonus": 0.6,
+          "max_per_doc": 3,
+          "min_overlap": 0.5,
+          "model": "none",
+          "allocate": 1,
+          "neighbors": 0,
+          "prefilter": false,
+          "passages": 216,
+          "aliases": 13,
+          "query_synonyms": {
+            "sue": [
+              "suit",
+              "action"
+            ],
+            "lawsuit": [
+              "suit",
+              "action"
+            ],
+            "court": [
+              "suit",
+              "action"
+            ],
+            "empty": [
+              "vacant",
+              "unoccupied"
+            ],
+            "unused": [
+              "vacant",
+              "unoccupied"
+            ],
+            "idle": [
+              "vacant",
+              "unoccupied"
+            ],
+            "compressor": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "mechanical failure": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "equipment failure": [
+              "equipment breakdown",
+              "accident"
+            ],
+            "refrigeration": [
+              "equipment breakdown",
+              "perishable"
+            ],
+            "spoiled": [
+              "spoilage",
+              "perishable"
+            ],
+            "lost income": [
+              "business income"
+            ],
+            "business interruption": [
+              "business income"
+            ],
+            "claim form": [
+              "proof of loss"
+            ],
+            "lender": [
+              "mortgagee"
+            ],
+            "mortgage": [
+              "mortgagee"
+            ],
+            "disagree": [
+              "appraisal"
+            ],
+            "dispute": [
+              "appraisal"
+            ],
+            "insurer": [
+              "company"
+            ],
+            "maximum": [
+              "limits of coverage"
+            ],
+            "commercial building": [
+              "non residential"
+            ]
+          }
+        },
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "window": 160,
+        "stride": 120,
+        "rrf_k": 60,
+        "depth": 100,
+        "prefilter": "none",
+        "duplicates": {
+          "mode": "cross-doc",
+          "measure": "jaccard of word 5-grams",
+          "threshold": 0.8,
+          "common_phrase_cutoff": 40,
+          "depth": 50,
+          "preferred_documents": [
+            "sfip-general-property"
+          ],
+          "pairs": 101
+        },
+        "embedding": {
+          "key": "bge-small",
+          "model": "BAAI/bge-small-en-v1.5",
+          "dim": 384,
+          "query_prefix": "",
+          "doc_prefix": "",
+          "windows": {
+            "window": 160,
+            "stride": 120,
+            "context": "title"
+          },
+          "aggregate": "max",
+          "windows_n": 532,
+          "vector_bytes": 817152,
+          "embedded_now": 0,
+          "embed_seconds": 0.0
+        },
+        "model": "none",
+        "libraries": {
+          "fastembed": "0.9.1",
+          "onnxruntime": "1.32.0",
+          "numpy": "2.5.5"
+        }
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 0.8,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": true,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+        "verification": "semantic",
+        "verify_mode": "batched",
+        "verify_signals": true,
+        "verifier_prompt_sha256": "d8908c5dbda5bdf45e06abb009ff7cc0979b2dae0ac85cd82349bc3e8af67ea2",
+        "second_pass": true,
+        "second_pass_follow_up": false,
+        "second_pass_prompt_sha256": "5e481f566ca9e70b4a997150becd12fc0d63e57aaa9594845eb747f1ba43e312",
+        "verifier_model": "claude-haiku-5-5",
+        "replay": true
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "88effe928e076aa441ec18c955fac7f3fc1d255500189d0035fc46ad77b6adc8"
+  },
+  "eval_set": {
+    "domain": "insurance",
+    "split": "dev",
+    "cases": 21,
+    "sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619"
+  },
+  "corpus": {
+    "passages_sha256": "436212bfbfcde768d163c69e68463b0f2d083896a43d1adee59b50794b7947ac"
+  },
+  "lock_sha256": "b553d77f4c669481bcf5d27a7a871ef80d629e88bee4b448041e5157102cb975",
+  "scorer": "v1",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "1e649b50165e33dae40429739e41fc0123d6b02a7c5e9575163c9890b61778a8",
+    "traces.jsonl": "f9ad924e23239d1ceadc56b9c6004f51aba24f632d100324828b9f3a5e18db32",
+    "summary.json": "b2514e017815fe81a49cb0fcfbb1ad91d17bf5fde7491809f56abb7614901283",
+    "report.md": "a32cf0134e0e41684dbe4e8fb5f2e0af26324a13a99dc29c16fd1fd8b5b90fd7"
+  }
+}

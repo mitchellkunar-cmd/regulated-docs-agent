@@ -1,0 +1,474 @@
+[
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  },
+  {
+    "config": "B",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T133638Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-dev-d60966",
+    "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+  },
+  {
+    "config": "C",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T133900Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-dev-8dfae6",
+    "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+  },
+  {
+    "config": "D",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T134036Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-dev-febfe0",
+    "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+  },
+  {
+    "config": "B",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T134426Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-adversarial-dd2186",
+    "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+  },
+  {
+    "config": "C",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T134454Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-adversarial-72ebac",
+    "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+  },
+  {
+    "config": "D",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T134522Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-adversarial-d9d0a6",
+    "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+  },
+  {
+    "config": "B",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T134608Z-hybrid(ctx-title)+grounded[B-replay]-insurance-dev-42f0ec",
+    "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+  },
+  {
+    "config": "C",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T134744Z-hybrid(ctx-title)+grounded[C-replay]-insurance-dev-e0d67a",
+    "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+  },
+  {
+    "config": "D",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T134849Z-hybrid(ctx-title)+grounded[D-replay]-insurance-dev-419620",
+    "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+  },
+  {
+    "config": "B",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T135107Z-hybrid(ctx-title)+grounded[B-replay]-insurance-adversarial-d7ef4d",
+    "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  },
+  {
+    "config": "C",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T135141Z-hybrid(ctx-title)+grounded[C-replay]-insurance-adversarial-39f217",
+    "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  },
+  {
+    "config": "D",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T135209Z-hybrid(ctx-title)+grounded[D-replay]-insurance-adversarial-59b27d",
+    "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T135627Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-20f68b",
+    "source_run": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T140112Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-a3f93f",
+    "source_run": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-a48426"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T140333Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-5cbdab"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T140226Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-4230d3",
+    "source_run": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T140459Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-a5221d",
+    "source_run": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T140424Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-542144"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T140713Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-349784"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T140822Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-3e428b"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T141203Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-a8830b"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f"
+  },
+  {
+    "config": "A",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T141254Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-278c55"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T141533Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-3ed6d0"
+  },
+  {
+    "config": "A-sonnet",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T141542Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-dev-96dc30"
+  },
+  {
+    "config": "A-sonnet",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T141709Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-adversarial-5268cb"
+  },
+  {
+    "config": "A-sonnet",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T141722Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-dev-253bd3"
+  },
+  {
+    "config": "A-sonnet",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T141752Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-adversarial-248366"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T141532Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-1c6056",
+    "source_run": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T141633Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-9a39c1"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 1,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T142029Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-2e7a00",
+    "source_run": "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T142045Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-ef4468"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T142127Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-23d3b8"
+  },
+  {
+    "config": "A-mq",
+    "mode": "live",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T142325Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-be159b"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T142120Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-698d61",
+    "source_run": "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 1,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T142429Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-7dcc07",
+    "source_run": "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f"
+  },
+  {
+    "config": "E",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T141850Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-dev-68dfd7"
+  },
+  {
+    "config": "E",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T142707Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-adversarial-822e9b"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "dev",
+    "run": "20261215T142526Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-807b0c",
+    "source_run": "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 2,
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "run": "20261215T143007Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-f3fe9d",
+    "source_run": "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc"
+  },
+  {
+    "config": "E",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T142844Z-hybrid(ctx-title)+grounded[E]-insurance-dev-ee297a"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "dev",
+    "run": "20261215T143056Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-92fba0",
+    "source_run": "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f"
+  },
+  {
+    "config": "E",
+    "mode": "live",
+    "repeat": 0,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T143425Z-hybrid(ctx-title)+grounded[E]-insurance-adversarial-4f44cb"
+  },
+  {
+    "config": "E",
+    "mode": "replay",
+    "repeat": 2,
+    "domain": "insurance",
+    "split": "adversarial",
+    "run": "20261215T143525Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-2fb4e3",
+    "source_run": "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622"
+  }
+]

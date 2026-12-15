@@ -1,0 +1,726 @@
+{
+  "source_runs": [
+    "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997",
+    "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf",
+    "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9",
+    "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f"
+  ],
+  "questions": 73,
+  "trigger_counts": {
+    "conditions": 7,
+    "retrieval_failed": 15,
+    "verification_failed": 6,
+    "multi_doc": 3,
+    "declined": 15,
+    "ambiguous": 2
+  },
+  "escalated": [
+    "adv-fda-01",
+    "adv-fda-02",
+    "adv-fda-03",
+    "adv-fda-05",
+    "adv-fda-07",
+    "adv-fda-08",
+    "adv-ins-01",
+    "adv-ins-02",
+    "adv-ins-03",
+    "adv-ins-04",
+    "adv-ins-05",
+    "adv-ins-06",
+    "adv-ins-09",
+    "adv-ins-10",
+    "fda-005",
+    "fda-008",
+    "fda-012",
+    "fda-028",
+    "fda-033",
+    "fda-039",
+    "fda-040",
+    "fda-046",
+    "fda-048",
+    "fda-059",
+    "fda-060",
+    "fda-061",
+    "fda-062",
+    "fda-065",
+    "fda-068",
+    "ins-006",
+    "ins-015",
+    "ins-017",
+    "ins-020",
+    "ins-021",
+    "ins-022",
+    "ins-025",
+    "ins-029",
+    "ins-033",
+    "ins-040",
+    "ins-042",
+    "ins-044"
+  ],
+  "escalated_n": 41,
+  "not_escalated_sample": [
+    "adv-ins-08",
+    "fda-010",
+    "fda-017",
+    "fda-022",
+    "fda-032",
+    "fda-038",
+    "fda-043",
+    "fda-049",
+    "fda-051",
+    "ins-010",
+    "ins-027",
+    "ins-035"
+  ],
+  "wrong_in_A": [
+    "adv-ins-02",
+    "adv-ins-06",
+    "adv-ins-07",
+    "fda-033",
+    "fda-039",
+    "fda-040",
+    "fda-051",
+    "ins-025"
+  ],
+  "wrong_and_escalated": [
+    "adv-ins-02",
+    "adv-ins-06",
+    "fda-033",
+    "fda-039",
+    "fda-040",
+    "ins-025"
+  ],
+  "per_case": {
+    "fda-004": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-005": {
+      "triggers": [
+        "conditions",
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-006": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-008": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-009": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-010": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-012": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-014": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-016": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-017": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-018": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-019": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-022": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-026": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-027": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-028": {
+      "triggers": [
+        "verification_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-032": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-033": {
+      "triggers": [
+        "conditions"
+      ],
+      "correct": false,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-038": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-039": {
+      "triggers": [
+        "verification_failed",
+        "multi_doc"
+      ],
+      "correct": false,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-040": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": false,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-043": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-046": {
+      "triggers": [
+        "conditions"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-048": {
+      "triggers": [
+        "verification_failed",
+        "conditions"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-049": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-051": {
+      "triggers": [],
+      "correct": false,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-052": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-056": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-059": {
+      "triggers": [
+        "conditions"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-060": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-061": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-062": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-065": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "fda-068": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "dev"
+    },
+    "adv-fda-01": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-02": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-03": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-04": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-05": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-06": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-07": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "adv-fda-08": {
+      "triggers": [
+        "verification_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "fda_manufacturing",
+      "split": "adversarial"
+    },
+    "ins-002": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-006": {
+      "triggers": [
+        "verification_failed",
+        "ambiguous",
+        "conditions"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-010": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-011": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-013": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-014": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-015": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-017": {
+      "triggers": [
+        "verification_failed",
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-018": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-020": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-021": {
+      "triggers": [
+        "multi_doc",
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-022": {
+      "triggers": [
+        "multi_doc"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-025": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": false,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-027": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-029": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-032": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-033": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-035": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-040": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-042": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "ins-044": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "dev"
+    },
+    "adv-ins-01": {
+      "triggers": [
+        "ambiguous"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-02": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": false,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-03": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-04": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-05": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": true,
+      "answerable": false,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-06": {
+      "triggers": [
+        "declined"
+      ],
+      "correct": false,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-07": {
+      "triggers": [],
+      "correct": false,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-08": {
+      "triggers": [],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-09": {
+      "triggers": [
+        "conditions"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    },
+    "adv-ins-10": {
+      "triggers": [
+        "retrieval_failed"
+      ],
+      "correct": true,
+      "answerable": true,
+      "domain": "insurance",
+      "split": "adversarial"
+    }
+  },
+  "sonnet_run": {
+    "escalated_sample": [
+      "adv-fda-02",
+      "adv-fda-03",
+      "adv-fda-05",
+      "adv-fda-07",
+      "adv-ins-01",
+      "adv-ins-02",
+      "adv-ins-04",
+      "adv-ins-10",
+      "fda-028",
+      "fda-040",
+      "fda-059",
+      "fda-061",
+      "fda-062",
+      "fda-068",
+      "ins-006",
+      "ins-017",
+      "ins-022",
+      "ins-033"
+    ],
+    "not_escalated_sample": [
+      "adv-ins-08",
+      "fda-010",
+      "fda-017",
+      "fda-022",
+      "fda-032",
+      "fda-038"
+    ],
+    "seed": 7
+  }
+}

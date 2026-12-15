@@ -1,0 +1,1148 @@
+{
+ "name": "2026-12-15-phase4",
+ "frozen_at_commit": "aaf79cea9d4c0d9018e7bc394b01481b5702d46b",
+ "scorer": "v1",
+ "note": "Phase 4 development runs (configurations A-E, rewrites, Sonnet routing sample, oracle evidence) on dev and adversarial only. Not the test split; not independent validation.",
+ "runs": [
+  {
+   "experiment": "A live rep0",
+   "run_id": "20261215T132905Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-bd0997",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "686025f21baf08c3f5e9268acd6385316e302e91",
+   "run_tree_dirty": true,
+   "system_config_sha256": "74f4df3b1ca2d52d7fa6dbd0b05d92b03daa5c5e8d41c9726581ad0334db6b3c",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "a1d2163349ccd9a9c8fbd9cc852170d348574b13264efed65155869df11499c0",
+    "summary.json": "1fa78cff3a59b1ce87bdc189951a6061c73725734a99a865e61cc003b67739f8",
+    "cases.jsonl": "e77e7c823e2710a1ca641e46483c08710b74f10191f5d4dafab0816b0f07c61f",
+    "traces.jsonl": "c1725c90c2c4953d7782d4c9fd6ce06ae7affdf03a4a2ac440b70828ec29fe98"
+   }
+  },
+  {
+   "experiment": "A live rep0",
+   "run_id": "20261215T133222Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-6701bf",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "686025f21baf08c3f5e9268acd6385316e302e91",
+   "run_tree_dirty": true,
+   "system_config_sha256": "0e17e1cd9a46d00936d02560a06a33891a59083aacf36ea5b268b094ab5c0f09",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "a3a238fc0fa2bb1e5ee0fdee48ad023972b27fca0ac5152468f73aabf8e1c8af",
+    "summary.json": "d8bee6f92c8ab31c97f80c40a1d4af14fd458afd0fb6809fa3b401c400262384",
+    "cases.jsonl": "daad5eaad47fae4c976be90ed6bfa9530efa73b6dc488aeb142c82287ff034e2",
+    "traces.jsonl": "8e44e5a284f5f4c279b2d5bfc417d85d14ef792f2fdecdff082dbd22e264903f"
+   }
+  },
+  {
+   "experiment": "A live rep0",
+   "run_id": "20261215T133302Z-hybrid(ctx-title)+grounded[A]-insurance-dev-6c4bc9",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "686025f21baf08c3f5e9268acd6385316e302e91",
+   "run_tree_dirty": true,
+   "system_config_sha256": "64af1f8d82f3a24e3cbb987b3f348a550a81b3a3e3fce299ebb81ee15a868595",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "22aed5ffb09a78dc238f98d521e3771d695b976d6047b7768349d29fd8d174b0",
+    "summary.json": "ab8df7efd74b4ef16855f505e4ba70dc0cd26a8f48a96740ce3b670eaf6aece0",
+    "cases.jsonl": "230b2dfb8410f30393702910a7a25d7a2d906302e08c7fbeefef030d43e3df33",
+    "traces.jsonl": "40cd1f8f2d9d16e63dc1a34d6cbfb46202759bdb1bf5b777fa2bfceee95ff787"
+   }
+  },
+  {
+   "experiment": "A live rep0",
+   "run_id": "20261215T133523Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-da148f",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "64af1f8d82f3a24e3cbb987b3f348a550a81b3a3e3fce299ebb81ee15a868595",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "fcc352e61fec2bce681a2b9aa27c2801af27dfa63ba6b09a9ad6dac96066277b",
+    "summary.json": "40893732b97585137ca621a8e239a028f317475218f7a3bb38f9bb69dbf7a669",
+    "cases.jsonl": "4d2edb760aadd283ece251a7d486bf793a0203dfdc533f10eb2e8505cf9a398b",
+    "traces.jsonl": "c1746cba549931cdfb03a7fec1629edd0fd9dc3c94a2ac56d5619992399703c8"
+   }
+  },
+  {
+   "experiment": "B replay rep0",
+   "run_id": "20261215T133638Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-dev-d60966",
+   "system": "hybrid(ctx-title)+grounded[B-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "0d584514c113c716119af5c281c643a13a2e71423ac5be9f8268361d0f51a6c8",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "93d5f662c24d77927d4cc7ee863e2f4637350c9f41faf1229fb4780de0c26034",
+    "summary.json": "a70921afae027c24c97c1dda6aa9a1b744ba5627528a55000556c631a0650e14",
+    "cases.jsonl": "5ee972dc2ea3d258c17881dd20b89cd57c5236d8253033e1a5be9371b19592b5",
+    "traces.jsonl": "4ef3082188ce1ec09af09c29a0e8c11c7d54b4e0ec841ebbcd4cc5b80a548ecb"
+   }
+  },
+  {
+   "experiment": "C replay rep0",
+   "run_id": "20261215T133900Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-dev-8dfae6",
+   "system": "hybrid(ctx-title)+grounded[C-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "03d20a501e7b92b179ca487efc2a777527ccd7283588d8233e9bba0781c92f35",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "87225ce18ca9723c068608121320409e4df3c9c7e7ffe8fead93b3d785058e71",
+    "summary.json": "7026d3af78649d1ab20d51a2468228327cb53f01cbee7b5e357c9553fe9d2a36",
+    "cases.jsonl": "1c62402ac7de7d7c64fca08f0cab369ff51e186eca054c16c4db399e0d08bb2f",
+    "traces.jsonl": "00092cf683be4a7e5c06bd9c5ec36e058aa1db9c378867ffd403df70c897caa7"
+   }
+  },
+  {
+   "experiment": "D replay rep0",
+   "run_id": "20261215T134036Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-dev-febfe0",
+   "system": "hybrid(ctx-title)+grounded[D-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "19343687c7c8dbbca9c53271187098a65fc466704cb7ae26a6fc6a3a6976282f",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "9b0b6ca6911acc6df0b7a36cb16e3707e46700045e025139785669226e672f06",
+    "summary.json": "a20a602e99046dbf66eddad9ba9dfb2c5274386a3f7004613c5506263d8d3c0d",
+    "cases.jsonl": "6fccf60df6ea18b8a52c7a0a149305b58cc2ba64ade5d6a406fd27bc722d5130",
+    "traces.jsonl": "7938083433e3507f3c8caa343e98a109b89acc556249e3071ac9a8b1edbecb24"
+   }
+  },
+  {
+   "experiment": "B replay rep0",
+   "run_id": "20261215T134426Z-hybrid(ctx-title)+grounded[B-replay]-fda_manufacturing-adversarial-dd2186",
+   "system": "hybrid(ctx-title)+grounded[B-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "6e929042792dd37ce85f373897788ceb563568f61e5cfbcbc6662d8be39a1045",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "58e25112e693e03a2d9c4d3ef6b3ab0e8ce5bcf164440db7dcc5859a8ed70fd2",
+    "summary.json": "3c34cb4a05e7af3343d97914f1643c2dde262bc266e9a7ab71056b7a9a949f10",
+    "cases.jsonl": "1e3882c5fd85b99f2ac911100788b7aa2b1fb3ba6174ea0e5b033bde0dbe62e9",
+    "traces.jsonl": "2f2bacb60eb6f0a3f5e45c3ab12e4dec4f8fe073ee7b09f392f4f6514a128ba4"
+   }
+  },
+  {
+   "experiment": "C replay rep0",
+   "run_id": "20261215T134454Z-hybrid(ctx-title)+grounded[C-replay]-fda_manufacturing-adversarial-72ebac",
+   "system": "hybrid(ctx-title)+grounded[C-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "03d20a501e7b92b179ca487efc2a777527ccd7283588d8233e9bba0781c92f35",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "cec75bac2523228e61e7140f714c054a0afebc711e386470ac17535f02a0144f",
+    "summary.json": "4b93b7fb3fc8e80a803d592f5d2352af0d2e9b16e39b69c3f9d861eb1b131d22",
+    "cases.jsonl": "eec5a11748142eae8794927ee6ff67b7f37d6a16fddbd5e0a1f159da789db718",
+    "traces.jsonl": "c7fb302e6285375d4ddf27ea22e54bd3de20b3816d5380f2860e807d8900cbfb"
+   }
+  },
+  {
+   "experiment": "D replay rep0",
+   "run_id": "20261215T134522Z-hybrid(ctx-title)+grounded[D-replay]-fda_manufacturing-adversarial-d9d0a6",
+   "system": "hybrid(ctx-title)+grounded[D-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "560b5eceef2b33569ca8a3c23998dde160fdbf7bac27cf1a99ac92b47ec4a496",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "1dc8d117ef58d0599ef2b57c0f14f4d94f8b9dfebc376046f23a6739018b76bb",
+    "summary.json": "79e6521a01feda5eb3b2992cc4541fd4f993cf50a1d817a986934314a107d13b",
+    "cases.jsonl": "08ff7c5dd22c2a18fdc0eda680546afd91e39273ebc13dac27e494ab65edee7d",
+    "traces.jsonl": "85ad07ecdbb17b033a841ff8cd3399110cc3e2978eba2fd66d9f98844cdd4f70"
+   }
+  },
+  {
+   "experiment": "B replay rep0",
+   "run_id": "20261215T134608Z-hybrid(ctx-title)+grounded[B-replay]-insurance-dev-42f0ec",
+   "system": "hybrid(ctx-title)+grounded[B-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "ef18f494e26ee5980e36a2a115a8c3fc18613915",
+   "run_tree_dirty": true,
+   "system_config_sha256": "65423d78ee490b068dc1b9aa3df2ebac01acc7d8f3baa4656767da64715c1ec8",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "924d861480c8c78e458b58b6ea53fb593b2cb5599dd67380a094ecf437a7b499",
+    "summary.json": "da796e038b5b55b05c0313f43ca96ce251b2fd7231bbf9526ff315e3ff385d19",
+    "cases.jsonl": "0c36f9546fda17e5047231074af47fcf69b5bff222e8006d4c511c54cb41abca",
+    "traces.jsonl": "1917f0720d71105ed16e71c11c2e680e54b804073ab97a9cfe9d3b9dc2a447f5"
+   }
+  },
+  {
+   "experiment": "C replay rep0",
+   "run_id": "20261215T134744Z-hybrid(ctx-title)+grounded[C-replay]-insurance-dev-e0d67a",
+   "system": "hybrid(ctx-title)+grounded[C-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "b8f10cc59d9628c66576c7040fed5ab58e113185e8a294cbd60683d8618da764",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "468e83d02422cc4f342bbf759c705192e74821252d351f4692e0300ab661cba2",
+    "summary.json": "7e35098fc0a55f0fd8f3a69886eb02c845ce025d97838b2392ceda2f539546c4",
+    "cases.jsonl": "dd528c10d8083e8eaeffc9f2712e5c3f8aa9bcfa78bc3598ae775af84a395db2",
+    "traces.jsonl": "5fa9aa13799816875a03565e97db08c0b055d7bc0e6908b8d6609258f7392702"
+   }
+  },
+  {
+   "experiment": "D replay rep0",
+   "run_id": "20261215T134849Z-hybrid(ctx-title)+grounded[D-replay]-insurance-dev-419620",
+   "system": "hybrid(ctx-title)+grounded[D-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "88effe928e076aa441ec18c955fac7f3fc1d255500189d0035fc46ad77b6adc8",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "a3a06dd0d5261a9e720940605e87217a0a90179aa7e9fc0cf861c1b23f6d1ee9",
+    "summary.json": "b2514e017815fe81a49cb0fcfbb1ad91d17bf5fde7491809f56abb7614901283",
+    "cases.jsonl": "1e649b50165e33dae40429739e41fc0123d6b02a7c5e9575163c9890b61778a8",
+    "traces.jsonl": "f9ad924e23239d1ceadc56b9c6004f51aba24f632d100324828b9f3a5e18db32"
+   }
+  },
+  {
+   "experiment": "B replay rep0",
+   "run_id": "20261215T135107Z-hybrid(ctx-title)+grounded[B-replay]-insurance-adversarial-d7ef4d",
+   "system": "hybrid(ctx-title)+grounded[B-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "978ef3c5a576da36406c4892d84bb6dfc2348ab7effbfdda70ecb5226da0d07a",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "172167e52d22ac550c219d6015bf9b3559013741cff450e3735d6aabda5bd381",
+    "summary.json": "a0d7876c8b42eb8ee4cf72067121961c4ca4601ff58f00380016c6db74b6edef",
+    "cases.jsonl": "7f3bc2028949b3b352e8e38b4736f89581a9df9579cf50305e9d9db29edda93b",
+    "traces.jsonl": "a68eb9897f2de4924d313869d21b07afc21d12fa0b5192df648e848e49a70c68"
+   }
+  },
+  {
+   "experiment": "C replay rep0",
+   "run_id": "20261215T135141Z-hybrid(ctx-title)+grounded[C-replay]-insurance-adversarial-39f217",
+   "system": "hybrid(ctx-title)+grounded[C-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1b72d68c4487ccf67a2aa31e08159630038ee00c945fd35d5522d453e582208a",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "74a99b293ca699c85b68adb4beb19f6c7943a6df512525b1bf2c94dc78d4ebad",
+    "summary.json": "c96e18d28dd8cba55ae6ca38d4cb480f2ce894cbb350fd079e89d49bdbb6f384",
+    "cases.jsonl": "0f43d9938ea1facfdef93d2cbcfce9b47f5c4dfbfe56f93bf8140bb6c4b0d374",
+    "traces.jsonl": "0ed0c535cf839a1e70ea1218b699be8eebdfeeecb234c21b5e0be12fcd944681"
+   }
+  },
+  {
+   "experiment": "D replay rep0",
+   "run_id": "20261215T135209Z-hybrid(ctx-title)+grounded[D-replay]-insurance-adversarial-59b27d",
+   "system": "hybrid(ctx-title)+grounded[D-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "090820fa7831305ddb9779a0aaa2748c04a4ba8fcd174e5f33b96302cadf7f0d",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "72ca0afb56ce3631e5d1e501f207f8ca4fafa5756f919615838d05d5c84fcac5",
+    "summary.json": "419ce144e62e634746cbf7b58fb6d3a681660462b352cfaf9c36c5fd8ffb4fab",
+    "cases.jsonl": "3be1c53b8367e65238c500f6a601632dd3cf7c8091575aee1475f9b5def86439",
+    "traces.jsonl": "955b8c839410aabd800a9cf34bffe0dc0df015cc7f6d9aa5b636787f739e9060"
+   }
+  },
+  {
+   "experiment": "E replay rep0",
+   "run_id": "20261215T135627Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-20f68b",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "ad033dbfa543066b293d046c7c760444ebb28bfd494ef70ec700d5f912999fc9",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "69d50e7e561d50154ad19470080d5eeedca4d66528ad9e65fae8841020f3b6da",
+    "summary.json": "2d5347de9f2dd3948705d286c0837454a4cc98d92ea673814e4211beaab7db34",
+    "cases.jsonl": "fafcda2185cc7b14536977ac884b703ae3f7804bc7e635c883ea06207b672a78",
+    "traces.jsonl": "527d827022cd6ef4df60f9eb9b768f03dd6c841f0a1b51be8ea333ccd8cd8d7e"
+   }
+  },
+  {
+   "experiment": "E replay rep0",
+   "run_id": "20261215T140112Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-a3f93f",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1581706995b140a39e1b6c007af70db057828820761bf8cad65866c67751fca2",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "07816191e71ca4c04e806718dccb5701a5a7b9cb55f20a69cf89c8e6d4f6b74e",
+    "summary.json": "2b2a939eaeda816ca832430d199e542fa731f192353f035ce6a358a5378e007e",
+    "cases.jsonl": "97f4c2f824b704bca23261aa60dfeb1f62148879819460ce4b13e34970462bf3",
+    "traces.jsonl": "122ae467a2318248fe3692909438d670b43c895b9337ff71a7fd11305ad76942"
+   }
+  },
+  {
+   "experiment": "A live rep1",
+   "run_id": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-ae4083",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "03d0c36a180260ba0ec3e7cf4fff7b68d8ef7a469ce6fea491a6c62586a684de",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "c1166414dc67619e4ff431e174a06282fa53f7209aef645bcf6d0d0a2c72f174",
+    "summary.json": "eb43d31f84bbdb6753d94f53b3eb4f0a2b51f64653c5d2373f3db2ec91c26222",
+    "cases.jsonl": "63f9bda8a638cdd84586306b359cbfc1b0950cc4e4ed2397c4a9ce5b52408435",
+    "traces.jsonl": "481764433a566835d1681f9b3be5764f3eabbfa66c9326c6e81c4d31fcb38f55"
+   }
+  },
+  {
+   "experiment": "A live rep1",
+   "run_id": "20261215T140233Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0257a5",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c2fe677497ce4be7d13937ea6f46913fdc904820f9583f15ad1a5783980135e3",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "c22291a0c676e95d1e6370d46d03a0241980fc551c82663d87df0fb8958b09af",
+    "summary.json": "c7930bd7c2dced9ef762f57f05cacead449cf173e546367b4307d4f53b6b98c7",
+    "cases.jsonl": "e6a2eee0b6fed2a9eddc51b07bb386d29e22bacc940692649543b3469eb7bd15",
+    "traces.jsonl": "a5fd0895e98400c6864fa0b28c360bbd84106a15cc8571c3505088c9de18b95d"
+   }
+  },
+  {
+   "experiment": "A-mq live rep0",
+   "run_id": "20261215T135904Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-a48426",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "efaec8286f2ff2452dc6139da120a9da64a8633eb3673edd0e5d1b70bc62a209",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "527b21cbd14e58d17efebae13efd9f1844db20797b7ce67ffd71e7f08d29906f",
+    "summary.json": "afe084b82b86797d84e2fb1714994a72010f37ba616cadc7dae950df8fc1cea4",
+    "cases.jsonl": "dc94b69eb85825add9a3f1a44bc65d8120f9935c094b6aecccbcac3d715dc682",
+    "traces.jsonl": "4ea8968b8550d978588121214770c797132c1f859df95d1b555a9d2e726e7f33"
+   }
+  },
+  {
+   "experiment": "A-mq live rep0",
+   "run_id": "20261215T140333Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-5cbdab",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "efaec8286f2ff2452dc6139da120a9da64a8633eb3673edd0e5d1b70bc62a209",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "8d0133fe3cae9ce96944ca2e1fafa37f36cb77f0702529ff4e69d2ca20554d1b",
+    "summary.json": "8f2d1f294bb8d0557d2f9e8df6734535f91e854becf93a1e8f97969fb80bd2da",
+    "cases.jsonl": "870b1c99a3511e747bcbaa6fd35a2db6f315fed36704cc8413cc453a246ccc1d",
+    "traces.jsonl": "87211209cb1d0dc7772e64042a4fb0d7e00e8a87ba059116c892ca8d78618408"
+   }
+  },
+  {
+   "experiment": "E replay rep0",
+   "run_id": "20261215T140226Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-4230d3",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "2c5e6f48342b7b3d8beb5420428445104e3fe2fb8c38a05ac57118b937f950c3",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "e4db66c960397c3f7b685e2dfecf4874eaea5b94c3564d45151355bf50a646a5",
+    "summary.json": "542cc230ea2aa45410bad36b6fc0ff230cc03f7dadc13ea12c4b17aa14391ae3",
+    "cases.jsonl": "39fabb1ba58e11ca98dc3c6cd1917060856eef642604b1bb6fb5c17d66569020",
+    "traces.jsonl": "806d2a2f5a71f207615437d4b68c6f69e661d08016deb4b21f8645145085a663"
+   }
+  },
+  {
+   "experiment": "A live rep1",
+   "run_id": "20261215T140324Z-hybrid(ctx-title)+grounded[A]-insurance-dev-d8f42c",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "9225dbdf930f7f61cb7d919c40f914ff7989dc6c82569cb99869322685140b6e",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "aaaac0f5ef985d5f3e3502367c00ea23824cd49dcce12ff03fe9400e7740ca80",
+    "summary.json": "45b511664df23d52c1c1492573c1c61976e1ff2ffa0944c5d631471e50be884b",
+    "cases.jsonl": "82ddd911d78c89f06a1e9e112aff4713e86ad79160a444102e3c60277d7d5bb0",
+    "traces.jsonl": "fc52132edc048398771c01e82157abf8fbef68f876f75987d83fc2589827db90"
+   }
+  },
+  {
+   "experiment": "E replay rep0",
+   "run_id": "20261215T140459Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-a5221d",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "4f5a6b63cf320b856fb78b5adf60f251e3cf0ca8aad63221a8b4847485c6e606",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "99f1f188f707cd30dadf82d9bba570b328c9a5c5130df2d6e5bf955a6f331372",
+    "summary.json": "5b47876b19b353f5847197e468ba59eefde4e2c157ea193be25328cf34b46a5f",
+    "cases.jsonl": "f66adcdb93a14c094415c1f828da9023a36866df1c1fe5781c6d7057ed2840aa",
+    "traces.jsonl": "285702c1536fbe576ccb3e9027e9b290bcdc929b5cf3ca9719237c8e07723903"
+   }
+  },
+  {
+   "experiment": "A live rep1",
+   "run_id": "20261215T140600Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-82553f",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "a4c125bad7d6056855afda850a921c5406d116150f12654a2cb3ae3abd512405",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "1b44bd1399aaa6806e9057c9134ae17cb8ba708e74915a508643e63efd831971",
+    "summary.json": "bc1ff919b5a562200e26254bf27425268038d4da6e274620a237c1c11f55cbc4",
+    "cases.jsonl": "f8a92edad2adbd129f64ad30b9672c83a9f1b44592b62bd83420524269243a99",
+    "traces.jsonl": "9dc443808c1efbbbbf2df18544e1389d53f040bc9280838430e1ff99ef60e87e"
+   }
+  },
+  {
+   "experiment": "A-mq live rep0",
+   "run_id": "20261215T140424Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-542144",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ac9f1038fba6880b841b2733a1f1b95d269eee5235c013c432516d476a384ef",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "81246c5c8dd125b079438a6c5f613fc0f934c03336db04185ac0152781e84b04",
+    "summary.json": "44126d97d5832a34569f84ffbcec732e0ffff96e891f27b07b8bcb1c4d7914e7",
+    "cases.jsonl": "c73d568e6dfd054f5f8036e12a619c424f7fcdc609c86e3bbbbd5c65835ed276",
+    "traces.jsonl": "0a25326b786ce9c0e91a332c65bfb0dc16beaba217c90c18663e24de4c07d46e"
+   }
+  },
+  {
+   "experiment": "A-mq live rep0",
+   "run_id": "20261215T140713Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-349784",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ac9f1038fba6880b841b2733a1f1b95d269eee5235c013c432516d476a384ef",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "8d5fc5654b6247949e4b4c3415cfcf9cee061b0899cbc8818c0f7c9ab52bb440",
+    "summary.json": "04644363cb3789d95a92aef2f9f2226e260431d7c004bd3c6a4201665c417a6f",
+    "cases.jsonl": "e84ee62b9c1d9f2ac82dee721e6f4e3165c4fb19888d070d6a6e8c64823ec9e9",
+    "traces.jsonl": "cbd1f788fa651fab1908a710aae9d4f2bcf13d1318256e60086645fd5fcd903c"
+   }
+  },
+  {
+   "experiment": "A live rep2",
+   "run_id": "20261215T140646Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-dev-84cb5d",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "03d0c36a180260ba0ec3e7cf4fff7b68d8ef7a469ce6fea491a6c62586a684de",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "9cc3a2862601807347339001912ced73c85025c01132ed3012dc658af72fd434",
+    "summary.json": "28c2a9e626c6e5dc8199e07146df90272943abf8501d0f73f6c2d36a6f51898d",
+    "cases.jsonl": "3a6ed0e4dc6bb34d372e7bec53ef15c88604d1d3ca6dede5f6c15efbcde18571",
+    "traces.jsonl": "4a87c122d2646fc6da99482f8815759a70c43c1a975eff194b33d598528d362c"
+   }
+  },
+  {
+   "experiment": "A live rep2",
+   "run_id": "20261215T141027Z-hybrid(ctx-title)+grounded[A]-fda_manufacturing-adversarial-0f03dc",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c2fe677497ce4be7d13937ea6f46913fdc904820f9583f15ad1a5783980135e3",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "923fe3bdc7c1319cfb7bf9d1dd5ba207d53fcedd63421fde9beb5f4d713fe523",
+    "summary.json": "6e71f5c2e1f1e195bc4d7e65517819bda597693a4cee170cfde1c6ace461df8b",
+    "cases.jsonl": "7a8942e1296a196329d665ab4469350a65901496ca96bb8dbf8f30efd303abc5",
+    "traces.jsonl": "458ec31e0b1ed3e78b58a680891b8d4e0d7cc88c075382c708033dedf74a215d"
+   }
+  },
+  {
+   "experiment": "A-mq live rep1",
+   "run_id": "20261215T140822Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-3e428b",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "efaec8286f2ff2452dc6139da120a9da64a8633eb3673edd0e5d1b70bc62a209",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "8a393c1442d299e379db7959b02699026929b34e1c23582fefbaac06114b207c",
+    "summary.json": "d1fe8e4898bc3fdb0024c631e65b0a1a729f278e4db55cb8b02e533e7e8240ad",
+    "cases.jsonl": "91ada8e675fdc9504658d06d016b4f5bb03923e107fb3adc553e5a0af865ae92",
+    "traces.jsonl": "f701684134b15ae0db6010b600538bc481e0116aca51020fd3782ae7206d5298"
+   }
+  },
+  {
+   "experiment": "A-mq live rep1",
+   "run_id": "20261215T141203Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-a8830b",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "9608248b90420031b174e84927813ec7c5dcad0619db0c751fc50835f1c0d062",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "fa7bd49890275e3f85e7715e20fe374b76e85adb3e80dec41d12582398044fc3",
+    "summary.json": "874684ecbcf741c1596015c54008244aa62e213b850bfb296b59eda0fa00082b",
+    "cases.jsonl": "c1810a93db232cbc50eeb34f70f896bbf83582b4675d19214224fc87ef8663ca",
+    "traces.jsonl": "a58a922230ff644da2903feaceb2e914c5886e70fc2597d3aec370310af2160a"
+   }
+  },
+  {
+   "experiment": "A live rep2",
+   "run_id": "20261215T141109Z-hybrid(ctx-title)+grounded[A]-insurance-dev-cafb0f",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "a4c125bad7d6056855afda850a921c5406d116150f12654a2cb3ae3abd512405",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "dd4003e40e562cdc8f8da7f66c731ddd7b66aac63e5485797e42d26a4a39cd7a",
+    "summary.json": "47b0480b30e3628e49a5c74f76c3c43d41b0510c2ea2c6e5057b59b3d296a769",
+    "cases.jsonl": "dd27ac9af40a4cce81155dc6b8d7c7da82dbd13be6792892900c5f7d37e1d5e2",
+    "traces.jsonl": "512d8de6380a0bc0f41c2d11ab3a6ec12d5dfc3e7d23bdce8318deac9ad795b3"
+   }
+  },
+  {
+   "experiment": "A live rep2",
+   "run_id": "20261215T141347Z-hybrid(ctx-title)+grounded[A]-insurance-adversarial-6e1622",
+   "system": "hybrid(ctx-title)+grounded[A]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "9225dbdf930f7f61cb7d919c40f914ff7989dc6c82569cb99869322685140b6e",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "d05cab171e36dfe5225b8fb5eed10921070f0d3ce45e903b22bef45947e3b258",
+    "summary.json": "9a8430de5a3d0e003d9a83b46ea4c84afd6bb9e6bc28af9750fba4118cf97dca",
+    "cases.jsonl": "6e2bca7117919b205f04596cd77b931818cead025ace6b007e4c11f25abc4487",
+    "traces.jsonl": "726138ec5023d3a8f26fd66b0e8d4d60e824497adbe1a92a6a653483cb7df322"
+   }
+  },
+  {
+   "experiment": "A-mq live rep1",
+   "run_id": "20261215T141254Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-278c55",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ac9f1038fba6880b841b2733a1f1b95d269eee5235c013c432516d476a384ef",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "c11862a0400329dde75689ca5265b35657331eb71018f1b869cf483ab4d5c7e2",
+    "summary.json": "3991b8b23f1fffa282e0f3227ce1d20be877b043821b9925bd7784deaafa2a49",
+    "cases.jsonl": "c7124395bbbd1c3cc557e37fad3590e8b3842fba609e798c7f58818bb32ea866",
+    "traces.jsonl": "30887d3c71c2b39925dc727418bd6784027d8e1cddb14618fb13869d13d3cf11"
+   }
+  },
+  {
+   "experiment": "A-mq live rep1",
+   "run_id": "20261215T141533Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-3ed6d0",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ac9f1038fba6880b841b2733a1f1b95d269eee5235c013c432516d476a384ef",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "6dd370cea0ec28d7aa9641ea5e6e4f8a4ffffcff836171d7b29d715db2905e8f",
+    "summary.json": "150a5d45d7e5eba9f8dcf1c80bf8f9c67ec38500c1a36ef8139c07f60132263a",
+    "cases.jsonl": "dfa7dc4455e4cd9f12e953d23efe3a098efcc69066cd3a0400145406fe3a51e4",
+    "traces.jsonl": "69d3e6c8da11561f26b0a948e4f9d576ac329a32da4daea44aba4e39610cbf15"
+   }
+  },
+  {
+   "experiment": "A-sonnet live rep0",
+   "run_id": "20261215T141542Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-dev-96dc30",
+   "system": "hybrid(ctx-title)+grounded[A]-sonnet",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "b7a4317e5486f1b941858daf7b4a03d627dbe0fe73df76cdc705ca3ef80116ff",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-sonnet-5-5",
+   "eval_set_sha256": "959a428045b08e3c0e7721b0c34d7576dc6546ca7cf02750e07c155a493b985f",
+   "files": {
+    "run.json": "9f2dec73d70f0a66a78f7d5690464c6321041ee39bfe312f433ed82f31398aa4",
+    "summary.json": "d51282615593b3b3f0b1170b3e60bb92a37def5be77bc2347d1e19167912fdc3",
+    "cases.jsonl": "d55be2de73b678d23b1da6273cbc06afc67ce2cddf614200d358b94d462e839d",
+    "traces.jsonl": "caf2d8b1800749b0767981b9542ecbcb0bf2fbb8b0a3b2adf73f99134ab73783"
+   }
+  },
+  {
+   "experiment": "A-sonnet live rep0",
+   "run_id": "20261215T141709Z-hybrid(ctx-title)+grounded[A]-sonnet-fda_manufacturing-adversarial-5268cb",
+   "system": "hybrid(ctx-title)+grounded[A]-sonnet",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "796c6a8038803f6740f08448019d7f12357ed183b92df428512ef2354e1ce171",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-sonnet-5-5",
+   "eval_set_sha256": "1debee462f3dbc0fb3cc8c2e56833c1b9b925c08ca31b6c14700b30a2fb59921",
+   "files": {
+    "run.json": "650b3c5f22266c8f94175bf0a9a5a83d54301f60c2627070e39dd3f69b250b11",
+    "summary.json": "7842af2c9c039f33dcd37439605519f4cefceb08da72751651e6f1ee824978ad",
+    "cases.jsonl": "da3d00383813fb111a75e883098fb5ffcaef309c9adcd43ca31b8a7cf5cff30b",
+    "traces.jsonl": "8d6e354a47f607144bcd8aca672a4ab8c1ecbeb38aa9bfd7574740e92e126f68"
+   }
+  },
+  {
+   "experiment": "A-sonnet live rep0",
+   "run_id": "20261215T141722Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-dev-253bd3",
+   "system": "hybrid(ctx-title)+grounded[A]-sonnet",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "df15da1aae86834288b5d7562880b0c4bc57afade4dcfd2e31aa3e82c7d4a674",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-sonnet-5-5",
+   "eval_set_sha256": "83c88199a0644ab08b42663ae754db2013333ea7f9fd5be9ceec3b82b7c449b6",
+   "files": {
+    "run.json": "9923060504b8d3f4688884ad3903d0e0a1211b16bd9ed9e80f2cf4831bc1fa65",
+    "summary.json": "4593a72984a882606950fac4d8cb3b0d0b2488403c7f414c2d628c5662e332c7",
+    "cases.jsonl": "8c7a02fe25a44ca77a4c0a057233984abc263d104af78bc1db813fb796bb1180",
+    "traces.jsonl": "48ebaa2e72b402f88fe8b1afb24bac28bab5c0a61d298a115ce41bc3dff7df09"
+   }
+  },
+  {
+   "experiment": "A-sonnet live rep0",
+   "run_id": "20261215T141752Z-hybrid(ctx-title)+grounded[A]-sonnet-insurance-adversarial-248366",
+   "system": "hybrid(ctx-title)+grounded[A]-sonnet",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "ce3d0e2701f9c8aaca55126e818c473ac5d6a340d64e060f9930d7fba9f8a8b3",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-sonnet-5-5",
+   "eval_set_sha256": "9cb534b9ea090a6bb43562131ebcccb2a36c96f47446f5a2743c5cd9061a62f4",
+   "files": {
+    "run.json": "5fcb3558a4bad3bfcb1493b45b5356743ad6a7b443bd8c25b21a28a58325a3f4",
+    "summary.json": "5bc878680979b013a48955a5410c1415197859452aca6044ca20c962108ea23c",
+    "cases.jsonl": "16e4ba9a564a5028027f7b76cab6f189925ad526c46ad346259d899f482f38d2",
+    "traces.jsonl": "d12afe7d43612b7de2cffb10b432e9ccec3ec2143ceedfecc43a2742a66877c7"
+   }
+  },
+  {
+   "experiment": "E replay rep1",
+   "run_id": "20261215T141532Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-1c6056",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "ee79c73e7d971c8d83663ce9ae0c280f5169cff5fd921801bf7e030b324b28b1",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "bddfc94f10b977edcb121ed1eea8431eb9db288a487d2915b4ec5fa2c687af0e",
+    "summary.json": "7332167464b0fc8791ba700103250cbc98d46c6855e5dfa92b0e91b41f0977da",
+    "cases.jsonl": "e8281a743d8dd41cc7ce7349187f29ec40f10770555c21acd7afa26619ee84e0",
+    "traces.jsonl": "b4964a24ce1efab11424637ff9fa3aa0ae89f1d9a500e45274d2926f7d9d4916"
+   }
+  },
+  {
+   "experiment": "A-mq live rep2",
+   "run_id": "20261215T141633Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-dev-9a39c1",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "efaec8286f2ff2452dc6139da120a9da64a8633eb3673edd0e5d1b70bc62a209",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "d6245d529cc1afb748456eef28f74c6c6c3d874612386420ccfa943961956d73",
+    "summary.json": "9113c96dbb1d56293402138d28275dd806832b25f2e2bb8f13254a45624b0091",
+    "cases.jsonl": "951fa8693304d2ee6ca8b10a099128e41e467489c759a5d0c4dfaf6dc65a7b21",
+    "traces.jsonl": "da4ad26e7d78a33950e309a5d6853a1cdf2f5e9bb9f8d5ff2291742763917451"
+   }
+  },
+  {
+   "experiment": "E replay rep1",
+   "run_id": "20261215T142029Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-2e7a00",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "ee79c73e7d971c8d83663ce9ae0c280f5169cff5fd921801bf7e030b324b28b1",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "34d67cafd0d1b705bfc4db45e0b39062b179f8a04d5b2cb939924b3a772edba3",
+    "summary.json": "a72c12690c095b5346a81f17c9b2f7273752fc2f720bc38194d1a7caab8cef76",
+    "cases.jsonl": "86b17d9e2a5db090ba4f612358b3a8fb8d23de60a0ca7462ddc83875198c4c11",
+    "traces.jsonl": "c14ce3ad3baa94b4589799ab5a10f2aacffe823dbdce6004b49dc926b79b8e13"
+   }
+  },
+  {
+   "experiment": "A-mq live rep2",
+   "run_id": "20261215T142045Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-ef4468",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "71fbe5036978323b96d55f7d6375fd0c766dc061277bb6cfb45bebe08f9c4395",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "2ad60a12dafb0bc2971ef316edfd676382c38024bcbd17039baaca2732fb8aa8",
+    "summary.json": "55c1bde4d3d1ad095d3e9abf226573f50f78a3f8d138e3b00be87fe37754744e",
+    "cases.jsonl": "75903cee4d972f75cd1be5863587cb59eb2452e724733420381a4da980d2b5fa",
+    "traces.jsonl": "b564186ed443d4ae585b9303332ad31d9a46136f007248bfeb6c9127318c6ca1"
+   }
+  },
+  {
+   "experiment": "A-mq live rep2",
+   "run_id": "20261215T142127Z-hybrid(ctx-title)+grounded[A]-mq-insurance-dev-23d3b8",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "15ed7f76ed9cdd962e033b774bd739f096c4b7af41d49c250cfa56b7c335636b",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "ede6cd11c89086e963baa9717faac56f7dbeac46a2e7b2b30077e0ceff66896f",
+    "summary.json": "aa231a0fb8ce21a9f46fdaeb0fba01f6821570b52303ddd89b61a26eaaa47977",
+    "cases.jsonl": "a497163c10358fd96ad3b1037fecd54839ee0aebc1b4b9e300976ea5af594b70",
+    "traces.jsonl": "dabf8c1868eaceffd7a2490f91daad2864c031c5d71998bfdbaca44240a1f258"
+   }
+  },
+  {
+   "experiment": "A-mq live rep2",
+   "run_id": "20261215T142325Z-hybrid(ctx-title)+grounded[A]-mq-insurance-adversarial-be159b",
+   "system": "hybrid(ctx-title)+grounded[A]-mq",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "15ed7f76ed9cdd962e033b774bd739f096c4b7af41d49c250cfa56b7c335636b",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "70f980cff571224e95b3f8def913784087e7985a26c374ca58d3158c0f42d089",
+    "summary.json": "3d22860b566671aca8a30c475bf0ecb17ebe5bf3a4661a60ad80fd26ddba5708",
+    "cases.jsonl": "c67e9206a387d429a9a2a0ec474e2ca6f251f9f16b5e9aa93301585de8b83dc6",
+    "traces.jsonl": "17cba1c3a8e4afc91b9cb40e9f0dd749a5a6b4c16a45106458224e22ef567c5d"
+   }
+  },
+  {
+   "experiment": "E replay rep1",
+   "run_id": "20261215T142120Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-698d61",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c4ffcb635fd6b395f534d7f42baa32e303286384214ac9d57918ac9d30fbeb35",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "b2bbd8406773641242031a4e6b4b725ead3e20e5ea6c1a63d07e51c6923e5cd5",
+    "summary.json": "502d43b5e28b76b5c37fc029d069fce7f5e02752809967e7ba15f031cef0cdf8",
+    "cases.jsonl": "64b551f849f0434876f88dd21f9796ef2a550f9c8ad2aba56fde3204e71808e6",
+    "traces.jsonl": "109c98908a1929309b4974423521f98147d481a75f6d52e89436af2ca2040356"
+   }
+  },
+  {
+   "experiment": "E replay rep1",
+   "run_id": "20261215T142429Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-7dcc07",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c4ffcb635fd6b395f534d7f42baa32e303286384214ac9d57918ac9d30fbeb35",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "4c765347f717c4283dfc1228fd1455619a343128b3a5ca11fceb107c5fd79416",
+    "summary.json": "bbbff84f026a569cc22c2e37b6c5e2da19e3bf4e7cd10271f0a9d6dc99816140",
+    "cases.jsonl": "3d189d6b8f9717d41159e0f2ba971bd8dc6e585c69c46389857774c78dd23cb1",
+    "traces.jsonl": "9bb117a579af530fc2773d6a4151ac5298d8f75af7cff06082d0168d1f5135d6"
+   }
+  },
+  {
+   "experiment": "E live rep0",
+   "run_id": "20261215T141850Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-dev-68dfd7",
+   "system": "hybrid(ctx-title)+grounded[E]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c99dc4bf8f2bdc9a6b60a1d7c8a888a6f89b54a8d73381325824fab6c8d2aa44",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "a17b2339558913b78aa9c5e5347d9144174d254a337a63073cbbd5026c5d0106",
+    "summary.json": "11a6f86dfe1be20b1801ae4b686ac3ace84c958a21b47f95bf4c58103e94ec41",
+    "cases.jsonl": "171d028e5cca293444508c50a660f5beea82bf587fb22c802420f5274fdc72b4",
+    "traces.jsonl": "f40057ca5cc4fd3b07e139b9490f3dcbe89ba998a2f7448ed415e784ab64c05e"
+   }
+  },
+  {
+   "experiment": "E live rep0",
+   "run_id": "20261215T142707Z-hybrid(ctx-title)+grounded[E]-fda_manufacturing-adversarial-822e9b",
+   "system": "hybrid(ctx-title)+grounded[E]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c99dc4bf8f2bdc9a6b60a1d7c8a888a6f89b54a8d73381325824fab6c8d2aa44",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "166ca10a605e6541d57265a543c7bcae4efbdd2811fd40ff16b9de02ee3ff211",
+    "summary.json": "5438b6a237242923883ac763daf064cc78ba9f7753921e6618f117afa95c8ba6",
+    "cases.jsonl": "225c78e4a2886b577ba81cad79aa11f49690d8ea8828f9fd5e64b173f0a5b6cf",
+    "traces.jsonl": "e7231d1b1b326948d6f5377a0b8fac04861ea7e0d57943a6f42b8e6323309849"
+   }
+  },
+  {
+   "experiment": "E replay rep2",
+   "run_id": "20261215T142526Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-dev-807b0c",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ff90175d214f239b462518ae82e31e25a2c8dd3482be5df5fb4447d66f92b84",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "878bc0f436800f319efbb3e0987954634d1f226b0f6e44b708c2c053aaa14e49",
+   "files": {
+    "run.json": "75947c957984fa20d2eaeb93d24b804a58a14f97ae322c6135aaed0d2a3beaef",
+    "summary.json": "5312c585ff5cfa6c4af4e5d07043af441530946ce58f1710ebb7fed99543d248",
+    "cases.jsonl": "d8b43971f98c219f16313ba1606821249544546f59657eb08e3be3f5d0257585",
+    "traces.jsonl": "c176f8b8b67b7f46bf377a4eace758967dcb8701c05677099496abbe3f6c7556"
+   }
+  },
+  {
+   "experiment": "E replay rep2",
+   "run_id": "20261215T143007Z-hybrid(ctx-title)+grounded[E-replay]-fda_manufacturing-adversarial-f3fe9d",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "1ff90175d214f239b462518ae82e31e25a2c8dd3482be5df5fb4447d66f92b84",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6",
+   "files": {
+    "run.json": "f543eee528dde315af05f871111e470f7b8563afe774232ab8dc61799aef8f8f",
+    "summary.json": "5d544fb4680ce37f4e7386890c41d9f0be97db2b74d8f9389b9b1c4a2bfff93f",
+    "cases.jsonl": "d89b23cec3f8cd2a673739a35a89b9dbb671ef8514978458983dd4d9f7cd6979",
+    "traces.jsonl": "625868ba222a41e30865d1b1fcc0b96d730255f1c20dd227b5f343d192e715b8"
+   }
+  },
+  {
+   "experiment": "E live rep0",
+   "run_id": "20261215T142844Z-hybrid(ctx-title)+grounded[E]-insurance-dev-ee297a",
+   "system": "hybrid(ctx-title)+grounded[E]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "ffca7e91dd218b9bb76e138ff21dbc5b66130c510f668f9b2bfb7ef74e475d27",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "e2283e75982a7da3334a2b8ba86393bac35e14d39dd5f20f08d04bc1a2f0f571",
+    "summary.json": "578a1eaf1f35b5d7372fef9b6815b3ed0db7f068f5ae05bf0b711f6dbfbe2a91",
+    "cases.jsonl": "3a5834d55f69d68b44c8ecb240cb79ec74a0783f1efbe01a88412e7c49a162e5",
+    "traces.jsonl": "8317b8c03678a1628c7c6f3e750c01cee32f834ad37ade613ce57b144abf25a1"
+   }
+  },
+  {
+   "experiment": "E replay rep2",
+   "run_id": "20261215T143056Z-hybrid(ctx-title)+grounded[E-replay]-insurance-dev-92fba0",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "c4ffcb635fd6b395f534d7f42baa32e303286384214ac9d57918ac9d30fbeb35",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "8b1f6063c574b5ea132c7bc2ef68813c717e5922230e810e9d12505408ee7619",
+   "files": {
+    "run.json": "45b4b8b1b1a3fb0c78993340740a7c3fbd02fccb75cb03bbf1805462d1bdd826",
+    "summary.json": "53096ebc38c1e2dd23855edf7f27209c0f400e45ec7c003c6e50a30b3aca1f57",
+    "cases.jsonl": "674302d5720d7b8b9d28dabde8c113938a63a3bcc0268595f627180f852899f5",
+    "traces.jsonl": "c75d640928517cb1eb879dc5352eb01ece35fb262cd09526a5f96f19b6d890bb"
+   }
+  },
+  {
+   "experiment": "E live rep0",
+   "run_id": "20261215T143425Z-hybrid(ctx-title)+grounded[E]-insurance-adversarial-4f44cb",
+   "system": "hybrid(ctx-title)+grounded[E]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "bcb011572284dddc0f27b82e9ad33bfa021d63dc935c513e0001ff96abf52767",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "f2a1082610138707d23a278735551d88e6e6d78381c21e3143f34aae3d3cf0fe",
+    "summary.json": "9c0ea54e660c5cb05d361f461234d8f83cec672c7e56029adc78a96d1e54bd8d",
+    "cases.jsonl": "51c1f52e8fd0ac6352a0a7857880deb517e38ff3705fbe03016e0c92728c6ea9",
+    "traces.jsonl": "2d14bbc61077ca098e79434df5a1fed0f536f58659143e76d2f56fecf88150a9"
+   }
+  },
+  {
+   "experiment": "E replay rep2",
+   "run_id": "20261215T143525Z-hybrid(ctx-title)+grounded[E-replay]-insurance-adversarial-2fb4e3",
+   "system": "hybrid(ctx-title)+grounded[E-replay]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "a6fbf0188c57e41463930ce82d495603b2eddc1167c2fd9d5599516278f9d65f",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "bbe3bdca6c1e7614c429f112043f53881cb6affd7dd8b8aec3a519279424195f",
+   "files": {
+    "run.json": "4ded0293b1e160c453ee2c54665bd88803e88fd62856bd6639de7f6c28882afb",
+    "summary.json": "853d464483deb5c88b5fb97b112e204c3181ada30911c2b86109a41f14e44517",
+    "cases.jsonl": "8e018180867818996ceeee8958097e0a31c7e1cdc54566e3c7c6d8eec4ff976b",
+    "traces.jsonl": "1df797279225ef1cd9d8d3e41434394ed4b697ba3cb3aab39de5c8e05113dcb6"
+   }
+  },
+  {
+   "experiment": "oracle_evidence",
+   "run_id": "20261215T142010Z-oracle+grounded[A]-fda_manufacturing-adversarial-93389e",
+   "system": "oracle+grounded[A]",
+   "split": "adversarial",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "68869da91bca188502a953f98f23915a2e33fb3f3009cc5c5a507ae2da415d66",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "5710e044f0b45347e4e0c5eb8ac4115e2f32f4be334b67f4f56cbb91398d48a5",
+   "files": {
+    "run.json": "664445b7a46f1b1049da991ee29bd8bf2c879f9f7d71f748e51eafcbf2af6da7",
+    "summary.json": "91966fdc2bda4115b4e0a03eec61ddbdaa166b4b68477ec96b470042fa03d3c9",
+    "cases.jsonl": "ff67b94ec83b5dae5e12f9552f076ae6baacdef59a204ac106ae8ec6b25c6531",
+    "traces.jsonl": "90213ede15c5eb2c663ba2764c73905959789ffa714d219b4638d42261b7833f"
+   }
+  },
+  {
+   "experiment": "oracle_evidence",
+   "run_id": "20261215T142046Z-oracle+grounded[A]-fda_manufacturing-dev-cf85e5",
+   "system": "oracle+grounded[A]",
+   "split": "dev",
+   "domain": "fda_manufacturing",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "68869da91bca188502a953f98f23915a2e33fb3f3009cc5c5a507ae2da415d66",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "e627b366477083293825f7232b6d714664fa250ca091b6cf074a9fbd90420864",
+   "files": {
+    "run.json": "ceef88f920203033fb5b3b39d865e77ac7dfd8053aae5c241113f23f95a7301d",
+    "summary.json": "42bb3222bd53f28f56379c1fa084becd6ba95a0bafeed4f354938372f1abae7f",
+    "cases.jsonl": "38e2449509644432ad83f1162fcd7f338532a17301fbe3b6a44eaf4c830c91bb",
+    "traces.jsonl": "8b714d90d5b2e8ed73b539b2e7cebd6af96119ddaef9284c8dc5673fa4f10390"
+   }
+  },
+  {
+   "experiment": "oracle_evidence",
+   "run_id": "20261215T142136Z-oracle+grounded[A]-insurance-adversarial-230727",
+   "system": "oracle+grounded[A]",
+   "split": "adversarial",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "284d32bd0799ed929ef01676d7bacbecfb33994a0401d44843f2612aa48ce830",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "1fab3089829db5702fc3bb4db040719eda866ecaab109d406dc7596466896017",
+   "files": {
+    "run.json": "2193b62224875f44e134a15bf9da2413b95e8beb8706cbd516bbc97d158ef4cc",
+    "summary.json": "1810c1f801f41e131a7d6119da735dc68381a9b5ae2305de88e22867c417c7c2",
+    "cases.jsonl": "126fc727fc0966d9fe187701013796c6f40dd7f8098a1e10a0ba3a8e3a8ec939",
+    "traces.jsonl": "608c13d3674009c5e2a2be08a0682aa3210e7372779e3ccb935589619e92c33a"
+   }
+  },
+  {
+   "experiment": "oracle_evidence",
+   "run_id": "20261215T142149Z-oracle+grounded[A]-insurance-dev-6f7629",
+   "system": "oracle+grounded[A]",
+   "split": "dev",
+   "domain": "insurance",
+   "run_commit": "a80d26024dce0c5ebce70325ae35e759c5acd846",
+   "run_tree_dirty": true,
+   "system_config_sha256": "284d32bd0799ed929ef01676d7bacbecfb33994a0401d44843f2612aa48ce830",
+   "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0",
+   "model": "claude-haiku-5-5",
+   "eval_set_sha256": "edc28c1e1e28b6313c7b5c0c5bee33fd07ebd0598221b73ad7747321b8ea1313",
+   "files": {
+    "run.json": "2fe6c451984b3c91281804d93ab2f1dcff75cd803fb5cd8f601386de317b0579",
+    "summary.json": "5b123ed58bb7214af0255630f56324fe25818011d413eac34efcaeecc9a63473",
+    "cases.jsonl": "bf94051aab308584086e7e97eba87dfaccd264f84955c99c69236327d4427952",
+    "traces.jsonl": "6da6b642f6f7d2b349abe44ee673f97566ad9f895a2980112f9217d011c505d1"
+   }
+  }
+ ]
+}

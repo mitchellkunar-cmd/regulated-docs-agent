@@ -1,0 +1,199 @@
+{
+  "run_id": "20261215T141203Z-hybrid(ctx-title)+grounded[A]-mq-fda_manufacturing-adversarial-a8830b",
+  "started": "2026-12-15T14:12:03+00:00",
+  "finished": "2026-12-15T14:12:49+00:00",
+  "git": {
+    "commit": "a2a54e8dbf1601a409102687222697643bb860f1",
+    "dirty": true
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "system": {
+    "name": "hybrid(ctx-title)+grounded[A]-mq",
+    "config": {
+      "retriever": {
+        "retriever": "multi-query(rewrites)",
+        "base": {
+          "structured": {
+            "k": 5,
+            "cite": 2,
+            "k1": 1.2,
+            "b": 0.75,
+            "title_weight": 3,
+            "heading_weight": 2,
+            "route_bonus": 0.6,
+            "max_per_doc": 3,
+            "min_overlap": 0.5,
+            "model": "none",
+            "allocate": 1,
+            "neighbors": 0,
+            "prefilter": false,
+            "passages": 391,
+            "aliases": 69,
+            "query_synonyms": {
+              "smell": [
+                "organoleptic"
+              ],
+              "taste": [
+                "organoleptic"
+              ],
+              "visual check": [
+                "organoleptic examination"
+              ],
+              "sensory": [
+                "organoleptic"
+              ],
+              "certificate of analysis": [
+                "report of analysis"
+              ],
+              "coa": [
+                "report of analysis"
+              ],
+              "vendor": [
+                "supplier"
+              ],
+              "rework": [
+                "reprocessing"
+              ],
+              "keep records": [
+                "retained",
+                "maintained"
+              ],
+              "record retention": [
+                "retained"
+              ],
+              "expiry": [
+                "expiration"
+              ],
+              "shelf life": [
+                "expiration dating"
+              ],
+              "flood": [
+                "natural disasters"
+              ],
+              "hurricane": [
+                "natural disasters"
+              ],
+              "storm": [
+                "natural disasters"
+              ],
+              "deviation": [
+                "discrepancy",
+                "investigation"
+              ],
+              "out of spec": [
+                "specifications"
+              ],
+              "sop": [
+                "written procedures"
+              ],
+              "lab": [
+                "laboratory"
+              ],
+              "repeat offender": [
+                "repeat violations"
+              ]
+            }
+          },
+          "embedding_model": "BAAI/bge-small-en-v1.5",
+          "window": 160,
+          "stride": 120,
+          "rrf_k": 60,
+          "depth": 100,
+          "prefilter": "none",
+          "duplicates": {
+            "mode": "cross-doc",
+            "measure": "jaccard of word 5-grams",
+            "threshold": 0.8,
+            "common_phrase_cutoff": 40,
+            "depth": 50,
+            "preferred_documents": [],
+            "pairs": 219
+          },
+          "embedding": {
+            "key": "bge-small",
+            "model": "BAAI/bge-small-en-v1.5",
+            "dim": 384,
+            "query_prefix": "",
+            "doc_prefix": "",
+            "windows": {
+              "window": 160,
+              "stride": 120,
+              "context": "title"
+            },
+            "aggregate": "max",
+            "windows_n": 1204,
+            "vector_bytes": 1849344,
+            "embedded_now": 0,
+            "embed_seconds": 0.02
+          },
+          "model": "none",
+          "libraries": {
+            "fastembed": "0.9.1",
+            "onnxruntime": "1.32.0",
+            "numpy": "2.5.5"
+          }
+        },
+        "rewrite_model": "claude-haiku-5-5",
+        "rewrite_prompt_sha": "b092ab5c4ade"
+      },
+      "answerer": {
+        "answerer": "grounded",
+        "provider": "anthropic",
+        "model": "claude-haiku-5-5",
+        "effort": "medium",
+        "timeout_s": 180.0,
+        "max_retries": 2,
+        "refusal_fallback": false,
+        "spend_cap_usd": 1.8,
+        "max_passages": 8,
+        "per_document": 2,
+        "extra_ratio": 0.5,
+        "max_passage_chars": 6000,
+        "max_context_chars": 40000,
+        "max_tokens": 16000,
+        "max_model_calls": 3,
+        "follow_up": true,
+        "check_references": true,
+        "prompt_sha256": "b3330fd2d72e555d068e5ad23cd5b8f7222fc8f0af1dbe8c647eccfcc173f5a0"
+      },
+      "model": "claude-haiku-5-5"
+    },
+    "config_sha256": "9608248b90420031b174e84927813ec7c5dcad0619db0c751fc50835f1c0d062"
+  },
+  "eval_set": {
+    "domain": "fda_manufacturing",
+    "split": "adversarial",
+    "cases": 8,
+    "sha256": "300c3942808a49a5d9e840554241f301d012cb71827b297e2196208a69ce03f6"
+  },
+  "corpus": {
+    "passages_sha256": "0ef2cffbd2bbbcec5abdacde8d81afffcc972550995a9f43c74bc3afe25fd7b1"
+  },
+  "lock_sha256": "b03b91de102a79b5accdbd093ee8348255f44453b3cdb9d4d796320546d8f7e7",
+  "scorer": "v1",
+  "prices_per_mtok": {
+    "claude-opus-5-5": [
+      4.0,
+      20.0
+    ],
+    "claude-sonnet-5-5": [
+      2.0,
+      10.0
+    ],
+    "claude-haiku-5-5": [
+      0.1,
+      0.5
+    ],
+    "none": [
+      0.0,
+      0.0
+    ]
+  },
+  "files": {
+    "cases.jsonl": "c1810a93db232cbc50eeb34f70f896bbf83582b4675d19214224fc87ef8663ca",
+    "traces.jsonl": "a58a922230ff644da2903feaceb2e914c5886e70fc2597d3aec370310af2160a",
+    "summary.json": "874684ecbcf741c1596015c54008244aa62e213b850bfb296b59eda0fa00082b",
+    "report.md": "4d84774a08aa324d7144dc9bf4231e1b692c859438f745b1f3e8bcaa7711ff69"
+  }
+}
