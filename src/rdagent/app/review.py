@@ -90,7 +90,8 @@ AUTOMATED = ("v1_correct", "v2_correct", "v2_reasons", "v2_facts", "gate_reason"
 
 
 def _item_id(ds: Dataset, row: dict[str, str]) -> str:
-    raw = "\x1f".join([ds.id, *(row.get(k, "") for k in ds.key)])
+    # Line endings inside cells are normalized, so ids match on every checkout.
+    raw = "\x1f".join([ds.id, *(row.get(k, "").replace("\r\n", "\n") for k in ds.key)])
     return f"{ds.id[:3]}-{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:12]}"
 
 

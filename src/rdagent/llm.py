@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import anthropic
@@ -20,8 +20,8 @@ import anthropic
 class ModelConfig:
     model: str
     base_url: str | None
-    api_key: str
-    via_gateway: bool
+    api_key: str = field(repr=False)  # never shown by repr(), logs or tracebacks
+    via_gateway: bool = False
 
 
 def model_config_from_env() -> ModelConfig:
